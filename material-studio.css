@@ -1,0 +1,32 @@
+/* Integrated monitor controller, aligned with the studio rather than a generic button bar. */
+.mix-room{--rack-dark:#1c1b18;--rack-line:#554a3e}
+.studio.studio-instrument{border-color:var(--rack-line);box-shadow:0 27px 60px #0007}
+.studio-instrument .console{background:radial-gradient(100% 140% at 6% 0%,#38322a,transparent 62%),linear-gradient(160deg,#25221e,#181918 78%);padding:clamp(16px,2.1vw,28px)}
+.console-intro{padding-bottom:14px;border-bottom:1px solid #5b5045;margin-bottom:12px}
+.console-intro h3{font:400 1.7rem/1 Georgia,serif;margin:8px 0;color:#f9ecde}
+.console-intro p{font-size:.9rem;margin:0;color:#cfc4b8}
+.rack-index{color:#e4b489;font:600 .67rem/1 var(--mono);letter-spacing:.15em}
+.studio-instrument .studtop{margin-bottom:12px}
+.studio-instrument .controls{gap:8px}
+.studio-instrument .controls button,.studio-instrument .controls select{font-weight:680}
+.studio-instrument #play{border-bottom:3px solid #996044;font-weight:780}
+.studio-instrument .reading{border-left:1px solid var(--signal);padding:8px 11px;background:#191815;margin-top:15px}
+.studio-instrument .scene-controls button{background:#221f1b}
+.studio-instrument #visual{background:#1e1b18}
+@media(min-width:1150px){
+  .studio.studio-instrument{display:grid;grid-template-columns:minmax(0,1fr) 334px;align-items:stretch}
+  .studio-instrument #visual{height:clamp(515px,44vw,640px)}
+  .studio-instrument .console{border:0;border-left:1px solid #554a3e;padding:23px}
+  .studio-instrument .controls{align-items:stretch;display:grid;grid-template-columns:1fr}
+  .studio-instrument #play{min-height:51px}
+  .studio-instrument .modes{display:grid;grid-template-columns:1fr 1fr}
+  .studio-instrument .controls label{margin:5px 0 0;justify-content:space-between}
+  .studio-instrument .scene-controls{margin-left:0;flex-basis:100%}
+  .studio-instrument .studtop>span:nth-child(2){font-size:.73rem}
+}
+@media(max-width:480px){
+  .studio-instrument .controls select{flex-basis:100%}
+  .studio-instrument .console-intro{padding-bottom:9px}
+  .studio-instrument .console-intro h3{font-size:1.45rem}
+  .studio-instrument .studtop>span:nth-child(2){font-size:.68rem}
+}

@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#101015">
 <link rel="stylesheet" href="studio.css">
 <link rel="stylesheet" href="cinema.css">
+<link rel="stylesheet" href="material-studio.css">
 <link rel="stylesheet" href="chapter-motion.css">
 <link rel="icon" type="image/svg+xml" href="signal.svg">
 </head>
@@ -38,14 +39,15 @@
 <figcaption><span id="stage-label">01 / Enter the listening room</span><span id="render-mode">Waveform view</span></figcaption>
 
 </figure>
-<div class="console" aria-label="Mix controls">
-<div class="studtop"><span class="eyebrow">Mix check <span aria-hidden="true">/</span> 01</span><span>Headphones recommended · low volume</span><div class="scene-controls"><button id="replay-entry" hidden>Replay intro</button><button id="skip-entry" hidden>Skip intro</button></div></div>
+<div class="console" role="region" aria-label="Mix controls">
+<div class="console-intro"><span class="rack-index" aria-hidden="true">02 / A</span><h3>Monitor controller</h3><p>Play the original mix. Compare the same clip in stereo and mono.</p></div>
+<div class="studtop"><span class="eyebrow">Transport</span><span>Headphones recommended · low volume</span><div class="scene-controls"><button id="replay-entry" hidden>Replay intro</button><button id="skip-entry" hidden>Skip intro</button></div></div>
 <div class="controls"><button id="play">Play clip</button>
 <div class="modes" role="group" aria-label="Playback mode"><button id="stereo" aria-pressed="true">Stereo</button><button id="mono" aria-pressed="false">Mono</button></div>
 <select id="preset" aria-label="Signal example"><option value="opposite">01 · Opposite channels</option><option value="layered">02 · Bass and melody</option><option value="same">03 · Identical channels</option></select>
 <label>Volume <input id="volume" type="range" min="0" max="100" value="30"></label></div>
 <p class="reading" id="reading" role="status"></p>
-<div class="legend" aria-label="Waveform colors"><span><b style="color:#ffa972">●</b> Left input</span><span><b style="color:#a6adff">●</b> Right input</span><span><b style="color:#a1e9c6">●</b> Mono output</span></div>
+<div class="legend" role="group" aria-label="Waveform colors"><span><b style="color:#ffa972">●</b> Left input</span><span><b style="color:#a6adff">●</b> Right input</span><span><b style="color:#a1e9c6">●</b> Mono output</span></div>
 </div>
 </div>
 </section>

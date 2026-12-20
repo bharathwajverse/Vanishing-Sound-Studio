@@ -43,3 +43,8 @@ Reference: W3C Web Audio API, §4.5, Down Mixing Speaker Layouts (https://www.w3
 Playback-controller regression check (simulated audio clock, not physical-device playback): `node test-playback.cjs`.
 
 For camera-state and projection checks with a simulated canvas, run `node test-room.cjs`. This does not replace visual or device review.
+
+### Textured studio (private review)
+The WebGL room now uses locally embedded textured mixer and monitor assets. It shows the original lightweight 3D shapes if those assets fail or if WebGL is unavailable. The opening photograph is separate and does not replace the interactive room. See THIRD_PARTY_ASSETS.md.
+
+To rebuild the browser bundle after editing the Three.js source, use `npm install` and `npm run build` in this folder. No install or network access is required to run the included static demo. `npm test` runs the Node regressions.
