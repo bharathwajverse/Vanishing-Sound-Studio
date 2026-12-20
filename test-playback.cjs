@@ -82,6 +82,11 @@ vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,'studio.j
   await hit('play');
   assert.equal(tick().playing,true);
   assert.equal(scheduled.size,0,'no recurring animation in reduced-motion mode');
+  const latest=sources.at(-1);clock.currentTime=latest.time+.37;
+  await hit('play');assert.ok(Math.abs(tick().index-Math.floor(.37*Vanish.SR))<=1,'reduced motion freezes visual updates but pauses at the actual audio position');
+  await hit('play');assert.ok(Math.abs(sources.at(-1).offset-.37)<2/Vanish.SR,'reduced motion resumes the actual paused audio position');
+  await hit('play');
+  assert.ok(Math.abs(tick().index-Math.floor(.37*Vanish.SR))<=1,'pausing before the scheduled resume must preserve the prior cursor');
   console.log('PASS: playback controller starts both mixes together, routes Mono/Stereo, follows sample clock, pauses/resumes, preserves mode, and stops animation in reduced-motion mode.');
 })().catch(e=>{console.error(e);process.exitCode=1;});
 

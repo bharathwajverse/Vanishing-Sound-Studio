@@ -2,22 +2,44 @@
 const $=id=>document.getElementById(id);
 const canvas=$("scene"), pen=canvas.getContext("2d"), modeButtons=[$("stereo"),$("mono")];
 const motion=matchMedia("(prefers-reduced-motion: reduce)");
-let clip=Vanish.clip("opposite"), audio, mainGain, voices=[], start=0, offset=0, playing=false, output=0, frame=0, w=1, h=1;
+let clip=Vanish.clip("opposite"), audio, mainGain, voices=[], start=0, scheduledAt=0, offset=0, playing=false, output=0, frame=0, w=1, h=1;
 let monoRms=Vanish.rms(clip.M);
 const sampleAt = pos => Vanish.sampleIndex(pos);
+// Keep the visual timeline anchored to the actual playback clock, including output latency
+// when the browser reports a valid output timestamp; never change the audio routing.
+function readIndex(forPlayback=false){
+  if(!playing || (motion.matches&&!forPlayback))return sampleAt(offset);
+  let time=audio.currentTime;
+  if(!forPlayback&&typeof audio.getOutputTimestamp==="function"&&typeof performance!=="undefined"){
+    const stamp=audio.getOutputTimestamp();
+    if(stamp&&stamp.performanceTime>0&&Number.isFinite(stamp.contextTime)){
+      const estimate=stamp.contextTime+(performance.now()-stamp.performanceTime)/1000;
+      if(Number.isFinite(estimate)&&estimate>=0&&estimate<=time&&time-estimate<.3)time=estimate;
+    }
+  }
+  return sampleAt(Math.max(time,scheduledAt)-start);
+}
+window.VanishAudio={readIndex,requestFrame:()=>redraw()};
 function tell(){
+  for(const id of ["play","start-listen"]){
+    const control=$(id);
+    if(!control)continue;
+    control.title=playing?"Pause recording":offset?"Resume recording":"Play recording";
+    control.setAttribute("aria-label",control.title);
+    control.setAttribute("data-playing",String(playing));
+  }
   const messages={opposite:"The channels are opposites. Their mono output is exactly zero.",layered:"The melody cancels. The shared bass is still in the mono output.",same:"Both channels are identical. Averaging leaves the sound unchanged."};
   let message;
   if(output){
     message=(playing?"Playing mono. ":"Paused in mono. ")+messages[$("preset").value]+" Mono RMS: "+monoRms.toFixed(3)+".";
   }else{
-    message=playing?"Playing stereo. Switch to Mono and watch the green output.":"Start in stereo. Play the clip, then switch to Mono without stopping.";
+    message=playing?"Playing stereo. Switch to Mono and watch the Mono output trace.":"Start in stereo. Play the clip, then switch to Mono without stopping.";
   }
   $("reading").textContent=message;
   $("visual").setAttribute("data-listening-mode",output?"mono":"stereo");
 }
 function stop(){
-  if(playing) offset=sampleAt(audio.currentTime-start)/Vanish.SR;
+  if(playing) offset=readIndex(true)/Vanish.SR;
   for(const [src,g] of voices){src.stop();src.disconnect();g.disconnect();}
   voices=[];playing=false;$("play").textContent="Play clip";tell();redraw();
 }
@@ -41,7 +63,7 @@ async function play(){
       src.buffer=buf;src.loop=true;g.gain.value=i===output?1:0;
       src.connect(g).connect(mainGain);src.start(when,offset);voices.push([src,g]);
     }
-    start=when-offset;playing=true;btn.textContent="Pause clip";tell();redraw();
+    scheduledAt=when;start=when-offset;playing=true;btn.textContent="Pause clip";tell();redraw();
   } catch(e){stop();$("reading").textContent="This browser could not start audio. The waveforms and math still work.";}
   finally{btn.disabled=false;}
 }
@@ -66,11 +88,10 @@ function deck(z,c){
 }
 function draw(ts){
   frame=0;
-  const pos=playing?(motion.matches?offset:audio.currentTime-start):offset;
-  const i0=sampleAt(pos || .19);
+  const i0=readIndex();
   if(window.VanishRoom){
-    window.VanishRoom.update(clip,i0,output,playing);
-    if(playing&&!motion.matches)frame=requestAnimationFrame(draw);
+    const managed=window.VanishRoom.update(clip,i0,output,playing);
+    if(!managed&&playing&&!motion.matches)frame=requestAnimationFrame(draw);
     return;
   }
   $("stage-label").textContent=output?"03 / Mono output":playing?"02 / Follow the inputs":"01 / Enter the listening room";

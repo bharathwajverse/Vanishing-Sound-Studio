@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+let t=300,task, notified=0;
+const ctx={performance:{now:()=>t},window:{},document:{createElement:()=>({dataset:{},setAttribute(){}})},setTimeout:(f,d)=>task={f,d},clearTimeout:()=>task=null};
+vm.runInNewContext(fs.readFileSync('transport.js','utf8'),ctx);
+const clock=ctx.window.OpeningClock,unsub=clock.subscribe(()=>notified++);
+const overlay={querySelector:()=>({prepend(){}}),getAnimations:()=>[]};
+const opening=clock.mount(overlay,()=>{});
+t=1100;opening.button.onclick();assert(clock.isPaused());assert.equal(notified,1);
+t=7100;assert.equal(clock.elapsed(t)-300,800);opening.button.onclick();assert(!clock.isPaused());assert.equal(notified,2);
+t=7350;assert.equal(clock.elapsed(t)-300,1050);opening.dispose();assert.equal(notified,3);unsub();
+const src=fs.readFileSync('press-entry.js','utf8');assert(!src.includes("void $('copy').offsetWidth"));assert(src.includes('return !fallbackReady'));assert(src.includes('proofY-scrollY'));assert(src.includes('onScroll();if(x<1)'));
+const world=fs.readFileSync('editorial-world.js','utf8');assert(world.includes('shadowMap.autoUpdate=false'));assert(world.includes('VanishAudio.readIndex()'));assert(world.includes('!window.OpeningClock.isPaused()'));assert(!fs.readFileSync('index.html','utf8').includes('documentary-stage'));
+console.log('PASS restored flow: original admission, elapsed freeze, resume notification, no forced chapter reflow, one managed render loop and on-demand shadows.');

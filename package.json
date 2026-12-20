@@ -1,10 +1,10 @@
 {
-  "name": "vanishing-sound-realism-study",
-  "version": "5.0.0-preview",
+  "name": "vanishing-sound-editorial-bench",
+  "version": "6.3.0",
   "private": true,
   "scripts": {
-    "build": "esbuild press-entry.js --bundle --format=iife --minify --legal-comments=eof --outfile=press.bundle.js && esbuild inspection.js --bundle --format=iife --minify --legal-comments=eof --outfile=inspection.bundle.js",
-    "test": "node test.cjs && node test-playback.cjs && node test-press-world.mjs && node test-held-pair.mjs"
+    "build": "esbuild press-entry.js --bundle --loader:.glb=dataurl --loader:.hdr=dataurl --loader:.jpg=dataurl --format=iife --minify --legal-comments=eof --outfile=press.bundle.js",
+    "test": "node test-opening.cjs && node test-entry-cue.mjs && node test-held-pair.mjs && node test-playback.cjs && node test-precision-scope.mjs && node test-realism-camera.cjs && node test.cjs && node test-restored-flow.cjs"
   },
   "devDependencies": {
     "three": "0.184.0",
