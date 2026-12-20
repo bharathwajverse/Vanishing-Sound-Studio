@@ -24,8 +24,8 @@ function mount(){
   const shell=mat('#1b1925',.58,.25),steel=mat('#46414d',.43,.5),wood=mat('#7f4d38',.64),felt=mat('#3d3041',.99),dark=mat('#101015',.82),rubber=mat('#26232b',.78);
   function box(w,h,d,x,y,z,material,casts=true){return mesh(new T.BoxGeometry(w,h,d),x,y,z,material,casts);}
   function mesh(geometry,x,y,z,material,casts=true){const m=new T.Mesh(geometry,material);m.position.set(x,y,z);m.castShadow=casts;m.receiveShadow=true;s.add(m);return m;}
-  function ring(radius,cross,x,y,z,material){return mesh(new T.TorusGeometry(radius,cross,8,48),x,y,z,material);}
-  function cylinder(radius,bottom,height,x,y,z,material,vertical=false){const m=mesh(new T.CylinderGeometry(radius,bottom,height,48,1),x,y,z,material);if(!vertical)m.rotation.x=Math.PI/2;return m;}
+  function ring(radius,cross,x,y,z,material){return mesh(new T.TorusGeometry(radius,cross,gpu?8:5,gpu?48:20),x,y,z,material);}
+  function cylinder(radius,bottom,height,x,y,z,material,vertical=false){const m=mesh(new T.CylinderGeometry(radius,bottom,height,gpu?48:18,1),x,y,z,material);if(!vertical)m.rotation.x=Math.PI/2;return m;}
   const wall=mat('#2b2432',.96),base=mat('#272029',.91),walnut=mat('#633a2b',.53,.05);
   box(23,.24,20,0,-.12,0,base,false).userData.layer=0;box(22,8,.22,0,4,-6,wall,false).userData.layer=0;
   box(.18,8,15,-10.2,4,0,wall,false).userData.layer=0;box(.18,8,15,10.2,4,0,wall,false).userData.layer=0;
@@ -35,14 +35,21 @@ function mount(){
     box(8.9,.18,3.4,0,1.04,.20,wood);
     mesh(new RoundedBoxGeometry(8.89,.08,3.41,1,.037),0,1.17,.20,walnut);
     for(const x of [-3.7,3.7])for(const z of [-1.05,1.40])box(.14,1.0,.15,x,.50,z,shell);
-    box(4.15,.24,1.65,0,1.32,.59,shell);
+    mesh(new RoundedBoxGeometry(4.15,.24,1.65,2,.065),0,1.32,.59,shell);
     box(3.99,.036,1.45,0,1.46,.59,steel);
+    const panel=mat("#ae9377",.43,.3), meter=new T.MeshBasicMaterial({color:0xc2834e});
+    box(3.94,.04,.019,0,1.355,1.424,panel,false);
+    for(let i=0;i<11;i++) box(.028,.026,.045,-.53+i*.106,1.491,-.045,i<7?meter:dark,false);
+    for(const x of [-1.77,1.77]) for(const z of [.18,1.11]) cylinder(.04,.035,.012,x,1.49,z,panel,true);
     for(const x of [-1.66,1.66])box(.42,.018,.83,x,1.486,.67,dark);
     for(let i=0;i<12;i++){
       const x=(i-5.5)*.283;
       box(.035,.014,.49,x,1.49,.82,dark,false);
       box(.115,.062,.084,x,1.52,.68+(i%4)*.08,i%3?steel:wood);
-      for(const z of [.04,.20,.37])cylinder(.067,.067,.057,x,1.52,z,rubber,true);
+      for(const z of [.04,.20,.37]){
+        cylinder(.067,.067,.057,x,1.52,z,rubber,true);
+        box(.015,.009,.036,x,1.552,z-.018,steel,false);
+      }
     }
     const monitor=box(3.8,1.43,.15,0,2.42,-.81,shell);monitor.rotation.x=-.085;
     const inset=box(3.59,1.23,.022,0,2.42,-.72,dark);inset.rotation.x=-.085;

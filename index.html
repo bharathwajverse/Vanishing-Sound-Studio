@@ -3,19 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The Vanishing Sound • Module 4</title>
+<title>The Vanishing Sound | An audio experiment</title>
+<meta name="description" content="A listening experiment: switch a stereo mix to mono and hear what disappears.">
 <meta name="theme-color" content="#101015">
 <link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="cinema.css">
+<link rel="stylesheet" href="chapter-motion.css">
 <link rel="icon" type="image/svg+xml" href="signal.svg">
 </head>
 <body>
-<a class="skip-link" href="#play">Skip to mix controls</a><header><span class="eyebrow">Signal Studies / 01</span><a href="#proof">Module 4: Show the math</a></header>
-<main>
-<section class="studio" aria-labelledby="studio-title">
-<div class="mast enter"><span class="eyebrow">Module 4 in practice <span aria-hidden="true">/</span> Audio engineering</span>
-<h1 id="studio-title">The Vanishing<br><em>Sound</em></h1>
-<p>Before you release a stereo mix, check what a mono speaker leaves behind.</p>
-</div>
+<a class="skip-link" href="#play">Skip to mix controls</a>
+<header class="site-nav"><a class="wordmark" href="#opening" aria-label="Signal Studies home"><span aria-hidden="true">◒</span> SIGNAL / STUDIES</a>
+<nav aria-label="Chapters" data-chapter-nav><a href="#studio">Studio</a><a href="#proof">The math</a></nav></header>
+<main data-chapter-track>
+<section class="film" id="opening" data-chapter-hero aria-labelledby="studio-title">
+  <div class="film-shot" aria-hidden="true"><img src="assets/control-room.webp" alt="" width="1672" height="941" fetchpriority="high"></div>
+  <div class="film-scrim" aria-hidden="true"></div>
+  <div class="film-content">
+    <p class="film-kicker"><span>01</span> An experiment in listening</p>
+    <h1 id="studio-title"><span>The Vanishing</span><span>Sound<i>.</i></span></h1>
+    <p class="film-deck">A stereo mix sounds complete. Switch to mono and part of it disappears.</p>
+    <a class="enter-studio" href="#studio"><span aria-hidden="true">▾</span> Enter the studio</a>
+  </div>
+  <div class="film-foot"><span>01 / 03</span><span>Sound off until you press Play</span></div>
+</section>
+<section class="mix-room" id="studio" data-chapter="studio" data-chapter-label="The listening room" aria-labelledby="mix-title">
+  <div class="room-heading">
+    <div><p class="film-kicker" data-chapter-reveal="cut"><span>02</span> The listening room</p><h2 id="mix-title" data-chapter-reveal="rise">Listen for what<br><em>doesn’t survive.</em></h2></div>
+    <p data-chapter-reveal="rise">Start in Stereo. Then press Mono without stopping the clip. The same signal will tell two different stories.</p>
+  </div>
+  <div class="studio studio-instrument">
 <figure id="visual" aria-label="Listening room with left and right speakers and a three-trace mix display">
 <canvas id="scene" aria-hidden="true"></canvas>
 <figcaption><span id="stage-label">01 / Enter the listening room</span><span id="render-mode">Waveform view</span></figcaption>
@@ -30,9 +47,11 @@
 <p class="reading" id="reading" role="status"></p>
 <div class="legend" aria-label="Waveform colors"><span><b style="color:#ffa972">●</b> Left input</span><span><b style="color:#a6adff">●</b> Right input</span><span><b style="color:#a1e9c6">●</b> Mono output</span></div>
 </div>
+</div>
 </section>
-<section class="proof" id="proof">
-<div><span class="eyebrow">02 / Behind the mix</span><h2>What disappeared?</h2><p>A stereo sample is a pair (L, R). Its mono sample is their average. An equal and opposite part becomes zero, but anything shared by both channels survives unchanged.</p><p><code>T(L, R) = (L + R)/2</code></p><p><strong>What an engineer does next:</strong> If an important part disappears in mono, revisit the stereo mix and check it again before release. <a href="https://www.ableton.com/en/live-manual/12/live-audio-effect-reference/#utility">Ableton Live’s Utility</a> has a Mono switch for this kind of comparison. This studio uses three built-in clips to demonstrate the check.</p>
+<section class="proof" id="proof" data-chapter="proof" data-chapter-label="Behind the mix">
+<div><p class="film-kicker" data-chapter-reveal="cut"><span>03</span> Behind the mix</p><h2 data-chapter-reveal="rise">What disappeared?</h2>
+<svg class="signal-diagram" data-chapter-reveal="spread" viewBox="0 0 540 128" role="img" aria-label="Equal and opposite signals average to a flat line" xmlns="http://www.w3.org/2000/svg"><path d="M108 23h22 q12-18 24 0t24 0t24 0t24 0t24 0t24 0h128" stroke="#b05227"/><path d="M108 62h22 q12 18 24 0t24 0t24 0t24 0t24 0t24 0h128" stroke="#635da6"/><path d="M108 101H402" stroke="#2c7161"/><text x="4" y="28">LEFT</text><text x="4" y="67">RIGHT</text><text x="4" y="106">MONO</text><text x="424" y="106">ZERO</text></svg><p>A stereo sample is a pair (L, R). Its mono sample is their average. An equal and opposite part becomes zero, but anything shared by both channels survives unchanged.</p><p><code>T(L, R) = (L + R)/2</code></p><p><strong>What an engineer does next:</strong> If an important part disappears in mono, revisit the stereo mix and check it again before release. <a href="https://www.ableton.com/en/live-manual/12/live-audio-effect-reference/#utility">Ableton Live’s Utility</a> has a Mono switch for this kind of comparison. This studio uses three built-in clips to demonstrate the check.</p>
 <div class="specimen"><span class="eyebrow">One sample from the same idea</span><p><code>(0.6, −0.6) → 0</code></p><p>The inputs aren’t silent. Their average is. That lost part is exactly what the check uncovers.</p></div>
 <details><summary>See why this transformation is linear</summary><p>Mixing a sum gives the sum of the mixes: T(u + v) = T(u) + T(v). Scaling both channels scales their mix: T(cu) = cT(u). For u = (2, 0) and v = (0, 4), T(u + v) = 3 = 1 + 2. Also T(3u) = 3 = 3T(u).</p></details>
 </div><dl>
@@ -44,5 +63,7 @@
 </main>
 <footer>Module 4 · Linear Transformations and Rank–Nullity · NumPy verification included in the project files. <a href="https://www.w3.org/TR/webaudio/">Web Audio downmix reference</a></footer>
 <script src="core.js"></script><script src="studio.js"></script><script src="room.bundle.js"></script>
+<script src="chapter-motion.js"></script>
+<script src="room-entry.js"></script>
 </body>
 </html>

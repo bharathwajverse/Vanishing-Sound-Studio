@@ -1,0 +1,44 @@
+/* Reveal styles are opt-in and never touch form controls, links, or hero playback. */
+[data-chapter-track] { --chapter-inset: 20px; }
+[data-chapter-track][data-chapter-direction="up"] { --chapter-inset: -16px; }
+[data-chapter-reveal="rise"],
+[data-chapter-reveal="cut"],
+[data-chapter-reveal="spread"] {
+  transition:
+    opacity 480ms ease var(--chapter-delay, 0ms),
+    transform 700ms cubic-bezier(.22,.7,.18,1) var(--chapter-delay, 0ms),
+    clip-path 740ms cubic-bezier(.22,.7,.18,1) var(--chapter-delay, 0ms);
+}
+[data-chapter-reveal="cut"], [data-chapter-reveal="spread"] { clip-path: inset(0); }
+[data-chapter-reveal].is-pending { opacity: .24; transition: none; }
+[data-chapter-reveal="rise"].is-pending { transform: translateY(var(--chapter-inset)); }
+[data-chapter-reveal="cut"].is-pending { clip-path: inset(0 0 100% 0); }
+[data-chapter-track][data-chapter-direction="up"] [data-chapter-reveal="cut"].is-pending {
+  clip-path: inset(100% 0 0 0);
+}
+[data-chapter-reveal="spread"].is-pending { clip-path: inset(0 48% 0 48%); }
+[data-chapter-progress] {
+  --chapter-progress: 0;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 220ms ease, visibility 220ms;
+}
+[data-chapter-progress][data-chapter-started] { opacity: 1; visibility: visible; }
+[data-chapter-progress]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--chapter-meter-color, currentColor);
+  transform: scaleX(var(--chapter-progress));
+  transform-origin: left;
+}
+@media (prefers-reduced-motion: reduce), print {
+  [data-chapter-reveal], [data-chapter-reveal].is-pending {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    transition: none !important;
+  }
+  [data-chapter-progress] { transition: none !important; }
+}

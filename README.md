@@ -30,13 +30,13 @@ To run the separate assessment, install NumPy with **python -m pip install -r re
 - **Can you reconstruct the original stereo from mono?** No. For any mono value m, both (m,m) and (m+a,m−a) give it. The missing component lies in the null space.
 
 ## Studio art direction
-The opening is a full-width studio with the title and room composed together. Replay and Skip sit on the console instead of over the speakers. The room glides in with an eased camera move and restrained practical lighting. Mono reuses the mint output color across the mixer display, title accent and playback selector, with no added sound effect.
+This redesign is a private review candidate. The public GitHub Pages version has not been replaced.
 
-One camera in one scene: a wide establishing shot shows both speakers and the mixer; playing directs attention to the input traces; switching to Mono brings the monitor closer, keeping both inputs visible as the output goes flat. The baseline bass example then shows a nonzero mono output. Replay/Skip Intro controls are available and the site respects reduced-motion preferences. The coloured traces come from the same three arrays used for playback. On very limited browsers there is a final accessible waveform view.
+The intro uses an original generated still of an analog console, animated with a short camera-like move and a staggered title. It is deliberately distinct from the interactive room. The second chapter is real-time 3D: play the clip, then choose Mono to move the camera toward the monitor and watch the three actual sample traces. The last chapter shows the cancellation as a labelled diagram alongside the Module 4 explanation.
 
-Design references: [The Spark](https://tympanus.net/codrops/2026/01/09/the-spark-engineering-an-immersive-story-first-web-experience/) (story-led camera), [Hilo Studio Lab](https://hilostudiolab.com/en/blog/interactive-3d-training-courses) (point to the detail being explained). No assets from these references are included.
+Normal scrolling and anchors stage the reveals. They do not start sound, change the selected clip, or switch Stereo/Mono. Reduced-motion users get immediate states and the same controls. The listening room has software and waveform alternatives when WebGL is unavailable.
 
-Status: local review build, not published. Cloud Chrome verified the real-time software-rendered room and core interaction. The GPU path and physical device review remain open. See TEST_RESULTS.txt.
+References for choreography, not for copied assets: [Marvel Experience](https://marvel-experience.vercel.app/) (separate opening and interaction), [The Spark](https://tympanus.net/codrops/2026/01/09/the-spark-engineering-an-immersive-story-first-web-experience/) (scene-led sequencing), and [Forged in Silence](https://learn.zerotwo.ai/showcase/forged-in-silence) (product-like reveal and lighting).
 
 Reference: W3C Web Audio API, §4.5, Down Mixing Speaker Layouts (https://www.w3.org/TR/webaudio/).
 
