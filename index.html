@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Vanishing Sound • Module 4</title>
+<meta name="theme-color" content="#101015">
+<link rel="stylesheet" href="studio.css">
+<link rel="icon" type="image/svg+xml" href="signal.svg">
+</head>
+<body>
+<a class="skip-link" href="#play">Skip to mix controls</a><header><span class="eyebrow">Signal Studies / 01</span><a href="#proof">Module 4: Show the math</a></header>
+<main>
+<section class="studio" aria-labelledby="studio-title">
+<div class="mast enter"><span class="eyebrow">Module 4 in practice <span aria-hidden="true">/</span> Audio engineering</span>
+<h1 id="studio-title">The Vanishing<br><em>Sound</em></h1>
+<p>Before you release a stereo mix, check what a mono speaker leaves behind.</p>
+</div>
+<figure id="visual" aria-label="Listening room with left and right speakers and a three-trace mix display">
+<canvas id="scene" aria-hidden="true"></canvas>
+<figcaption><span id="stage-label">01 / Enter the listening room</span><span id="render-mode">Waveform view</span></figcaption>
+
+</figure>
+<div class="console" aria-label="Mix controls">
+<div class="studtop"><span class="eyebrow">Mix check <span aria-hidden="true">/</span> 01</span><span>Headphones recommended · low volume</span><div class="scene-controls"><button id="replay-entry" hidden>Replay intro</button><button id="skip-entry" hidden>Skip intro</button></div></div>
+<div class="controls"><button id="play">Play clip</button>
+<div class="modes" role="group" aria-label="Playback mode"><button id="stereo" aria-pressed="true">Stereo</button><button id="mono" aria-pressed="false">Mono</button></div>
+<select id="preset" aria-label="Signal example"><option value="opposite">01 · Opposite channels</option><option value="layered">02 · Bass and melody</option><option value="same">03 · Identical channels</option></select>
+<label>Volume <input id="volume" type="range" min="0" max="100" value="30"></label></div>
+<p class="reading" id="reading" role="status"></p>
+<div class="legend" aria-label="Waveform colors"><span><b style="color:#ffa972">●</b> Left input</span><span><b style="color:#a6adff">●</b> Right input</span><span><b style="color:#a1e9c6">●</b> Mono output</span></div>
+</div>
+</section>
+<section class="proof" id="proof">
+<div><span class="eyebrow">02 / Behind the mix</span><h2>What disappeared?</h2><p>A stereo sample is a pair (L, R). Its mono sample is their average. An equal and opposite part becomes zero, but anything shared by both channels survives unchanged.</p><p><code>T(L, R) = (L + R)/2</code></p><p><strong>What an engineer does next:</strong> If an important part disappears in mono, revisit the stereo mix and check it again before release. <a href="https://www.ableton.com/en/live-manual/12/live-audio-effect-reference/#utility">Ableton Live’s Utility</a> has a Mono switch for this kind of comparison. This studio uses three built-in clips to demonstrate the check.</p>
+<div class="specimen"><span class="eyebrow">One sample from the same idea</span><p><code>(0.6, −0.6) → 0</code></p><p>The inputs aren’t silent. Their average is. That lost part is exactly what the check uncovers.</p></div>
+<details><summary>See why this transformation is linear</summary><p>Mixing a sum gives the sum of the mixes: T(u + v) = T(u) + T(v). Scaling both channels scales their mix: T(cu) = cT(u). For u = (2, 0) and v = (0, 4), T(u + v) = 3 = 1 + 2. Also T(3u) = 3 = 3T(u).</p></details>
+</div><dl>
+<dt>Matrix representation</dt><dd><code>A = [ ½  ½ ]</code>. Multiply by the column (L, R) to get one mono value.</dd>
+<dt>Null space</dt><dd>The opposite pairs (a, −a) disappear. A basis is {(1, −1)}; its dimension is 1.</dd>
+<dt>Range</dt><dd>Every real output m is possible in the mathematical model: T(m, m) = m. A basis is {1}; the dimension (rank) is 1. Audio clips stay in the playback amplitude limits.</dd>
+<dt>Rank–nullity</dt><dd><code>1 + 1 = 2</code>: one output direction survives and one input direction is lost, out of two input dimensions.</dd>
+</dl></section>
+</main>
+<footer>Module 4 · Linear Transformations and Rank–Nullity · NumPy verification included in the project files. <a href="https://www.w3.org/TR/webaudio/">Web Audio downmix reference</a></footer>
+<script src="core.js"></script><script src="studio.js"></script><script src="room.bundle.js"></script>
+</body>
+</html>

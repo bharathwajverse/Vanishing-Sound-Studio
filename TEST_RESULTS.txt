@@ -1,0 +1,26 @@
+PASS: 576,000 stereo-to-mono outputs, intended cancellations, no clipped samples, and loop timing.
+A = [[0.5, 0.5]], rank = 1, nullity = 1, 1+1=2
+PASS: additivity and homogeneity across 1,000 stereo pairs each.
+PASS: matrix, kernel basis, range basis, rank–nullity, and 3 example outputs.
+PASS: NumPy agrees with 192,000 browser samples (opposite).
+PASS: NumPy agrees with 192,000 browser samples (layered).
+PASS: NumPy agrees with 192,000 browser samples (same).
+
+Earlier studio preview: Chrome software 3D, keyboard, portrait-width, intro replay/skip and mono states were observed. Current timing refinement passed source and numeric checks; device and GPU review are pending.
+PASS: playback controller starts both mixes together, routes Mono/Stereo, follows sample clock, pauses/resumes, preserves mode, and stops animation in reduced-motion mode.
+PASS: shipped room bundle projects finite 3D coordinates at 3 widths; intro, replay, skip, mono, proof, and reduced-motion camera states behave correctly in the simulated canvas.
+
+Polish pass: mixer trace labels, lighting, and worked example. Camera, playback, and NumPy regression checks passed after the edits. Latest visual and physical-device review pending.
+
+Experience pass: Stereo prompts the next step instead of spoiling the reveal; Mono highlights and describes the real result. Camera and playback regression checks passed.
+
+Inspected four offline software-rendered stills (desktop/portrait, intro/mono). The portrait Mono close-up was adjusted to make all three signal lines clearer. These are renderer stills, not GPU browser screenshots or physical phone QA.
+
+Real-world application pass: explicit pre-release mono check in the opening, consequences before release, primary Ableton reference. Playback, camera, and NumPy suite rerun without failures.
+
+World-first layout: full-width studio opening and integrated mix controls. Playback, software scene and NumPy checks pass. New page layout still needs browser/device review.
+
+Cinematic design pass (Dec 20, 2026, IST): reworked full-bleed framing and control placement, softened room lighting accents, eased camera entry, and linked the Mono color state to the meter. Chrome software 3D independently checked at 1363 × 936 desktop and 375 × 812 portrait container (1348/360 pixels usable). No horizontal overflow or app-source browser errors observed. Replay, natural intro completion, Skip, keyboard Play, mode switching, all three clips, and pause passed. Both speakers remained visible. Mono canceled the opposite clip to 0.000; the layered and identical clips read 0.083 and 0.073.
+Final playback/motion tests and the three-clip NumPy parity check passed again (576,000 samples). Physical-device GPU, headphone/speaker listening and owner review have not been verified. Not deployed.
+
+Keyboard pass (Dec 20 IST): Chrome verified Replay, Tab to Skip, Enter to skip, and Enter again to play. Natural intro completion preserves focus on Replay, or hands focus from Skip to Play before hiding Skip. Mono remains 0.000. NumPy, playback and room regressions passed.
