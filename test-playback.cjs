@@ -39,7 +39,7 @@ const sandbox = {
 };
 const tick = () => {const batch=[...scheduled.values()];scheduled.clear();batch.forEach(f=>f());return rendered.at(-1);};
 const hit=(id,action='click')=>element(id).callbacks[action]({target:element(id)});
-vm.runInNewContext(fs.readFileSync('studio.js','utf8'),sandbox);
+vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,'studio.js'),'utf8'),sandbox);
 (async ()=>{
   assert.equal(tick().playing,false);
   assert.match(element("reading").textContent,/Start in stereo/);

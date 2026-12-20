@@ -1,71 +1,41 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The Vanishing Sound | An audio experiment</title>
-<meta name="description" content="A listening experiment: switch a stereo mix to mono and hear what disappears.">
-<meta name="theme-color" content="#101015">
-<link rel="stylesheet" href="studio.css">
-<link rel="stylesheet" href="cinema.css">
-<link rel="stylesheet" href="material-studio.css">
-<link rel="stylesheet" href="chapter-motion.css">
-<link rel="icon" type="image/svg+xml" href="signal.svg">
-</head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#100f10"><title>The Vanishing Sound — A study in information loss</title><meta name="description" content="An immersive listening experiment in linear transformations. Follow sound into the missing dimension."><link rel="stylesheet" href="press.css"></head>
 <body>
-<a class="skip-link" href="#play">Skip to mix controls</a>
-<header class="site-nav"><a class="wordmark" href="#opening" aria-label="Signal Studies home"><span aria-hidden="true">◒</span> SIGNAL / STUDIES</a>
-<nav aria-label="Chapters" data-chapter-nav><a href="#studio">Studio</a><a href="#proof">The math</a></nav></header>
-<main data-chapter-track>
-<section class="film" id="opening" data-chapter-hero aria-labelledby="studio-title">
-  <div class="film-shot" aria-hidden="true"><img src="assets/control-room.webp" alt="" width="1672" height="941" fetchpriority="high"></div>
-  <div class="film-scrim" aria-hidden="true"></div>
-  <div class="film-content">
-    <p class="film-kicker"><span>01</span> An experiment in listening</p>
-    <h1 id="studio-title"><span>The Vanishing</span><span>Sound<i>.</i></span></h1>
-    <p class="film-deck">A stereo mix sounds complete. Switch to mono and part of it disappears.</p>
-    <a class="enter-studio" href="#studio"><span aria-hidden="true">▾</span> Enter the studio</a>
-  </div>
-  <div class="film-foot"><span>01 / 03</span><span>Sound off until you press Play</span></div>
-</section>
-<section class="mix-room" id="studio" data-chapter="studio" data-chapter-label="The listening room" aria-labelledby="mix-title">
-  <div class="room-heading">
-    <div><p class="film-kicker" data-chapter-reveal="cut"><span>02</span> The listening room</p><h2 id="mix-title" data-chapter-reveal="rise">Listen for what<br><em>doesn’t survive.</em></h2></div>
-    <p data-chapter-reveal="rise">Start in Stereo. Then press Mono without stopping the clip. The same signal will tell two different stories.</p>
-  </div>
-  <div class="studio studio-instrument">
-<figure id="visual" aria-label="Listening room with left and right speakers and a three-trace mix display">
-<canvas id="scene" aria-hidden="true"></canvas>
-<figcaption><span id="stage-label">01 / Enter the listening room</span><span id="render-mode">Waveform view</span></figcaption>
-
-</figure>
-<div class="console" role="region" aria-label="Mix controls">
-<div class="console-intro"><span class="rack-index" aria-hidden="true">02 / A</span><h3>Monitor controller</h3><p>Play the original mix. Compare the same clip in stereo and mono.</p></div>
-<div class="studtop"><span class="eyebrow">Transport</span><span>Headphones recommended · low volume</span><div class="scene-controls"><button id="replay-entry" hidden>Replay intro</button><button id="skip-entry" hidden>Skip intro</button></div></div>
-<div class="controls"><button id="play">Play clip</button>
-<div class="modes" role="group" aria-label="Playback mode"><button id="stereo" aria-pressed="true">Stereo</button><button id="mono" aria-pressed="false">Mono</button></div>
-<select id="preset" aria-label="Signal example"><option value="opposite">01 · Opposite channels</option><option value="layered">02 · Bass and melody</option><option value="same">03 · Identical channels</option></select>
-<label>Volume <input id="volume" type="range" min="0" max="100" value="30"></label></div>
-<p class="reading" id="reading" role="status"></p>
-<div class="legend" role="group" aria-label="Waveform colors"><span><b style="color:#ffa972">●</b> Left input</span><span><b style="color:#a6adff">●</b> Right input</span><span><b style="color:#a1e9c6">●</b> Mono output</span></div>
+<header class="mast"><a class="wordmark" href="#begin" aria-label="Vanishing Sound home">V<span>∅</span>S<span class="mark-caption">A SOUND STUDY</span></a><nav aria-label="Chapters"><a href="#begin" data-nav="0" aria-current="location">Origin</a><a href="#inside" data-nav="1">Inside sound</a><a href="#combine" data-nav="2">Collapse</a><a href="#proof">Discover</a></nav><a class="skip" href="#proof">Skip to math</a></header>
+<main>
+<section id="visual" class="journey" aria-label="Interactive sound journey">
+<div class="stage">
+<div class="world" id="world" aria-hidden="true">
+<svg id="fallback" viewBox="0 0 1000 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="metal"><stop stop-color="#e8dcc7"/><stop offset=".12" stop-color="#6c6255"/><stop offset=".4" stop-color="#1c1a19"/><stop offset=".77" stop-color="#9c8f80"/><stop offset=".84" stop-color="#1f1c1b"/><stop offset="1" stop-color="#090909"/></radialGradient><linearGradient id="copper"><stop stop-color="#9e5b31"/><stop offset=".45" stop-color="#fff1ce"/><stop offset="1" stop-color="#b57144"/></linearGradient><linearGradient id="silver"><stop stop-color="#717b9b"/><stop offset=".5" stop-color="#dce8ff"/><stop offset="1" stop-color="#657394"/></linearGradient></defs>
+<g id="fallbackSpeaker"><circle cx="580" cy="377" r="290" fill="url(#metal)" stroke="#837465" stroke-width="3"/><circle cx="580" cy="377" r="243" fill="none" stroke="#363334" stroke-width="20"/><circle cx="580" cy="377" r="211" fill="none" stroke="#514a42" stroke-width="3"/><circle cx="580" cy="377" r="98" fill="url(#metal)" stroke="#786d61"/><circle cx="580" cy="377" r="78" fill="#191817" stroke="#5c564d" stroke-width="2"/></g>
+<g id="fallbackSignals" opacity="0"><path d="M80 380H930" stroke="#6f7673" stroke-dasharray="4 10" fill="none"/><path id="traceL" fill="none" stroke="url(#copper)" stroke-width="12" stroke-linecap="round"/><path id="traceR" fill="none" stroke="url(#silver)" stroke-width="12" stroke-linecap="round"/><path id="traceM" fill="none" stroke="#a2e9c6" stroke-width="4" stroke-linecap="round"/></g></svg>
 </div>
+<div class="shadow-wash" aria-hidden="true"></div>
+<div class="topline"><p id="chapter-number">01 / 03</p><span id="stage-label">THE ORIGIN</span><span id="world-status">SIGNAL STUDY</span></div>
+<div class="chapter-copy" id="copy" aria-live="off"><p class="eyebrow" id="chapter-kicker">A study in information loss</p><h1 id="chapter-title">The vanishing<br> <em>sound.</em></h1><p id="chapter-story">A recording can hold something you hear, and something you will never get back.</p><button class="primary" id="advance">Enter the signal</button></div>
+<div class="stage-key" id="stage-key"><span><i class="left"></i>Left</span><span><i class="right"></i>Right</span><span><i class="output"></i>Mono</span></div>
+<div class="chapter-meter" aria-hidden="true"><b id="meter"></b></div>
+<div class="dock" aria-label="Listening controls">
+<button id="play" class="play">Play clip</button><div class="switch" aria-label="Listening mode"><button id="stereo" aria-pressed="true">Stereo</button><button id="mono" aria-pressed="false">Mono</button></div>
+<label class="preset-label">Recording<select id="preset"><option value="opposite">Opposite channels</option><option value="layered">Bass + melody</option><option value="same">Same signal</option></select></label><label class="volume-label">Volume<input id="volume" type="range" min="0" max="100" value="45"></label>
+<button id="replay" class="replay" type="button">Replay</button></div>
+<div class="read-row"><p id="reading" role="status" aria-live="polite"></p><p id="mode-result">MONO RMS <strong id="rms">0.000</strong></p><p id="held-pair" aria-live="polite" hidden></p></div>
+<canvas id="scene" class="transport-proxy" width="1" height="1" aria-hidden="true"></canvas>
 </div>
+<div id="begin" class="scroll-beat" data-progress="0" aria-hidden="true"></div><div id="inside" class="scroll-beat" data-progress=".5" aria-hidden="true"></div><div id="combine" class="scroll-beat" data-progress="1" aria-hidden="true"></div>
 </section>
-<section class="proof" id="proof" data-chapter="proof" data-chapter-label="Behind the mix">
-<div><p class="film-kicker" data-chapter-reveal="cut"><span>03</span> Behind the mix</p><h2 data-chapter-reveal="rise">What disappeared?</h2>
-<svg class="signal-diagram" data-chapter-reveal="spread" viewBox="0 0 540 128" role="img" aria-label="Equal and opposite signals average to a flat line" xmlns="http://www.w3.org/2000/svg"><path d="M108 23h22 q12-18 24 0t24 0t24 0t24 0t24 0t24 0h128" stroke="#b05227"/><path d="M108 62h22 q12 18 24 0t24 0t24 0t24 0t24 0t24 0h128" stroke="#635da6"/><path d="M108 101H402" stroke="#2c7161"/><text x="4" y="28">LEFT</text><text x="4" y="67">RIGHT</text><text x="4" y="106">MONO</text><text x="424" y="106">ZERO</text></svg><p>A stereo sample is a pair (L, R). Its mono sample is their average. An equal and opposite part becomes zero, but anything shared by both channels survives unchanged.</p><p><code>T(L, R) = (L + R)/2</code></p><p><strong>What an engineer does next:</strong> If an important part disappears in mono, revisit the stereo mix and check it again before release. <a href="https://www.ableton.com/en/live-manual/12/live-audio-effect-reference/#utility">Ableton Live’s Utility</a> has a Mono switch for this kind of comparison. This studio uses three built-in clips to demonstrate the check.</p>
-<div class="specimen"><span class="eyebrow">One sample from the same idea</span><p><code>(0.6, −0.6) → 0</code></p><p>The inputs aren’t silent. Their average is. That lost part is exactly what the check uncovers.</p></div>
-<details><summary>See why this transformation is linear</summary><p>Mixing a sum gives the sum of the mixes: T(u + v) = T(u) + T(v). Scaling both channels scales their mix: T(cu) = cT(u). For u = (2, 0) and v = (0, 4), T(u + v) = 3 = 1 + 2. Also T(3u) = 3 = 3T(u).</p></details>
-</div><dl>
-<dt>Matrix representation</dt><dd><code>A = [ ½  ½ ]</code>. Multiply by the column (L, R) to get one mono value.</dd>
-<dt>Null space</dt><dd>The opposite pairs (a, −a) disappear. A basis is {(1, −1)}; its dimension is 1.</dd>
-<dt>Range</dt><dd>Every real output m is possible in the mathematical model: T(m, m) = m. A basis is {1}; the dimension (rank) is 1. Audio clips stay in the playback amplitude limits.</dd>
-<dt>Rank–nullity</dt><dd><code>1 + 1 = 2</code>: one output direction survives and one input direction is lost, out of two input dimensions.</dd>
-</dl></section>
-</main>
-<footer>Module 4 · Linear Transformations and Rank–Nullity · NumPy verification included in the project files. <a href="https://www.w3.org/TR/webaudio/">Web Audio downmix reference</a></footer>
-<script src="core.js"></script><script src="studio.js"></script><script src="room.bundle.js"></script>
-<script src="chapter-motion.js"></script>
-<script src="room-entry.js"></script>
-</body>
-</html>
+<section id="proof" class="paper"><div class="paper-head"><div><p class="eyebrow">04 / The hidden direction</p><h2 id="proof-title" tabindex="-1">What did<br>we <em>lose?</em></h2></div><p>Every stereo sample is a point with two coordinates. Mono keeps their average. A whole direction of information can vanish.</p></div>
+<div class="proof-grid"><div class="diagram"><svg viewBox="0 0 340 290" role="img" aria-labelledby="plot-title"><title id="plot-title">Stereo coordinates projected onto their shared direction</title><path d="M24 145H316 M170 20V265" stroke="#c8c2b7"/><path d="M60 255 280 35" stroke="#658378" stroke-width="2"/><path d="M60 35 280 255" stroke="#a46a47" stroke-width="2" stroke-dasharray="7 6"/><path id="projection" stroke="#4b5050" stroke-width="1.5" stroke-dasharray="4 4"/><circle id="inputDot" r="7" fill="#9e533b"/><circle id="outputDot" r="6" fill="#2d6f60"/><text x="279" y="138" fill="#554e47" font-size="12">L</text><text x="175" y="30" fill="#554e47" font-size="12">R</text><text x="206" y="41" fill="#2d6f60" font-size="12">shared</text><text x="205" y="246" fill="#8d4e38" font-size="12">null space</text></svg></div>
+<div class="proof-controls"><p class="eyebrow">Move the missing component</p><label>Left <output id="leftVal">0.600</output><input id="left" type="range" min="-1" max="1" step=".025" value=".6"></label><label>Right <output id="rightVal">−0.600</output><input id="right" type="range" min="-1" max="1" step=".025" value="-.6"></label><div class="equation">½ (<span id="eqL">0.600</span> + <span id="eqR">−0.600</span>) = <strong id="eqOut">0.000</strong></div><div class="fixtures"><button id="capture-sample">Use held Mono pair or current sample</button><button data-l=".6" data-r="-.6">Opposites</button><button data-l=".6" data-r=".6">Same</button><button data-l=".8" data-r="-.2">Layered sample</button></div><p id="proof-explain">Opposite samples cancel. The transform loses one independent direction.</p><div class="null-family"><label>Vary opposing component a, keeping m fixed <output id="aVal">0.600</output><input id="null-a" type="range" min="-1" max="1" step=".001" value=".6"></label><p id="family-text">L = m + a, R = m − a. The average remains m.</p></div><p class="small">Captured or manually selected values are frozen; the explorer does not change the playing clip.</p></div></div>
+<div class="math-details"><article><h3>Linear transformation</h3><p>T(L,R) = (L+R)/2. Averaging preserves addition and scalar multiplication: T(u+v)=T(u)+T(v), T(cu)=cT(u).</p></article><article><h3>Matrix representation</h3><p class="formula">A = [½ &nbsp; ½]</p><p>Two independent input coordinates become a single output coordinate.</p></article><article><h3>Range &amp; null space</h3><p>Range = ℝ. Null(A) = span{(1,−1)}; all such pairs map to zero. Its dimension is 1.</p></article><article><h3>Rank–nullity</h3><p class="formula">1 + 1 = 2.</p><p>Rank 1 and nullity 1 equal the input dimension. A zero sample does not mean rank zero.</p></article></div>
+<details><summary>NumPy verification and real-world meaning</summary><pre><code>import numpy as np
+A = np.array([[0.5, 0.5]])
+v = np.array([0.6, -0.6])
+assert np.allclose(A @ v, 0)
+rank = np.linalg.matrix_rank(A)
+nullity = A.shape[1] - rank
+assert rank + nullity == 2</code></pre><p>Audio engineers check mono compatibility before release. The downmix may lose the opposing component, while common signals survive. Once lost, that information cannot be recovered from the mono recording alone. Restoring Stereo here replays the original channels.</p></details>
+<button class="return" id="return">Return to the original sound</button>
+</section>
+</main><footer><span>The Vanishing Sound</span><span>Module 4 · Linear transformations &amp; rank–nullity</span><a href="inspection.html">Object comparison</a><a href="motion-study.html">Motion studies</a><span>Educational demonstration</span></footer>
+<aside id="qa-report" hidden aria-label="Performance measurement"><button id="qa-reset">Reset frame sample</button><pre id="qa-output"></pre></aside>
+<script src="core.js"></script><script src="press.bundle.js"></script><script src="studio.js"></script></body></html>

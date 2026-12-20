@@ -1,10 +1,13 @@
 {
-  "name":"vanishing-sound-studio",
-  "version":"3.0.0-preview",
-  "private":true,
-  "scripts":{
-    "build":"esbuild room.js --bundle --format=iife --minify --legal-comments=eof --outfile=room.bundle.js",
-    "test":"node test-room.cjs && node test-room-entry.cjs && node test-playback.cjs && node test.cjs"
+  "name": "vanishing-sound-realism-study",
+  "version": "5.0.0-preview",
+  "private": true,
+  "scripts": {
+    "build": "esbuild press-entry.js --bundle --format=iife --minify --legal-comments=eof --outfile=press.bundle.js && esbuild inspection.js --bundle --format=iife --minify --legal-comments=eof --outfile=inspection.bundle.js",
+    "test": "node test.cjs && node test-playback.cjs && node test-press-world.mjs && node test-held-pair.mjs"
   },
-  "devDependencies":{"esbuild":"0.27.4","three":"0.184.0"}
+  "devDependencies": {
+    "three": "0.184.0",
+    "esbuild": "0.27.4"
+  }
 }

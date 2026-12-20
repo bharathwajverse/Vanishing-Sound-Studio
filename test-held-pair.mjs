@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {pickHeldPair} from './held-pair.mjs';
+const pair=(L,R)=>({L,R});
+assert.deepEqual(pickHeldPair(pair([.6,.3,0],[-.6,.1,0]),2,1),{index:0,l:.6,r:-.6,average:0});
+const partial=pickHeldPair(pair([.1,.8],[.1,-.2]),0,1);
+assert.equal(partial.index,1);
+assert.ok(Math.abs(partial.average-.3)<1e-15);
+assert.equal(pickHeldPair(pair([.2,.7],[.2,.7]),1,1).index,1);
+assert.equal(pickHeldPair(pair([],[]),0),null);
+console.log('Held aligned pair passed: wrapped peak, exact zero, partial .300, nearest tie, empty.');
