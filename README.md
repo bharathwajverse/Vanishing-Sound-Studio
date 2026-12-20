@@ -10,3 +10,6 @@ The offline bundle is included. Use npm ci and npm run build only for source cha
 
 ## Credits
 AI-assisted design and implementation. Three.js MIT license included. Poly Haven CC0 Studio Small 08, walnut veneer 02, denim fabric 05 and concrete floor textures. See https://polyhaven.com/license. The studio image by Dejan Krsmanovic is credited with its source and CC BY 2.0 link in the proof. Original synthesized audio.
+
+## Deployment
+The official hosting target is Vercel, connected to the existing GitHub repository. The checked-in offline browser bundle is deployed using node publish.cjs (dist). Prior commits preserve the earlier versions. See TEST_RESULTS.txt for verification and remaining visual limitations.
