@@ -207,3 +207,94 @@ html[data-theme] .console-caption #scope-view:focus-visible{outline:2px solid va
 
 html[data-theme] .console-caption #scope-view-action{font-size:11px;letter-spacing:.02em}
 @media(max-width:760px){html[data-theme] .console-caption #scope-view-action{font-size:10px;white-space:normal}}
+
+/* 6.15: cool, clear instrument UI around unchanged walnut photograph.
+   Navy is the canvas; Glacier highlights important UI; Coral is reserved for primary actions.
+   Ambient colour remains behind original hardware. No image recolouring. */
+html[data-theme]{
+ --quiet-line:color-mix(in srgb,var(--border) 52%,transparent);
+ --studio-deep:color-mix(in srgb,var(--room) 86%,var(--ambient));
+ --studio-satin:color-mix(in srgb,var(--panel) 89%,var(--text));
+}
+html[data-theme] .mast{
+ background:var(--room);
+ border-bottom-color:color-mix(in srgb,var(--border) 42%,transparent);
+}
+html[data-theme] .mast nav a[aria-current]{color:var(--secondary)}
+html[data-theme] .world .approved-hero-plate{
+ background:
+ radial-gradient(ellipse at 44% 36%,#4a3b2f 0%,#342e2d 22%,transparent 55%),
+ radial-gradient(ellipse at 73% 18%,color-mix(in srgb,var(--secondary) 15%,var(--room)),transparent 52%),
+ linear-gradient(148deg,var(--ambient),var(--studio-deep) 61%,var(--room));
+}
+html[data-theme] .journey .chapter-copy,html[data-theme] .journey .chapter-copy h1,
+html[data-theme] .journey .chapter-copy>p:not(.eyebrow){text-shadow:0 1px 6px #09152585}
+html[data-theme] .chapter-copy h1{letter-spacing:-.012em;line-height:.94}
+html[data-theme] .chapter-copy .eyebrow{font-size:12px;letter-spacing:.045em}
+html[data-theme] .chapter-copy .eyebrow span:first-child{border-radius:50%;width:27px;height:27px;line-height:25px;padding:0;text-align:center}
+html[data-theme] .journey .hero-action,html[data-theme] .paper .return{
+ border-radius:7px;box-shadow:0 1px 0 #ffffff35 inset;
+ font-weight:700;transition:box-shadow .18s ease,transform .18s ease
+}
+html[data-theme] .journey .hero-action:hover,html[data-theme] .paper .return:hover{
+ box-shadow:0 0 0 2px var(--room),0 0 0 4px var(--secondary)
+}
+html[data-theme] .journey .console{
+ background:linear-gradient(180deg,var(--studio-satin),var(--panel) 46%);
+ border-radius:9px;border:1px solid color-mix(in srgb,var(--border) 72%,var(--panel));
+ box-shadow:0 5px 14px #0003,0 1px 0 #ffffff20 inset;
+}
+html[data-theme] .console-caption small,html[data-theme] .rms small,
+html[data-theme] .preset-label,html[data-theme] .volume-label{letter-spacing:.015em;font-size:12px}
+html[data-theme] .console-caption #scope-view{border-radius:5px;border-color:var(--border)}
+html[data-theme] .console-caption #scope-view:focus-visible,
+html[data-theme] #same-recording:focus-visible{outline:2px solid var(--secondary);outline-offset:3px}
+html[data-theme] .dock button,html[data-theme] .preset-label select{border-radius:5px;box-shadow:none}
+html[data-theme] .dock .switch button:first-child{border-radius:5px 0 0 5px}
+html[data-theme] .dock .switch button:last-child{border-radius:0 5px 5px 0}
+html[data-theme] .console .switch button[aria-pressed="true"],html[data-theme] #same-recording[aria-pressed="true"]{
+ background:var(--secondary);color:var(--room);border-color:var(--secondary);box-shadow:none;text-decoration:none;
+}
+html[data-theme] #start-listen,html[data-theme] .dock .play{border-radius:5px;box-shadow:none}
+html[data-theme] .read-row{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;font-size:12px}
+html[data-theme] .read-row #held-pair{grid-column:1/-1}
+html[data-theme] #same-recording{
+ min-height:44px;padding:6px 10px;font:600 12px/1.25 var(--reading,Arial,sans-serif);
+ border:1px solid var(--border);border-radius:5px;color:var(--text);background:var(--room);
+ text-align:center;white-space:normal;max-width:190px
+}
+html[data-theme] .stage-index{font-size:11px;color:var(--muted)}
+html[data-theme] .meter-track b{background:var(--secondary)}
+html[data-theme] .paper{
+ --quiet-line:color-mix(in srgb,var(--border) 52%,transparent)
+}
+html[data-theme] .paper::before{background:none}
+html[data-theme] .paper h2{line-height:.87;letter-spacing:-.025em}
+html[data-theme] .paper h2 em{font-style:normal}
+html[data-theme] .paper .proof-index{padding-bottom:17px}
+html[data-theme] .paper .diagram{border-radius:7px;box-shadow:none}
+html[data-theme] .paper .proof-controls label,html[data-theme] .paper .math-details p{font-size:16px}
+html[data-theme] .paper .proof-carry__label,html[data-theme] .paper .proof-carry__note{font-size:12px;letter-spacing:.02em}
+html[data-theme] .paper .fixtures button{border-radius:5px}
+html[data-theme] .paper .fixtures button:not(:disabled):hover{background:color-mix(in srgb,var(--panel) 82%,var(--secondary))}
+html[data-theme] .paper input[type="range"]{accent-color:var(--secondary)}
+@media(min-width:1100px) and (min-height:740px){
+ html[data-theme] .journey:not([data-phase="0"]) .chapter-copy{top:clamp(116px,17svh,168px)}
+}
+@media(max-width:760px){
+ html[data-theme] .console-caption small,html[data-theme] .rms small,
+ html[data-theme] .preset-label,html[data-theme] .volume-label{font-size:10px}
+ html[data-theme] .stage-index{font-size:10px}
+ html[data-theme] .chapter-copy .eyebrow{font-size:11px}
+ html[data-theme] .read-row{font-size:11px;grid-template-columns:minmax(0,1fr) minmax(0,40%);gap:3px 7px}
+ html[data-theme] #same-recording{font-size:11px;padding:4px 6px;width:100%;max-width:none}
+ html[data-theme] .paper .math-details p{font-size:14px}
+}
+@media(max-width:360px){
+ html[data-theme] .stage-index{font-size:9px}
+ html[data-theme] .read-row{font-size:10px}
+ html[data-theme] #same-recording{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-theme] .journey .hero-action,html[data-theme] .paper .return{transition:none}
+}

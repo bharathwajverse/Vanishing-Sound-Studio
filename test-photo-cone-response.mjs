@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {photoConeState,mountPhotoCone} from './photo-cone-response.mjs';
+const n=480,L=Float32Array.from({length:n},()=>.2),R=Float32Array.from({length:n},()=>-.2),M=new Float32Array(n),clip={L,R,M};
+const a=photoConeState(clip,479,false,true,1),b=photoConeState(clip,479,false,true,.5);
+assert(a.enabled&&a.scale>1&&a.scale<=1.013);assert(b.enabled&&b.scale<a.scale);
+assert.equal(photoConeState(clip,479,true,true,1).scale,1);assert.equal(photoConeState(clip,479,false,false,1).scale,1);assert.equal(photoConeState(clip,479,false,true,0).scale,1);assert.equal(photoConeState(clip,479,false,true,1,true).enabled,false);
+const layered={L,R:L,M:L};assert(photoConeState(layered,479,true,true,.5).enabled);
+const node=(name,attrs={})=>({name,attrs:{...attrs},children:[],append(...n){this.children.push(...n)},setAttribute(k,v){this.attrs[k]=String(v)},remove(){}});
+const host=node('svg'),defs=node('defs'),m=mountPhotoCone(node,host,defs);assert.equal(host.children.length,1);assert.equal(host.children[0].children[0].name,'use');assert.equal(host.children[0].children[0].attrs.href,'#approved-original-photo');
+m.update(clip,479,false,true,1,false);assert.equal(host.children[0].attrs.visibility,'visible');assert(m.inspect().enabled);
+m.update(clip,479,true,true,1,false);assert.equal(host.children[0].attrs.visibility,'hidden');assert.equal(m.inspect().scale,1);
+m.update(layered,479,true,true,.5,false);m.reset();assert.equal(host.children[0].attrs.visibility,'hidden');
+console.log('Photo cone: selected audio, exact mono zero, volume response, pause/reduced and one-source mask PASS');

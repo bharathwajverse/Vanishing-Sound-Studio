@@ -1,6 +1,18 @@
 # The Vanishing Sound · Control Room
 An interactive audio experiment for Module 4, Linear Transformations and Rank–Nullity.
 
+## 6.16 — Entry-only glass reveal
+
+The approved 6.15.1 direction is rebuilt from maintainable source, including its exact music engine, bounded retry/status feedback, red entry cue and controlled silk swing. The admission cue plays only after the user clicks, then reveals the already-ready studio through fourteen deterministic, click-origin translucent fragments of the same photographic art over a 760ms transition. Keyboard and touch use the control center; the original opening clock is disposed first, Skip remains immediate and silent, and reduced motion omits the entry animation. No additional recording or sound effect is used. The existing listening bench, six tracks, physical cone response, cinematic wave and exact PCM modes are retained.
+
+## 6.15 — Private refinement candidate
+
+Retains the exact approved speaker/scope artwork, six supplied recordings and the original visual identity. The Navy/Glacier/Coral direction is refined as the default. The connected wave now uses layered cubic Bézier silk sheets and 13 fine intertwined contours, with a smooth scroll reveal, signal-clock propagation and actual selected signal RMS. Ambient artwork remains labeled; the exact 20 ms PCM mode has its own calibrated scale and zero-energy behavior.
+
+The speaker's existing photographed cone receives a subtle masked response to actual selected output and volume, with no replacement cabinet. This is a photo-based animated study, not a fully reconstructed photorealistic 3D environment; experimental deeper parallax was not accepted because it distorted the approved image. The separate same-recording comparison option uses the existing Stereo/Mono controls on a single selected recording at the same listening position; the default six-song pairing remains unchanged.
+
+6.16.0 is the owner-approved public Vercel release: the refined admission cue remains visible until interaction, supports a 14-shard click transition, keyboard and pointer access, and starts the selected original recording only after user interaction. The approved scene, six authorized tracks and mathematical analysis remain preserved. Full photorealistic 3D reconstruction is not claimed.
+
 ## 6.14 — Six supplied recordings
 
 The site uses only the six MP3 files supplied and explicitly approved by the project owner for this website. This project does not independently establish the recording-rights documentation. The intro is silent; playback starts on user input.

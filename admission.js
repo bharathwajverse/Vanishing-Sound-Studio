@@ -1,3 +1,4 @@
+import {fractureOrigin,mountAdmissionFracture} from './admission-fracture.mjs';
 const svgNS='http://www.w3.org/2000/svg';
 export function admissionPaths(clip,index=0){
  const n=clip?.L?.length;
@@ -54,7 +55,7 @@ export function mountAdmission({clip,root,onDone=()=>{},onCueEnter,onStart=()=>{
  const overlay=document.createElement('section');
  overlay.className='admission';overlay.dataset.preparing='true';
  overlay.setAttribute('aria-label','Opening sequence');overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
- overlay.innerHTML='<div class="admission__panel"><div class="admission__preparation" role="status" aria-live="polite"><span>01 / STUDIO STUDY</span><strong>Preparing the<br>listening room.</strong><small>Loading the approved studio photograph. No audio is playing. You can skip the opening.</small></div><div class="admission__compatibility" role="status">STUDIO IMAGE UNAVAILABLE · AUDIO EXPERIMENT STILL WORKS</div><div class="admission__curtain" aria-hidden="true"></div><div class="admission__exposure" aria-hidden="true"><i></i><i></i></div><div class="admission__shutter" aria-hidden="true"></div><div class="admission__register"><span>A SOUND STUDY / 001</span><span>VISUAL PROLOGUE</span></div><div class="admission__figure"><svg viewBox="0 0 720 212" aria-hidden="true"><defs><linearGradient id="admissionRouteGradient" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#e4b997"/><stop offset=".54" stop-color="#f0dfc9"/><stop offset="1" stop-color="#a9d0fa"/></linearGradient></defs><g class="admission__signal"></g></svg><div class="admission__legend" aria-hidden="true"><span>STYLIZED SIGNAL STUDY</span><span>REAL AUDIO IN STUDIO</span></div></div><div class="admission__beats" aria-hidden="true"><span><b>Sound</b> <b>begins.</b></span><span><b>Follow</b> <b>the signal.</b></span><span class="admission__result"></span></div><p class="admission__title" aria-hidden="true"><span class="admission__line"><span><b>THE</b> <b>VANISHING</b></span></span><span class="admission__line"><em>SOUND.</em></span></p><div class="admission__timeline" aria-hidden="true"><span></span></div><div class="admission__actions"><button type="button" class="admission__cue" hidden aria-hidden="true">Enter</button><button type="button" class="admission__skip">Skip opening</button></div><span class="admission__paper" aria-hidden="true"></span></div>';
+ overlay.innerHTML='<div class="admission__panel"><div class="admission__preparation" role="status" aria-live="polite"><span>01 / STUDIO STUDY</span><strong>Preparing the<br>listening room.</strong><small>Loading the approved studio photograph. No audio is playing. You can skip the opening.</small></div><div class="admission__compatibility" role="status">STUDIO IMAGE UNAVAILABLE · AUDIO EXPERIMENT STILL WORKS</div><div class="admission__curtain" aria-hidden="true"></div><div class="admission__exposure" aria-hidden="true"><i></i><i></i></div><div class="admission__shutter" aria-hidden="true"></div><div class="admission__register"><span>A SOUND STUDY / 001</span><span>VISUAL PROLOGUE</span></div><div class="admission__figure"><svg viewBox="0 0 720 212" aria-hidden="true"><defs><linearGradient id="admissionRouteGradient" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#e4b997"/><stop offset=".54" stop-color="#f0dfc9"/><stop offset="1" stop-color="#a9d0fa"/></linearGradient></defs><g class="admission__signal"></g></svg><div class="admission__legend" aria-hidden="true"><span>STYLIZED SIGNAL STUDY</span><span>REAL AUDIO IN STUDIO</span></div></div><div class="admission__beats" aria-hidden="true"><span><b>Sound</b> <b>begins.</b></span><span><b>Follow</b> <b>the signal.</b></span><span class="admission__result"></span></div><p class="admission__title" aria-hidden="true"><span class="admission__line"><span><b>THE</b> <b>VANISHING</b></span></span><span class="admission__line"><em>SOUND.</em></span></p><div class="admission__timeline" aria-hidden="true"><span></span></div><div class="admission__actions"><button type="button" class="admission__cue" hidden aria-label="Enter studio and play selected recording">Enter with music</button><button type="button" class="admission__skip">Skip opening</button></div><span class="admission__paper" aria-hidden="true"></span></div>';
  overlay.querySelector('.admission__result').textContent='What remains?';
  const loadingArt=document.getElementById('boot-ribbons');
  if(loadingArt){const copy=loadingArt.cloneNode(true);copy.removeAttribute('id');overlay.querySelector('.admission__preparation').append(copy);}
@@ -76,21 +77,29 @@ export function mountAdmission({clip,root,onDone=()=>{},onCueEnter,onStart=()=>{
  htmlStyle.overflow=bodyStyle.overflow='hidden';
  document.body.append(overlay);
  const skip=overlay.querySelector('.admission__skip');const cue=overlay.querySelector('.admission__cue');cue.hidden=true;skip.focus({preventScroll:true});
- let ended=false,timeout=null,cancelReady=()=>{};
+ let ended=false,shattering=false,timeout=null,cancelReady=()=>{},disposeFracture=()=>{};
  function begin(mode){
   if(ended||timeout)return;
   overlay.dataset.preparing='false';
   overlay.dataset.admissionRenderer=mode;
   if(mode==='unavailable'){onStart(mode);end();return;}
   cue.hidden=!onCueEnter;
-  timeout=window.OpeningClock.mount(overlay,end);
+  timeout=window.OpeningClock.mount(overlay,holdReady);
   onStart(mode);
+ }
+ function holdReady(){
+  if(ended||shattering)return;
+  if(!onCueEnter){end();return;}
+  overlay.dataset.readyToEnter='true';
+  const button=timeout?.button;
+  if(button===document.activeElement)cue.focus({preventScroll:true});
+  timeout?.dispose();timeout=null;button?.remove();
  }
  const key=e=>{if(e.key==='Escape'){e.preventDefault();end();return;}if(e.key==='Tab'){const controls=[timeout?.button,cue,skip].filter(b=>b&&!b.hidden&&!b.disabled);if(!controls.length)return;const first=controls[0],last=controls.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}};
  const reduced=e=>{if(e.matches)end();};
  function end(){
   if(ended)return;ended=true;
-  cancelReady();timeout?.dispose();media.removeEventListener('change',reduced);document.removeEventListener('keydown',key);
+  cancelReady();timeout?.dispose();disposeFracture();media.removeEventListener('change',reduced);document.removeEventListener('keydown',key);
   for(const [n,was] of previousInert)n.inert=was;
   [htmlStyle.overflow,bodyStyle.overflow]=oldOverflow;
   const returnFocus=overlay.contains(document.activeElement);
@@ -103,7 +112,17 @@ export function mountAdmission({clip,root,onDone=()=>{},onCueEnter,onStart=()=>{
   }
   onDone();
  }
- cue.addEventListener('click',async e=>{cue.disabled=true;try{await onCueEnter?.(e);}finally{end();}});skip.addEventListener('click',end);document.addEventListener('keydown',key);media.addEventListener('change',reduced);
+ cue.addEventListener('click',e=>{
+  if(ended||shattering)return;shattering=true;
+  const origin=fractureOrigin(e,cue.getBoundingClientRect(),window.innerWidth,window.innerHeight);
+  delete overlay.dataset.readyToEnter;cue.disabled=true;skip.focus({preventScroll:true});
+  // Replace, rather than overlap, the admission clock. The click directly
+  // activates the selected recording before any deferred transition work.
+  timeout?.dispose();timeout=null;
+  try{onCueEnter?.(e);}catch(err){console.warn('Selected recording could not start',err);}
+  if(media.matches){end();return;}
+  disposeFracture=mountAdmissionFracture({overlay,origin,onDone:end});
+ });skip.addEventListener('click',end);document.addEventListener('keydown',key);media.addEventListener('change',reduced);
  if(waitForReady)cancelReady=waitForReady(begin)||(()=>{});else begin('photo');
  return end;
 }

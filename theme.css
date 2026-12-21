@@ -1,7 +1,7 @@
 /* Material-led design systems. The live instrument keeps its own channel colors. */
-[data-theme="analog"]{--room:#191A17;--panel:#292B25;--secondary:#DFD6C2;--accent:#C9AF7D;--text:#F8F4EA;--muted:#C4BDB0;--border:#858478;--ambient:#383A35}
-[data-theme="mineral"]{--room:#111D22;--panel:#26373B;--secondary:#BACFD2;--accent:#FF987D;--text:#F3F8F7;--muted:#B0C1C2;--border:#819596;--ambient:#354044}
-:root,[data-theme="archive"]{--room:#221D18;--panel:#302A24;--secondary:#E5D7C1;--accent:#E3A58A;--text:#F8F4EC;--muted:#C6BDB2;--border:#999085;--ambient:#40362E}
+[data-theme="analog"]{--room:#101014;--panel:#2A2528;--secondary:#FFC6A5;--accent:#C2F970;--text:#FFF5ED;--muted:#D3C6C1;--border:#93837D;--ambient:#363037}
+:root:not([data-theme]),[data-theme="mineral"]{--room:#081629;--panel:#1A3048;--secondary:#A6DFFF;--accent:#FF7469;--text:#F2F7FF;--muted:#B6CADC;--border:#718DAA;--ambient:#263D56}
+[data-theme="archive"]{--room:#192331;--panel:#2B394B;--secondary:#FFAA66;--accent:#73FC96;--text:#F3F6FC;--muted:#C6D0DE;--border:#8292A8;--ambient:#344457}
 html[data-theme]{--paper:var(--room);--ink:var(--text);--orange:var(--secondary);--light:var(--text);--line:var(--border);--channel-left:#e4b997;--channel-right:#a9d0fa;--channel-output:#c4f5d8;background:var(--room);color:var(--text);color-scheme:dark;font-family:Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased}
 html[data-theme][data-admission="booting"],html[data-theme][data-admission="booting"] body::before{background:var(--room);color:var(--text)}
 html[data-theme] .mast{background:color-mix(in srgb,var(--room) 96%,transparent);color:var(--text);border-color:var(--border)}
@@ -91,20 +91,18 @@ html[data-theme] .rms strong,html[data-theme] .read-row #held-pair,html[data-the
 
 /* Archive's proof chapter is a deliberate departure from the dark listening room:
    a printed page in warm limestone, preserving meaning and exact sample data. */
-html[data-theme="archive"] .paper{
- --room:#E9E3D6;--panel:#E0DACB;--text:#242C29;--secondary:#754B36;--accent:#8A4C35;--proof-on-accent:#F5F3E9;--muted:#596159;--border:#686D64;
- --channel-left:#754725;--channel-right:#355D87;--channel-output:#1D6A55;
- color-scheme:light;
-}
-html[data-theme="archive"] .paper .return{color:var(--proof-on-accent)!important}
-html[data-theme="archive"] .paper .return:hover,html[data-theme="archive"] .paper .return:focus-visible{color:var(--proof-on-accent)!important}
-html[data-theme="archive"] .paper .equation strong{color:var(--channel-output)}
-html[data-theme="archive"] .paper .studio-context small a{color:var(--secondary)}
-html[data-theme="archive"] .paper .diagram svg path[stroke="#658378"]{stroke-width:2.4}
-html[data-theme="archive"] .paper .diagram svg path[stroke="#a46a47"]{stroke-width:2.4}
-html[data-theme="archive"] .paper .diagram{border:1px solid color-mix(in srgb,var(--border) 40%,var(--panel))}
-html[data-theme="archive"] .paper .fixtures button:disabled{opacity:.65}
-html[data-theme="archive"] .paper .proof-index{color:var(--muted)}
+html[data-theme="analog"] .paper{--room:#F8F2EE;--panel:#F0E7DF;--text:#292329;--secondary:#854B33;--accent:#355D16;--muted:#635B60;--border:#867973;--proof-on-accent:#F5FFE9;--channel-left:#754725;--channel-right:#355D87;--channel-output:#1D6A55;color-scheme:light;}
+html[data-theme="mineral"] .paper{--room:#F3F7FB;--panel:#E8F0F7;--text:#172A3D;--secondary:#325878;--accent:#9C3029;--muted:#4D657B;--border:#718294;--proof-on-accent:#FFF5F3;--channel-left:#754725;--channel-right:#355D87;--channel-output:#1D6A55;color-scheme:light;}
+html[data-theme="archive"] .paper{--room:#F0F4F8;--panel:#E4EAF0;--text:#202D3C;--secondary:#874315;--accent:#245F37;--muted:#515F70;--border:#738193;--proof-on-accent:#F3FFF5;--channel-left:#754725;--channel-right:#355D87;--channel-output:#1D6A55;color-scheme:light;}
+html[data-theme] .paper .return{color:var(--proof-on-accent)!important}
+html[data-theme] .paper .return:hover,html[data-theme] .paper .return:focus-visible{color:var(--proof-on-accent)!important}
+html[data-theme] .paper .equation strong{color:var(--channel-output)}
+html[data-theme] .paper .studio-context small a{color:var(--secondary)}
+html[data-theme] .paper .diagram svg path[stroke="#658378"]{stroke-width:2.4}
+html[data-theme] .paper .diagram svg path[stroke="#a46a47"]{stroke-width:2.4}
+html[data-theme] .paper .diagram{border:1px solid color-mix(in srgb,var(--border) 40%,var(--panel))}
+html[data-theme] .paper .fixtures button:disabled{opacity:.65}
+html[data-theme] .paper .proof-index{color:var(--muted)}
 /* Restrained hierarchy. Let the display accent guide the eye, not recolor the product.
    Support controls remain neutral even at hover and focus. */
 html[data-theme] .journey .hero-action:hover span,html[data-theme] .journey .hero-action:focus-visible span{color:var(--room)!important}
@@ -113,7 +111,10 @@ html[data-theme] .journey .console{border-color:color-mix(in srgb,var(--border) 
 html[data-theme] .console .switch button[aria-pressed="true"]{box-shadow:inset 0 -2px var(--secondary)}
 /* Native scroll reveals a brief exposure ramp before the first printed label.
    This is confined to unused top padding; content never crosses a low-contrast gradient. */
-html[data-theme="archive"] .paper{
- background:linear-gradient(180deg,#221D18 0%,#938575 37%,var(--room) 100%) top/100% 58px no-repeat,var(--room);
+html[data-theme] .paper{
+ background:linear-gradient(180deg,var(--proof-origin,#081629) 0%,var(--proof-mid,#879BB0) 42%,var(--room) 100%) top/100% 58px no-repeat,var(--room);
 }
-@media(max-width:760px){html[data-theme="archive"] .paper{background-size:100% 34px,auto}}
+@media(max-width:760px){html[data-theme] .paper{background-size:100% 34px,auto}}
+
+html[data-theme="analog"] .paper{--proof-origin:#101014;--proof-mid:#A89B97}
+html[data-theme="archive"] .paper{--proof-origin:#192331;--proof-mid:#8999AE}

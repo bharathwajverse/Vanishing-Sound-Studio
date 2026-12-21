@@ -1,0 +1,84 @@
+/* Single restrained theatrical pass; existing OpeningClock freezes every
+   subtree CSS animation, preserves the 4.08s timeline and reduced motion. */
+.admission__exposure::before{
+ content:"";position:absolute;inset:-30%;pointer-events:none;
+ background:linear-gradient(112deg,transparent 35%,color-mix(in srgb,var(--accent) 27%,transparent) 49%,color-mix(in srgb,var(--secondary) 17%,transparent) 51%,transparent 65%);
+ animation:entry-prism 4.08s cubic-bezier(.22,.62,.2,1) both
+}
+@keyframes entry-prism{
+ 0%{opacity:0;transform:translateX(-65%) skewX(-12deg)}
+ 15%{opacity:.75}
+ 52%{opacity:.45;transform:translateX(20%) skewX(-12deg)}
+ 78%,100%{opacity:0;transform:translateX(65%) skewX(0)}
+}
+.admission .admission__figure{animation-name:entry-silk-swing}
+@keyframes entry-silk-swing{
+ 0%{opacity:0;transform:translate(-50%,-135%) rotate(-9deg) scale(.82)}
+ 9%{opacity:1}
+ 22%{transform:translate(-50%,-87%) rotate(7deg) scale(1.06)}
+ 38%{transform:translate(-50%,-37%) rotate(-5deg) scale(1.02)}
+ 51%,57%{opacity:1;transform:translate(-50%,-12%) rotate(1deg) scale(1)}
+ 70%{opacity:.76;transform:translate(-50%,-50%) rotate(0) scaleY(.12)}
+ 76%,100%{opacity:0;transform:translate(-50%,-50%) scaleY(.08)}
+}
+html[data-theme] .admission .admission__actions .admission__cue{
+ background:var(--accent,#ff7469)!important;color:#081629!important;border:1px solid var(--accent,#ff7469)!important;
+ min-height:46px;padding:0 16px;font-weight:750;box-shadow:0 6px 24px color-mix(in srgb,var(--accent) 18%,transparent);
+ transition:transform .18s ease,filter .18s ease
+}
+html[data-theme] .admission .admission__actions .admission__cue:hover{transform:translateY(-2px);filter:brightness(1.08)}
+html[data-theme] .admission .admission__actions .admission__cue:focus-visible{outline:2px solid var(--text);outline-offset:4px}
+@media(max-width:760px){
+ html[data-theme] .admission .admission__actions .admission__cue{padding:0 10px;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-theme] .admission .admission__actions .admission__cue{transition:none}
+}
+
+/* 6.16 click-only fracture: the same approved photograph is the reflection
+   in fourteen deterministic facets. Underneath, the real stage is already
+   ready and settled; no duplicate room is retained after the handoff. */
+.admission__fracture{
+ position:absolute;inset:0;z-index:12;overflow:hidden;pointer-events:none;
+ perspective:1050px;transform-style:preserve-3d;
+ animation:fracture-shell .76s linear both
+}
+.admission__shard{
+ position:absolute;inset:0;display:block;pointer-events:none;backface-visibility:hidden;
+ background-image:linear-gradient(115deg,rgba(8,22,41,.70),rgba(38,65,86,.36) 48%,rgba(8,22,41,.66)),url('assets/approved-studio-hero.png');
+ background-size:cover;background-position:center;transform-style:preserve-3d;
+ animation:fracture-shard .64s cubic-bezier(.20,.72,.22,1) var(--shard-delay) both
+}
+.admission__shard::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(126deg,transparent 32%,rgba(214,239,255,var(--shard-light)) 50%,transparent 66%)
+}
+.admission__fracture-seams{position:absolute;width:100%;height:100%;inset:0;overflow:visible;pointer-events:none;animation:fracture-seams .40s cubic-bezier(.16,1,.3,1) both}
+.admission__fracture-seams path{fill:none;stroke:color-mix(in srgb,var(--secondary,#a6dfff) 68%,white);stroke-width:1;stroke-linecap:round}
+.admission[data-shattering="true"] .admission__panel{background:transparent!important}
+.admission[data-shattering="true"] :is(.admission__curtain,.admission__exposure,.admission__shutter,.admission__register,.admission__figure,.admission__beats,.admission__title,.admission__timeline,.admission__paper,.admission-toggle,.admission__cue){display:none!important}
+.admission[data-shattering="true"] .admission__actions{z-index:20}
+@keyframes fracture-shell{0%,80%{opacity:1}100%{opacity:0}}
+@keyframes fracture-shard{
+ 0%{opacity:.94;transform:translate3d(0,0,0) rotate(0) rotateY(0) scale(1)}
+ 18%{opacity:.94}
+ 100%{opacity:0;transform:translate3d(var(--shard-x),var(--shard-y),-100px) rotate(var(--shard-rot)) rotateY(var(--shard-tilt)) scale(.965)}
+}
+@keyframes fracture-seams{0%{opacity:.15}22%{opacity:.86}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.admission__fracture{display:none!important}}
+
+/* Leave the credits on screen until the visitor deliberately enters. */
+@keyframes studio-title-exit{0%,52%{opacity:0}57%,100%{opacity:1}}
+@keyframes studio-title-line{0%,52%{transform:translateY(105%)}67%,100%{transform:translateY(0)}}
+@keyframes studio-title-line-second{0%,56%{transform:translateY(110%)}73%,100%{transform:translateY(0)}}
+html[data-theme] .admission[data-ready-to-enter="true"] .admission__title{
+ animation:none;opacity:1;transform:translate(-50%,-50%);
+ text-shadow:0 2px 28px var(--room),0 2px 8px var(--room);
+}
+.admission[data-ready-to-enter="true"] .admission__line>span,
+.admission[data-ready-to-enter="true"] .admission__line>em,
+.admission[data-ready-to-enter="true"] .admission__title b{animation:none;opacity:1;transform:none}
+.admission[data-ready-to-enter="true"] .admission-toggle{display:none}
+.admission[data-ready-to-enter="true"] .admission__cue{animation:ready-entry-pulse .55s ease-out both}
+@keyframes ready-entry-pulse{0%{filter:brightness(1)}40%{filter:brightness(1.22)}100%{filter:brightness(1)}}
+@media(prefers-reduced-motion:reduce){.admission[data-ready-to-enter="true"] .admission__cue{animation:none}}

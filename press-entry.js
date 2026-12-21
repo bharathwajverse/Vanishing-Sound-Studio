@@ -15,7 +15,7 @@ try{photoStage=mountApprovedHero({world:$('world'),visual,status})||emptyPhoto;}
 function reportPhoto(available){
  photoStatus=available?'photo':'unavailable';
  visual.dataset.renderer=available?'photo':'photo-unavailable';
- status.textContent=available?'APPROVED STUDIO ART · ILLUSTRATIVE VISUALIZER':'APPROVED ART UNAVAILABLE · AUDIO AND MATH STILL WORK';
+ status.textContent=available?'SIGNAL STUDIO · ILLUSTRATIVE VISUALIZER':'APPROVED ART UNAVAILABLE · AUDIO AND MATH STILL WORK';
  if(available)photoStage.refresh?.();
  openingGate.report(photoStatus);
  window.VanishAudio?.requestFrame?.();
@@ -49,12 +49,12 @@ scopeView?.addEventListener('click',()=>{
  $('scope-view-label').textContent=exactScope?'20 ms · ±1 FS':'VISUALIZER · NOT PCM';
  photoStage.setExact?.(exactScope);
 });
-const openingText={kicker:'A studio transmission. An invisible phenomenon.',title:'Sound can disappear.',story:"Hear the selected Stereo recording or a different Mono recording. Inspect each recording's actual channel samples to understand averaging.",button:'Enter the listening bench',stage:'THE OBJECT'};
+const openingText={kicker:'A studio transmission. An invisible phenomenon.',title:'Sound can disappear.',story:"Hear the selected Stereo recording or a different Mono recording. Inspect each recording's actual channel samples to understand averaging.",button:'Enter & play music',stage:'THE OBJECT'};
 function chapterText(c){
  if(c===0)return openingText;
- const info=window.VanishAudio?.inspect?.(),title=info?.title||'Selected recording';
- if(!mono)return {kicker:'Stereo recording / two channels',title:'Two channels.<br> One song.',story:title+' plays in Stereo. The mint ribbon shows its own computed average. Selecting Mono loads a different song, not a downmix of this track.',button:'Try Mono recording',stage:'THE SOUND'};
- return {kicker:'Mono recording / selected song',title:'One shared<br> output.',story:title+' is a different recording. Its own left and right samples are averaged. This is not a downmix of the preceding Stereo song. Show exact PCM or capture a sample to inspect the transform.',button:c===1?'Follow the result':'Discover the mathematics',stage:c===1?'THE SOUND':'THE PROOF'};
+ const info=window.VanishAudio?.inspect?.(),title=info?.title||'Selected recording',comparison=!!info?.comparison;
+ if(!mono)return {kicker:comparison?'Same-recording analysis / Stereo':'Stereo recording / two channels',title:'Two channels.<br> One song.',story:comparison?title+' is heard in Stereo. Switch to Mono to average these exact channels at the same listening position. The mint ribbon previews their average.':title+' plays in Stereo. The mint ribbon shows its own computed average. Selecting Mono loads a different song, not a downmix of this track.',button:comparison?'Try same-recording Mono':'Try Mono recording',stage:'THE SOUND'};
+ return {kicker:comparison?'Same-recording analysis / Mono':'Mono recording / selected song',title:'One shared<br> output.',story:comparison?title+' is the same recording. Its left and right samples are averaged at the same time position. Show exact PCM or capture a sample to see what is retained or lost.':title+' is a different recording. Its own left and right samples are averaged. This is not a downmix of the preceding Stereo song. Show exact PCM or capture a sample to inspect the transform.',button:c===1?'Follow the result':'Discover the mathematics',stage:c===1?'THE SOUND':'THE PROOF'};
 }
 
 const clamp=x=>Math.max(0,Math.min(1,x));
@@ -115,7 +115,7 @@ for(const name of ['wheel','touchstart','pointerdown'])addEventListener(name,()=
 addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End','Escape'].includes(e.key)){cancelAnimationFrame(scrollFrame);scrollFrame=0;}});
 
 $('advance').addEventListener('click',()=>{
- if(current===0){finishOpening();go(.59);return;}
+ if(current===0){window.VanishAudio?.playSelected?.();finishOpening();go(.59);return;}
  if(!mono){$('mono').click();clearTimeout(monoTimer);if(reduce.matches)go(1);else monoTimer=setTimeout(()=>{if($('mono').getAttribute('aria-pressed')==='true')go(1);},650);return;}
  if(current===1){go(1);return;}
  $('proof').scrollIntoView({behavior:reduce.matches?'instant':'smooth'});$('proof-title').focus({preventScroll:true});
@@ -127,7 +127,7 @@ $('play').addEventListener('click',()=>{/* Play stays at the speaker first; Ente
 $('mono').addEventListener('click',()=>clearTimeout(monoTimer));
 $('stereo').addEventListener('click',()=>clearTimeout(monoTimer));
 for(const name of ['wheel','touchstart','pointerdown'])addEventListener(name,()=>clearTimeout(monoTimer),{passive:true});
-let heldPair=null,presetKind='opposite';
+let heldPair=null,presetKind='opposite',lastComparison=false;
 const presetNames={opposite:'Opposite channels',layered:'Bass + melody',same:'Identical channels'};
 const examples={opposite:[.6,-.6],layered:[.5,-.1],same:[.6,.6]};
 const fmtSample=v=>(Math.abs(v)<.0005?0:v).toFixed(3);
@@ -162,14 +162,15 @@ function manualExample(){
  $('proof-source').textContent='Your example · Independent of the playing recording.'+(heldPair?' Restore sample #'+heldPair.index+' to return to your capture.':' Capture now to use the recording.');
 }
 function syncState(c,i,m,p,kind){
+ const comparison=!!window.VanishAudio?.inspect?.().comparison,changedComparison=comparison!==lastComparison;lastComparison=comparison;
  const changed=clip!==c, changedMode=!!mono!==!!m, changedPlaying=playing!==p, changedKind=!!kind&&kind!==presetKind;
  if(kind&&presetNames[kind])presetKind=kind;
  if(changed||changedKind||changedMode){$('rms').textContent=c?(c.rms??Vanish.rms(c.M)).toFixed(3):'--';resetProof();if(!c)photoStage.clearRecording?.();}
  clip=c;index=i;mono=m;playing=p;
  if(c&&m&&(changed||changedMode))capturePair(c,i,presetKind,96,'nearby');
- $('rms-label').textContent=mono?'SELECTED MONO RMS':'THIS SONG AVERAGE RMS';$('capture-now').disabled=!c;
+ $('rms-label').textContent=mono?(comparison?'DOWNMIX RMS':'SELECTED MONO RMS'):'THIS SONG AVERAGE RMS';$('capture-now').disabled=!c;
  const heroPlay=$('start-listen');if(heroPlay.dataset.playing!==String(p)){heroPlay.innerHTML=p?'Pause recording <span aria-hidden="true">Ⅱ</span>':'Play recording <span aria-hidden="true">▷</span>';heroPlay.dataset.playing=String(p);}
- if(current>=0&&(changed||changedKind||changedMode||changedPlaying)){renderChapter();if(current>0&&(changed||changedKind||changedMode))animateChapter(m?1:-1);}
+ if(current>=0&&(changed||changedKind||changedMode||changedPlaying||changedComparison)){renderChapter();if(current>0&&(changed||changedKind||changedMode||changedComparison))animateChapter(m?1:-1);}
 }
 window.VanishRoom={inspect:()=>({...photoStage.inspect?.(),status:photoStatus,renderer:'photo',progress,playing,mono:!!mono}),state:syncState,update(c,i,m,p){
  // The existing actual audio clock drives the single photo-screen renderer.
@@ -203,7 +204,7 @@ function admit(force=false){
  photoStage.setEntryProgress?.(0);
  const done=()=>{finishOpening();document.documentElement.removeAttribute('data-admission');};
  document.documentElement.dataset.admission='active';
- try{mountAdmission({clip:{L:new Float32Array(2),R:new Float32Array(2),M:new Float32Array(2)},root:document.querySelector('main'),onDone:done,force,
+ try{mountAdmission({clip:{L:new Float32Array(2),R:new Float32Array(2),M:new Float32Array(2)},root:document.querySelector('main'),onDone:done,onCueEnter:()=>{window.VanishAudio?.playSelected?.();finishOpening();},force,
  waitForReady:begin=>openingGate.wait(begin,()=>reportPhoto(false)),
  onStart:mode=>{if(mode==='photo'&&!reduce.matches)startPhotoEntry();}
  });}catch(e){console.warn('Optional opening unavailable',e);done();}

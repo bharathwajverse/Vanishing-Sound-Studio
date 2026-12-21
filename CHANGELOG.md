@@ -1,3 +1,17 @@
+## 6.16.0 — Admission-only refinement
+
+- Reconciled approved 6.15.1 audio runtime and wave swing back into source.
+- User-activated red entry cue reveals the same studio through 14 deterministic glass facets and fine luminous seams; 760ms completion, bounded cleanup, no extra sound.
+- Retained silent opening, skip, replay, existing keyboard/touch/reduced-motion behavior and the existing direct hero music CTA.
+
+## 6.15.0 — Private refinement
+
+- Broader original copper-to-instrument silk route with tapered fixed anchors, feathered scroll reveal, 13 connected contours and true RMS-driven motion.
+- Revised flowing monitor lobes and lower-opacity layered filaments; actual measured PCM remains available independently.
+- Subtle, masked selected-output diaphragm response over the approved image; no new equipment.
+- Brighter material-led palette, preferred Navy/Glacier/Coral default and separate same-recording comparison.
+- Removed visible Photo Studio branding; no change to six MP3s or public deployment.
+
 ## 6.14.0 — Six supplied recordings
 
 - Exact owner-supplied MP3 mappings, no other playable audio or entrance cue.

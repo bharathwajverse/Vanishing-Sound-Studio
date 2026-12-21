@@ -19,7 +19,7 @@ class AudioContext {
 }
 const window={AudioContext,VanishRoom:{state(c,i,m,p,k){window.state={c,i,m,p,k}},update(){return false}}};
 const motion={matches:false,addEventListener(){}};
-const sandbox={window,Vanish,document:{getElementById:el},matchMedia:()=>motion,AbortController,fetch:async(file)=>{fetched.push(file);if(fail)throw Error("fail");return {ok:true,arrayBuffer:async()=>({file})}},requestAnimationFrame:f=>{frames.set(++counter,f);return counter},cancelAnimationFrame:k=>frames.delete(k)};
+const sandbox={window,Vanish,document:{getElementById:el},matchMedia:()=>motion,AbortController,fetch:async(file)=>{fetched.push(file);if(fail)throw Error("fail");return {ok:true,status:200,headers:{get:()=>"audio/mpeg"},arrayBuffer:async()=>{const bytes=new ArrayBuffer({ "tracks/01-perfect.mp3":6324068,"tracks/02-night-changes.mp3":3371813,"tracks/03-starboy.mp3":3824757,"tracks/04-heat-waves.mp3":5734119,"tracks/05-believer.mp3":4868943,"tracks/06-shape-of-you.mp3":3774815 }[file]);bytes.file=file;return bytes;}}},requestAnimationFrame:f=>{frames.set(++counter,f);return counter},cancelAnimationFrame:k=>frames.delete(k)};
 vm.runInNewContext(fs.readFileSync('studio.js','utf8'),sandbox);
 const hit=(id,action='click')=>el(id).callbacks[action]({target:el(id)});
 const settle=async()=>{for(let i=0;i<20;i++)await Promise.resolve();await new Promise(r=>setImmediate(r))};
@@ -45,5 +45,40 @@ const settle=async()=>{for(let i=0;i<20;i++)await Promise.resolve();await new Pr
  fail=false;let release;holdDecode=new Promise(r=>release=r);hit('play');await settle();
  const before=sources.length;hit('mono');hit('stereo');release();holdDecode=null;await settle();assert.equal(sources.length,before+1,'only latest request starts audio');assert.equal(window.VanishAudio.inspect().title,'Believer');
  assert.equal(sources.at(-1).offset,0);assert.equal(sources.at(-1).loop,false);const previous=sources.at(-1);window.VanishAudio.replay();await settle();assert(previous.stopped);assert.equal(sources.at(-1).offset,0);assert.equal(window.VanishAudio.inspect().playing,true);
+ // Optional same-recording monitor is independent from normal song pairing.
+ const cmpStart=sources.at(-1), fetchBefore=fetched.length, decodeBefore=decoded.length;
+ clock.currentTime=cmpStart.t+5.125;const beforeIndex=window.VanishAudio.readIndex();
+ hit('same-recording');assert.equal(window.VanishAudio.inspect().comparison,true);
+ assert.equal(el('same-recording').attrs['aria-pressed'],'true');
+ assert.equal(el('visual').attrs['data-monitor'],'same-recording');
+ assert.strictEqual(sources.at(-1),cmpStart,'entering comparison leaves source playing');
+ const heldClip=window.state.c;
+ hit('mono');assert.equal(window.VanishAudio.inspect().title,'Believer');
+ const averageVoice=sources.at(-1);assert.equal(averageVoice.t,clock.currentTime);assert.notEqual(averageVoice,cmpStart);assert(cmpStart.stopped);
+ assert.equal(averageVoice.buffer.numberOfChannels,1);
+ assert.strictEqual(window.state.c,heldClip);
+ assert.ok(Math.abs(window.VanishAudio.readIndex()-beforeIndex)<=1);
+ for(let i=0;i<heldClip.M.length;i++)assert.equal(averageVoice.buffer.arr[0][i],Math.fround((heldClip.L[i]+heldClip.R[i])*.5));
+ hit('stereo');assert.strictEqual(sources.at(-1).buffer,cmpStart.buffer);
+ hit('mono');assert.strictEqual(sources.at(-1).buffer,averageVoice.buffer,'reuse one computed mono buffer');
+ assert.equal(fetched.length,fetchBefore);assert.equal(decoded.length,decodeBefore);
+ assert.ok(Math.abs(window.VanishAudio.readIndex()-beforeIndex)<=1);
+ clock.currentTime=sources.at(-1).t+.25;hit('play');const pausedIndex=window.VanishAudio.readIndex();
+ hit('stereo');assert.equal(window.VanishAudio.inspect().playing,false);assert.equal(window.VanishAudio.readIndex(),pausedIndex);
+ hit('mono');assert.equal(window.VanishAudio.inspect().playing,false);assert.equal(window.VanishAudio.readIndex(),pausedIndex);
+ hit('same-recording');assert.equal(window.VanishAudio.inspect().comparison,false);
+ assert.equal(window.VanishAudio.inspect().title,'Shape of You');assert.equal(window.VanishAudio.readIndex(),0);
+ assert.equal(fetched.length,fetchBefore,'exit while paused does not download');
+ // Lock the paired Mono song while its decode is pending. No second
+ // fetch/decode occurs when the monitor mode changes before completion.
+ hit('same-recording');let releaseComparison;holdDecode=new Promise(r=>releaseComparison=r);
+ hit('play');await settle();const pendingFetch=fetched.length,pendingDecode=decoded.length,priorSources=sources.length;
+ hit('stereo');hit('mono');hit('stereo');assert.equal(window.VanishAudio.inspect().title,'Shape of You');
+ releaseComparison();holdDecode=null;await settle();
+ assert.equal(fetched.length,pendingFetch);assert.equal(decoded.length,pendingDecode);assert.equal(sources.length,priorSources+1);
+ assert.equal(sources.at(-1).buffer.numberOfChannels,2);assert.equal(window.VanishAudio.inspect().sourceMode,'mono');
+ assert.equal(window.VanishAudio.inspect().mode,'stereo');
+ hit('same-recording');await settle();assert.equal(window.VanishAudio.inspect().title,'Believer');assert.equal(window.VanishAudio.inspect().comparison,false);
+ console.log('PASS optional same-recording monitor: exact average, pause/resume position, rapid reversals, buffer reuse, pending decode latest mode, unchanged six-song mapping, exit to paired playlist.');
  console.log('PASS six exact song mappings, no autoplay, lazy one-at-a-time decode, stale switch cancellation, selected track PCM, actual mono speaker upmix, pause/resume, EOF, failed fetch, changed recording restarts.');
 })().catch(e=>{console.error(e);process.exitCode=1});

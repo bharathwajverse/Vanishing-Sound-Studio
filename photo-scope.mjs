@@ -62,7 +62,7 @@ function drawCanvasFrame(ctx,bands,mode,layout,{clip,index,heldIndex,mono,playin
   }
   ctx.fillStyle=color;ctx.font='700 12px monospace';ctx.fillText(KEYS[ch],12,y-14);
   drawSilkRibbon(ctx,{...band,left,right,y,amp:measured?amp:mode==='reactive'?94:82,color,
-   decorative:!measured,mainWidth:measured?(ch===2&&mono?2.1:1.55):1.8});
+   decorative:!measured,mainWidth:measured?(ch===2&&mono?2.1:1.55):1.15});
  }
  if(measured){
   const p=photoScopeProbes(clip,index,heldIndex,layout);
@@ -88,7 +88,7 @@ export function createPhotoScope(ctx,overrides={}){
    mode=modeOf(mode,mono);playing=!!playing;
    if(!ctx||(!validClip(clip)&&mode!=='ambient'))return false;
    if(!force&&prior&&prior.clip===clip&&prior.index===index&&prior.mono===mono&&prior.playing===playing&&prior.mode===mode&&prior.heldIndex===heldIndex)return false;
-   if(!force&&playing&&prior&&prior.clip===clip&&prior.mono===mono&&prior.playing===playing&&prior.mode===mode&&prior.heldIndex===heldIndex&&now-lastDraw<30)return false;
+   if(!force&&playing&&prior&&prior.clip===clip&&prior.mono===mono&&prior.playing===playing&&prior.mode===mode&&prior.heldIndex===heldIndex&&now-lastDraw<(mode==='reactive'?14:30))return false;
    if(!prior||prior.clip!==clip||prior.mode!==mode)gains=[null,null,null];
    const frame=frameBands({clip,index,playing,mode,previousGains:gains});if(!frame)return false;
    gains=frame.gains;drawCanvasFrame(ctx,frame.bands,mode,layout,{clip,index,heldIndex,mono,playing});
