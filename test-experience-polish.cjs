@@ -1,0 +1,14 @@
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const css=fs.readFileSync(__dirname+'/experience-polish.css','utf8');
+assert.ok(css.includes('.approved-hero-plate{\n background:'));
+assert.ok(css.includes('repeating-linear-gradient('));
+assert.ok(css.includes('.mast nav a[aria-current]'));
+assert.ok(css.includes('left:5vw;right:auto;top:clamp(118px,19svh,185px)'));
+assert.ok(css.includes('width:min(25.5vw,365px)'));
+assert.ok(css.includes('grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 2px'));
+assert.ok(css.includes('bottom:calc(50px + var(--console-height,215px) + 12px)'));
+assert.ok(css.includes('@media(max-width:480px) and (min-height:760px)'));
+assert.ok(css.includes('prefers-reduced-motion:reduce'));
+assert.ok(!/url\s*\(|background-image\s*:|@import|@keyframes|cursor\s*:none|filter\s*:|backdrop-filter|\.admission(?:\s|\.|\{|\[)|--photo-move\s*:|\.approved-hero-plate>svg/.test(css),'must not load/duplicate/alter photo, define unrelated animations, admission or cursor');
+assert.ok(!/var\(--channel-[^)]+\)\s*:/i.test(css),'semantic channel colors must not change');
+console.log('PASS isolated editorial polish: same photo asset/camera, no admission/cursor interference; chapter rail, tall mobile type, compact status rail, accessible controls, reduced-motion safeguards.');

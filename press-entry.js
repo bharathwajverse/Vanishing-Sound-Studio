@@ -1,3 +1,4 @@
+import {mountExperienceInteraction} from './experience-interaction.mjs';
 import {mountAdmission,createAdmissionGate} from './admission.js';
 import {createEntryCue} from './entry-cue.mjs';
 import {pickHeldPair} from './held-pair.mjs';
@@ -62,11 +63,17 @@ function renderChapter(){
 function animateChapter(direction=1){
  chapterMotion.forEach(a=>a.cancel());chapterMotion=[];
  if(reduce.matches)return;
- const ease='cubic-bezier(.16,1,.3,1)';
- const beats=[['chapter-kicker',5,180,0],['chapter-title',14,380,15],['chapter-story',8,300,60]];
+ const ease='cubic-bezier(.22,.78,.22,1)';
+ const beats=[['chapter-kicker',6,240,0],['chapter-title',16,460,24],['chapter-story',10,360,100]];
  for(const [id,durationShift,duration,delay] of beats){
   const el=$(id);if(!el?.animate)continue;
-  chapterMotion.push(el.animate([{transform:'translateY('+durationShift*direction+'px)',opacity:.58},{transform:'translateY(0)',opacity:1}],{duration,delay,easing:ease,fill:'backwards'}));
+  // A soft editorial shutter opens across the new chapter title; controls stay
+  // fully usable, and reverse scroll cancels rather than stacking animations.
+  const title=id==='chapter-title',from=direction>0?'inset(0 0 88% 0)':'inset(88% 0 0 0)';
+  const start={transform:'translateY('+durationShift*direction+'px)',opacity:title?.78:.58};
+  const end={transform:'translateY(0)',opacity:1};
+  if(title){start.clipPath=from;end.clipPath='inset(0 0 0 0)';}
+  chapterMotion.push(el.animate([start,end],{duration,delay,easing:ease,fill:'backwards'}));
  }
 }
 function setChapter(p){
@@ -204,6 +211,7 @@ function admit(force=false){
 }
 $('replay-admission').addEventListener('click',()=>{if(playing)$('play').click();cancelAnimationFrame(scrollFrame);scrollTo({top:0,behavior:'instant'});onScroll();admit(true);});
 admit();
+if(typeof mountExperienceInteraction==='function')mountExperienceInteraction();
 
 if(new URLSearchParams(location.search).has('qa')){
  const report=$('qa-report');report.hidden=false;let frameTimes=[],last=0,begin=performance.now(),longTasks=0,lastReport=0,longTaskSupported=false;

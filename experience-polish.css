@@ -1,0 +1,199 @@
+/* Single-studio art direction. No image, crop, route, timing, data or alternate
+   hardware is changed. These are the quiet surfaces surrounding the approved
+   photograph: mast, editorial chapter rail, instrument controls and proof. */
+html[data-theme]{
+ --quiet-line:color-mix(in srgb,var(--border) 46%,transparent);
+ --studio-deep:color-mix(in srgb,var(--room) 94%,#000);
+ --studio-satin:color-mix(in srgb,var(--panel) 92%,var(--text));
+}
+html[data-theme] .mast{
+ background:linear-gradient(180deg,var(--room),color-mix(in srgb,var(--room) 96%,#000));
+ border-bottom-color:var(--quiet-line);
+}
+html[data-theme] .mast .wordmark{gap:11px}
+html[data-theme] .mast .mark{font-size:26px;letter-spacing:-.16em}
+html[data-theme] .mast .brand-small{
+ font-family:var(--reading,Arial,sans-serif);font-weight:700;letter-spacing:.08em;line-height:1.12
+}
+html[data-theme] .mast nav a{
+ font-family:var(--reading,Arial,sans-serif);font-weight:400;
+ position:relative;display:inline-flex;align-items:center;min-height:44px;padding:8px 0;
+ border-bottom:0;text-decoration:none;transition:color .22s ease;
+}
+html[data-theme] .mast nav a::after{
+ content:"";position:absolute;bottom:2px;left:0;right:0;height:1px;
+ background:var(--secondary);transform:scaleX(0);transform-origin:left;
+ transition:transform .32s cubic-bezier(.16,1,.3,1);
+}
+html[data-theme] .mast nav a[aria-current]{font-weight:700;text-decoration:none;border-bottom:0;color:var(--secondary)}
+html[data-theme] .mast nav a[aria-current]::after,
+html[data-theme] .mast nav a:hover::after{transform:scaleX(1)}
+html[data-theme] .mast .replay-admission{
+ min-height:44px;border:1px solid var(--quiet-line);padding:0 14px;border-radius:3px;
+ font-family:var(--reading,Arial,sans-serif);font-weight:400;background:transparent;
+ transition:background-color .22s ease,border-color .22s ease;
+}
+html[data-theme] .mast .replay-admission:hover{background:var(--panel);border-color:var(--secondary)}
+/* One richly layered room surround. Backgrounds are only painted behind the
+   original SVG/photo, never used as a duplicate photograph or overlay filter. */
+html[data-theme] .world .approved-hero-plate{
+ background:
+  radial-gradient(ellipse at 71% 30%,color-mix(in srgb,var(--secondary) 11%,transparent),transparent 48%),
+  radial-gradient(ellipse at 15% 54%,color-mix(in srgb,var(--panel) 90%,transparent),transparent 60%),
+  repeating-linear-gradient(0deg,color-mix(in srgb,var(--secondary) 2%,transparent) 0 1px,transparent 1px 5px),
+  linear-gradient(145deg,var(--room),var(--studio-deep));
+}
+html[data-theme] .world .approved-hero-plate>figcaption{
+ border:0;border-top:1px solid var(--quiet-line);background:var(--room);color:var(--muted);
+ font-family:ui-monospace,Consolas,monospace;font-weight:500;letter-spacing:.025em;
+ padding:5px 8px;max-width:94%;line-height:1.4;
+}
+html[data-theme] .chapter-copy{font-family:var(--reading,Arial,sans-serif)}
+html[data-theme] .chapter-copy h1{
+ font-weight:700;letter-spacing:-.025em;line-height:.94;text-wrap:balance;
+}
+html[data-theme] .chapter-copy .eyebrow{
+ gap:12px;font-weight:500;letter-spacing:.07em;line-height:1.4;
+}
+html[data-theme] .chapter-copy .eyebrow span:first-child{
+ color:var(--secondary);border:1px solid var(--quiet-line);
+ font-size:11px;line-height:1;border-radius:2px;
+}
+html[data-theme] .chapter-copy>p:not(.eyebrow){
+ font-weight:400;line-height:1.5;letter-spacing:-.008em;
+}
+html[data-theme] .journey .hero-action,html[data-theme] .paper .return{
+ border-radius:3px;letter-spacing:.005em;font-weight:700;
+ box-shadow:0 1px 0 color-mix(in srgb,var(--text) 34%,transparent) inset,0 4px 14px #0003;
+}
+html[data-theme] .journey .hero-action span:last-child{border-inline-start-color:color-mix(in srgb,var(--room) 42%,transparent)}
+html[data-theme] #start-listen,html[data-theme] .dock .play{
+ background:var(--room)!important;border:1px solid var(--secondary)!important;color:var(--text)!important;
+ box-shadow:0 1px 0 color-mix(in srgb,var(--text) 8%,transparent) inset;
+}
+/* The photo moves right on the sound/proof stages. Give the empty left space
+   a purpose: a magazine-like chapter column. Never place a card over hardware.
+   The transition state keeps the existing fade and words animation. */
+@media(min-width:1100px) and (min-height:700px){
+ html[data-theme] .journey[data-phase="0"] .chapter-copy h1{
+  font-size:clamp(46px,4.7vw,68px);line-height:.92;
+ }
+ html[data-theme] .journey:not([data-phase="0"]) .chapter-copy,
+ html[data-theme] .journey[data-phase="2"][data-listening-mode="mono"] .chapter-copy{
+  left:5vw;right:auto;top:clamp(118px,19svh,185px);bottom:auto;
+  width:min(25.5vw,365px);max-width:none;transform:none;text-align:left;
+  padding:0 0 18px;background:transparent;
+ }
+ html[data-theme] .journey:not([data-phase="0"]) .chapter-copy .eyebrow,
+ html[data-theme] .journey[data-phase="2"][data-listening-mode="mono"] .chapter-copy .eyebrow{
+  justify-content:flex-start;margin:0 0 20px;max-width:100%;text-align:left;
+  border-bottom:1px solid var(--quiet-line);padding-bottom:12px;line-height:1.4;
+ }
+ html[data-theme] .journey:not([data-phase="0"]) .chapter-copy h1,
+ html[data-theme] .journey[data-phase="2"][data-listening-mode="mono"] .chapter-copy h1{
+  font-size:clamp(56px,5.3vw,82px);line-height:.91;letter-spacing:-.02em;text-wrap:balance;
+  margin:0 0 18px;
+ }
+ html[data-theme] .journey[data-phase="2"][data-listening-mode="mono"] .chapter-copy h1 br{display:initial}
+ html[data-theme] .journey:not([data-phase="0"]) .chapter-copy>p:not(.eyebrow),
+ html[data-theme] .journey[data-phase="2"][data-listening-mode="mono"] .chapter-copy>p:not(.eyebrow){
+  max-width:34ch;margin:0 0 20px;font-size:15px;line-height:1.56;text-align:left;
+ }
+ html[data-theme] .journey[data-phase="2"][data-listening-mode="mono"] .stage::after{
+  background:linear-gradient(90deg,color-mix(in srgb,var(--room) 88%,transparent),color-mix(in srgb,var(--room) 55%,transparent) 24%,transparent 39%,transparent 100%);
+ }
+}
+/* Control surface: real instrument-board restraint, not a heavy generic card. */
+html[data-theme] .journey .console{
+ background:linear-gradient(180deg,var(--studio-satin),var(--panel) 36%,var(--panel));
+ border:1px solid var(--quiet-line);border-top-color:var(--border);border-radius:5px;
+ box-shadow:0 16px 34px #0004,0 1px 0 #ffffff12 inset;
+}
+html[data-theme] .console-top{border-bottom-color:var(--quiet-line)}
+html[data-theme] .console-caption span{font-family:var(--reading,Arial,sans-serif);font-weight:700;letter-spacing:.055em}
+html[data-theme] .console-caption small,html[data-theme] .rms small,
+html[data-theme] .preset-label,html[data-theme] .volume-label{
+ font-family:ui-monospace,Consolas,monospace;font-weight:500;letter-spacing:.035em;
+}
+html[data-theme] .rms strong{line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+html[data-theme] .dock button,html[data-theme] .preset-label select{
+ border-radius:3px;border-color:var(--border);font-family:var(--reading,Arial,sans-serif);
+ transition:background-color .18s ease,border-color .18s ease,color .18s ease,transform .18s ease;
+}
+html[data-theme] .dock button:hover,html[data-theme] .preset-label select:hover{border-color:var(--secondary)}
+html[data-theme] .dock .switch button:first-child{border-radius:3px 0 0 3px}
+html[data-theme] .dock .switch button:last-child{border-radius:0 3px 3px 0}
+html[data-theme] .console .switch button[aria-pressed="true"]{
+ background:color-mix(in srgb,var(--panel) 91%,var(--text));color:var(--secondary);
+ border-color:var(--secondary);box-shadow:inset 0 -2px var(--secondary);text-decoration:none;
+}
+html[data-theme] .read-row{font-family:var(--reading,Arial,sans-serif);line-height:1.38}
+html[data-theme] .stage-index{
+ border-top-color:var(--quiet-line);font-weight:500;letter-spacing:.055em;
+}
+html[data-theme] .meter-track{height:2px;background:var(--quiet-line)}
+html[data-theme] .meter-track b{background:linear-gradient(90deg,var(--secondary),var(--accent))}
+ /* Warm paper lab notes, preserving all semantic channel tones. */
+html[data-theme] .paper{position:relative;isolation:isolate}
+html[data-theme] .paper::before{
+ content:"";pointer-events:none;position:absolute;inset:62px 0 0;z-index:-1;
+ background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--border) 3%,transparent) 0 1px,transparent 1px 5px);
+}
+html[data-theme] .paper .proof-index{letter-spacing:.085em;font-weight:500}
+html[data-theme] .paper .proof-carry{padding-block:clamp(20px,3.2vw,40px);border-bottom-color:var(--quiet-line)}
+html[data-theme] .paper .proof-carry__track>div{border-bottom-width:2px}
+html[data-theme] .paper .proof-carry__label,html[data-theme] .paper .proof-carry__note{letter-spacing:.045em}
+html[data-theme] .paper h2{line-height:.87;letter-spacing:-.04em}
+html[data-theme] .paper .paper-head>p{line-height:1.45;max-width:32ch}
+html[data-theme] .paper .diagram{border-radius:4px;box-shadow:0 1px 0 var(--quiet-line) inset}
+html[data-theme] .paper .proof-controls #proof-source{line-height:1.5}
+html[data-theme] .paper .equation{letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+html[data-theme] .paper .fixtures button{border-radius:3px;transition:border-color .2s ease,background-color .2s ease}
+html[data-theme] .paper .fixtures button:not(:disabled):hover{border-color:var(--secondary)}
+html[data-theme] .paper .math-details article{padding-top:8px;border-top-color:var(--quiet-line)}
+html[data-theme] .paper .studio-context{border-radius:4px}
+html[data-theme] footer{font-family:var(--reading,Arial,sans-serif);border-top-color:var(--quiet-line)}
+@media(max-width:760px){
+ html[data-theme] .mast{padding-inline:4vw}
+ html[data-theme] .mast .mark{font-size:22px}
+ html[data-theme] .mast nav{gap:9px}
+ html[data-theme] .mast nav a{font-size:11px}
+ html[data-theme] .mast .replay-admission{padding-inline:8px;min-height:40px}
+ html[data-theme] .world .approved-hero-plate>figcaption{font-size:9px;padding:3px 5px}
+ html[data-theme] .journey[data-phase="0"] .chapter-copy{padding:0;background:transparent}
+ html[data-theme] .journey[data-phase="0"] .chapter-copy .eyebrow{font-size:10px;margin:0 0 11px}
+ html[data-theme] .journey[data-phase="0"] .chapter-copy h1{line-height:.94}
+ html[data-theme] .journey[data-phase="0"] .chapter-copy>p:not(.eyebrow){margin-bottom:13px}
+ html[data-theme] .journey:not([data-phase="0"]) .chapter-copy{
+  bottom:calc(50px + var(--console-height,215px) + 12px)
+ }
+ html[data-theme] .journey .console{bottom:50px}
+ html[data-theme] .stage-index{
+  height:44px;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 2px;
+  gap:5px 12px;align-content:center;font-size:9px;line-height:1.25;
+ }
+ html[data-theme] .stage-index #stage-label{grid-column:1;grid-row:1;white-space:nowrap}
+ html[data-theme] .stage-index #world-status{grid-column:2;grid-row:1;min-width:0;text-align:right;overflow-wrap:anywhere}
+ html[data-theme] .stage-index .meter-track{grid-column:1/-1;grid-row:2}
+ html[data-theme] .paper .proof-carry__track strong{font-size:clamp(22px,5.6vw,40px)}
+}
+@media(max-width:480px) and (min-height:760px){
+ /* Tall phones deserve a deliberate title beat beneath the fully intact photo,
+    rather than a tiny header followed by a page of dead space. */
+ html[data-theme] .journey[data-phase="0"] .chapter-copy h1{
+  font-size:clamp(47px,13.2vw,64px);line-height:.91;max-width:12ch;margin-bottom:13px;
+ }
+ html[data-theme] .journey[data-phase="0"] .chapter-copy>p:not(.eyebrow){font-size:15px;line-height:1.45;max-width:37ch}
+}
+@media(max-width:360px){
+ html[data-theme] .mast nav{gap:6px}
+ html[data-theme] .mast nav a{font-size:10px}
+ html[data-theme] .mast .replay-admission{padding-inline:5px;font-size:0}
+ html[data-theme] .mast .mark{font-size:20px}
+ html[data-theme] .stage-index{font-size:8.5px}
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-theme] .mast nav a,html[data-theme] .mast nav a::after,
+ html[data-theme] .mast .replay-admission,html[data-theme] .dock button,
+ html[data-theme] .preset-label select,html[data-theme] .paper .fixtures button{transition:none!important}
+}

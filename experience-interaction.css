@@ -1,0 +1,15 @@
+/* Instrument-like pointer reticle: native pointer stays visible and usable. */
+.experience-cursor,.experience-pulse{position:fixed;left:0;top:0;z-index:1001;pointer-events:none;user-select:none}
+.experience-cursor{width:0;height:0;opacity:0;transition:opacity .14s ease}
+.experience-cursor[data-visible="true"]{opacity:1}
+.experience-cursor:before{content:"";position:absolute;left:-9px;top:-9px;width:18px;height:18px;border:1px solid var(--accent,#e3a58a);border-radius:50%;box-sizing:border-box;box-shadow:0 0 0 1px #17151180;opacity:.75;transform:scale(1);transition:transform .22s cubic-bezier(.16,1,.3,1),opacity .16s ease}
+.experience-cursor[data-hover="true"]:before{transform:scale(1.65);opacity:1}
+.experience-pulse{width:24px;height:24px;box-sizing:border-box;border:1px solid var(--accent,#e3a58a);border-radius:50%;transform:translate(-50%,-50%) scale(.55);animation:experience-pulse .46s cubic-bezier(.16,1,.3,1) both}
+@keyframes experience-pulse{from{transform:translate(-50%,-50%) scale(.55);opacity:.75}to{transform:translate(-50%,-50%) scale(1.8);opacity:0}}
+/* Only decorative paint; preserve existing pressed / selected / focus styles
+   and all control dimensions. No animation of layout or hit areas. */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .mast nav a,.hero-action,.start-listen,.dock button,.fixtures button,.return,.replay-admission,.admission button{transition:background-color .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s ease}
+ .mast nav a:hover,.hero-action:hover,.start-listen:hover,.dock button:not(:disabled):hover,.fixtures button:not(:disabled):hover,.return:hover,.replay-admission:hover,.admission button:hover{box-shadow:inset 0 -2px var(--accent,#e3a58a)}
+}
+@media (prefers-reduced-motion:reduce),(hover:none),(pointer:coarse){.experience-cursor,.experience-pulse{display:none!important}}

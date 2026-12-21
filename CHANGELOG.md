@@ -1,3 +1,7 @@
+## 6.11.0 — cinematic entrance and interaction design
+
+Preserve the approved single-photo studio and scroll-driven physical signal route. Refine the entrance with one coordinated visual timeline, kinetic text, animated background and illustrative signal effects. Add responsive pointer feedback, chapter transitions and polished UI while keeping keyboard, touch and reduced-motion support. Do not change the mathematics or add alternate equipment.
+
 ## 6.10.0 — single approved studio, scroll transmission
 
 Owner rejected the mid-scroll replacement of the approved photo equipment with an alternate CG monitor. Remove the replacement and keep the original approved art as the sole photographic stage; all scroll and signal motion occurs on the same speaker and monitor. Use a reversible scroll-triggered single ribbon and three internal lanes, preserve true audio mixing, exact PCM, playback and proof. Keep the prior release in repository history; no alternate equipment mounted.

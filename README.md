@@ -5,6 +5,10 @@ Open index.html after extraction. The 6.10 experience keeps one approved photogr
 
 For each pair, T(L,R)=(L+R)/2. Equal and opposite inputs vanish. Shared bass survives. Identical inputs stay unchanged. The range is all real numbers and the kernel is spanned by (1,-1), giving rank 1 plus nullity 1 equals 2.
 
+## 6.11.0 — cinematic interaction polish
+
+The final approved studio artwork remains unchanged as the only equipment image. This revision adds kinetic entrance typography, a designed background and signal reveal, reversible chapter motion, a restrained fine-pointer cursor response and click feedback, plus a more refined editorial interface. Camera and scroll behavior, true 960-sample PCM, audio and proof remain unchanged in purpose. Reduced motion, touch, keyboard, and the opening controls remain supported.
+
 ## 6.10.0 — final single approved studio
 
 The owner selected the exact original studio artwork as the final equipment and explicitly rejected the replacement monitor and speaker revealed by scroll. This release retains one source photo and one instrument from start through the listening bench. One illustrative ribbon travels from the same speaker into the same analyzer as the visitor scrolls; the three lanes appear inside its display. Playback is independent. The measured PCM and Module 4 proof retain the exact underlying audio samples; decorative visualizer styles are distinguished from the quantitative measurement. The earlier WebGL experiments and releases remain recoverable in Git history, but no alternate model is used by the active experience.
