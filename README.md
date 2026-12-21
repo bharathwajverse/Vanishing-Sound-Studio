@@ -1,4 +1,6 @@
-# The Vanishing Sound · Control Room
+## 6.12.0 - continuous silk wave
+The approved single-studio photograph remains unchanged. The default monitor displays broad silk ribbons: ambient artwork before first playback and an 80 ms RMS-driven audio-reactive visualizer during playback or paused at the last frame. These bands are labeled as a visualizer, not a calibrated PCM trace; select the exact PCM view for aligned 20 ms samples. Opposite Mono remains exactly flat; common bass survives. The single scroll-driven carrier and its in-monitor split remain part of the same original image.
+ # The Vanishing Sound · Control Room
 An interactive audio experiment for Module 4, Linear Transformations and Rank–Nullity.
 
 Open index.html after extraction. The 6.10 experience keeps one approved photographic speaker and scope as a single animated studio composition from opening through the listening bench. Scroll controls the illustrative signal route; playback drives the real audio and instrument readings. No alternate model or WebGL renderer is mounted. The original art is not presented as a live 3D render. Native sustained performance and physical device audio are checked separately. Press the pause bars to hold the opening, the triangle to resume, or Skip to enter immediately. Start the recording at low volume with stereo headphones. Compare the same passage in Stereo and Mono. Try all three presets. The proof lets you move along the null-space direction while preserving the average.

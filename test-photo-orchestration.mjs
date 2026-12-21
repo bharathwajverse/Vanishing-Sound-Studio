@@ -9,7 +9,7 @@ const flush=async()=>{await Promise.resolve();await Promise.resolve();};
 function setup({reduced=false,hash=''}={}){
  const all=new Map(),frames=new Map(),timers=new Map(),listeners={},clockListeners=new Set();
  let now=0,raf=0,tid=0,scroll=0,finish,readyResolve,phase=0,delay=0,frozen=null,starts=[];
- const phases=[],updates=[],places=[],statusHistory=[];
+ const phases=[],updates=[],places=[],statusHistory=[],exactRequests=[];
  function el(id){if(!all.has(id))all.set(id,{id,dataset:{},style:{setProperty(){}},attrs:{},handlers:{},hidden:false,value:({preset:'opposite',volume:'45',left:'.6',right:'-.6','null-a':'.6'})[id]??'',
    getBoundingClientRect(){return {top:(id==='proof'?1640:0)-scroll,height:100};},get offsetHeight(){return id==='visual'?2460:820;},
    addEventListener(type,cb){(this.handlers[type]??=[]).push(cb);},removeAttribute(k){delete this.attrs[k];if(k==='data-admission')delete this.dataset.admission;},
@@ -19,7 +19,7 @@ function setup({reduced=false,hash=''}={}){
  const win={OpeningClock:{
   elapsed:t=>frozen===null?t-delay:frozen,isPaused:()=>frozen!==null,subscribe(fn){clockListeners.add(fn);return ()=>clockListeners.delete(fn);}
  }};
- const photo={ready:new Promise(r=>readyResolve=r),place:p=>places.push(p),update:(...args)=>updates.push(args),reset(){},refresh(){},setEntryProgress(p){phase=p;phases.push(p);},inspect(){return {phase};}};
+ const photo={ready:new Promise(r=>readyResolve=r),place:p=>places.push(p),update:(...args)=>updates.push(args),reset(){},refresh(){},setEntryProgress(p){phase=p;phases.push(p);},setExact(v){exactRequests.push(v);},inspect(){return {phase};}};
  const stubAdmission=opts=>{
   if(reduced||(!opts.force&&hash)){opts.onDone();finish=()=>{};return;}
   let cancel=()=>{},ended=false;
@@ -33,7 +33,7 @@ function setup({reduced=false,hash=''}={}){
   addEventListener:(k,f)=>{listeners[k]=f;},requestAnimationFrame:f=>{frames.set(++raf,f);return raf;},cancelAnimationFrame:id=>frames.delete(id),
   ResizeObserver:class{observe(){}},location:{search:'',hash},URLSearchParams,innerHeight:820,get scrollY(){return scroll;},scrollTo({top}){scroll=top;listeners.scroll?.();},console};
  vm.runInNewContext(script,sandbox);
- return {win,el,frames,timers,starts,phases,updates,places,ready:readyResolve,skip:()=>finish(),get phase(){return phase;},tick(t){now=t;const batch=[...frames.values()];frames.clear();for(const f of batch)f(t);},
+ return {win,el,frames,timers,starts,phases,updates,places,exactRequests,ready:readyResolve,skip:()=>finish(),get phase(){return phase;},tick(t){now=t;const batch=[...frames.values()];frames.clear();for(const f of batch)f(t);},
  pause(t){now=t;frozen=t-delay;for(const f of clockListeners)f();},resume(t){now=t;delay=t-frozen;frozen=null;for(const f of clockListeners)f();},
  get renderer(){return win.VanishRoom.inspect().status;}};
 }
@@ -47,6 +47,8 @@ cold.tick(2000);assert.ok(cold.phase>.45&&cold.phase<.55);
 cold.pause(2000);const paused=cold.phase;cold.tick(2500);assert.equal(cold.phase,paused);
 cold.resume(2700);cold.tick(3040);assert.ok(cold.phase>paused);
 cold.skip();assert.equal(cold.phase,1);
+cold.el('scope-view').click();assert.equal(cold.el('scope-view').getAttribute('aria-pressed'),'true');assert.equal(cold.el('scope-view-label').textContent,'20 ms · ±0.5 FS');assert.equal(cold.el('scope-view-action').textContent,'Show silk waves');
+cold.el('scope-view').click();assert.deepEqual(cold.exactRequests,[true,false]);assert.equal(cold.el('scope-view-label').textContent,'VISUALIZER · NOT PCM');
 const clip=Vanish.clip('layered');cold.el('preset').value='layered';cold.win.VanishRoom.state(clip,96,1,true,'layered');
 assert.equal(cold.win.VanishRoom.update(clip,96,1,true),false,'studio remains sole actual playback RAF owner');
 const args=cold.updates.at(-1);assert.equal(args[0],clip);assert.equal(args[1],96);assert.equal(args[2],1);assert.equal(args[3],true);assert.ok(Number.isInteger(args[4]),'same held sample forwarded into photo screen');

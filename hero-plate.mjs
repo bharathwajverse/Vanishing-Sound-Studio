@@ -55,7 +55,7 @@ export function mountApprovedHero({world,visual,status}){
  plate.append(artwork);
  const attribution=document.createElement('figcaption');plate.append(attribution);world.append(plate);
  let loaded=false,failed=false,progress=0,entry=1,played=false,current=null,mode='ambient',playing=false,
-     readyDone=false,resolveReady,lastView='',fallbackGains=[null,null,null],lastFallback=null;
+     readyDone=false,resolveReady,lastView='',exact=false,fallbackGains=[null,null,null],lastFallback=null;
  const ready=new Promise(resolve=>resolveReady=resolve);
  const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
  const mobile=()=>matchMedia('(max-width:760px)').matches;
@@ -72,7 +72,7 @@ export function mountApprovedHero({world,visual,status}){
  }
  function draw(force=false){
   if(!current)return;const [clipData,index,mono,active,heldIndex]=current;
-  playing=!!active;if(active||mono)played=true;mode=mono||progress>=.34?'measured':played?'reactive':'ambient';
+  playing=!!active;if(active||mono)played=true;mode=exact?'measured':played?'reactive':'ambient';
   if(!clipData?.L?.length)return;
   if(mode==='ambient'){measured.setAttribute('visibility','hidden');meter.reset();return;}
   meter.update(clipData,index,mono,active,Number(document.getElementById('volume')?.value??45)/100);
@@ -92,8 +92,8 @@ export function mountApprovedHero({world,visual,status}){
  const preload=new Image();preload.onload=()=>{if(preload.decode)preload.decode().catch(()=>{}).finally(()=>complete(true));else complete(true)};preload.onerror=()=>complete(false);preload.src='assets/approved-studio-hero.png';
  const observer=new MutationObserver(refresh);observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-admission']});
  const resize=()=>{refresh();draw(true);};window.addEventListener('resize',resize,{passive:true});refresh();
- return {ready,place(p){progress=clamp(p);draw();refresh();},update(c,i,m,p,h){current=[c,i,m,p,h];draw();refresh();},setEntryProgress(t){entry=clamp(t);refresh();},refresh,
- reset(){meter.reset();scope?.reset();route.reset();played=false;playing=false;mode='ambient';current=null;entry=0;fallbackGains=[null,null,null];lastFallback=null;measured.setAttribute('visibility','hidden');refresh();},
- inspect:()=>({loaded,failed,progress,entry,mode,frame:artwork.getAttribute('viewBox'),scope:scope?.inspect(),route:route.inspect()}),
+ return {ready,place(p){progress=clamp(p);draw();refresh();},update(c,i,m,p,h){current=[c,i,m,p,h];draw();refresh();},setEntryProgress(t){entry=clamp(t);refresh();},setExact(next){exact=!!next;draw(true);refresh();},refresh,
+ reset(){meter.reset();scope?.reset();route.reset();played=false;playing=false;mode=exact?'measured':'ambient';current=null;entry=0;fallbackGains=[null,null,null];lastFallback=null;measured.setAttribute('visibility','hidden');refresh();},
+ inspect:()=>({loaded,failed,progress,entry,mode,frame:artwork.getAttribute('viewBox'),scope:scope?.inspect(),exact,route:route.inspect()}),
  dispose(){observer.disconnect();window.removeEventListener('resize',resize);route.dispose();plate.remove();}};
 }

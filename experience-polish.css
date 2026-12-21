@@ -197,3 +197,13 @@ html[data-theme] footer{font-family:var(--reading,Arial,sans-serif);border-top-c
  html[data-theme] .mast .replay-admission,html[data-theme] .dock button,
  html[data-theme] .preset-label select,html[data-theme] .paper .fixtures button{transition:none!important}
 }
+
+/* The photographed monitor is a qualitative ribbon visualizer by default.
+   One compact toggle gives the exact shared-scale trace without a new panel. */
+html[data-theme] .console-caption #scope-view{display:grid;align-content:center;gap:2px;min-height:44px;padding:3px 8px;border:1px solid var(--border);background:transparent;color:var(--text);font:700 12px/1.2 var(--reading,Arial,sans-serif);white-space:nowrap;cursor:pointer;text-align:left}
+html[data-theme] .console-caption #scope-view[aria-pressed="true"]{border-color:var(--secondary)}
+html[data-theme] .console-caption #scope-view:focus-visible{outline:2px solid var(--secondary);outline-offset:3px}
+@media(max-width:760px){html[data-theme] .console-caption #scope-view{font-size:10px;padding:2px 5px;white-space:normal}html[data-theme] .console-caption #scope-view-label{font-size:9px;white-space:normal}}
+
+html[data-theme] .console-caption #scope-view-action{font-size:11px;letter-spacing:.02em}
+@media(max-width:760px){html[data-theme] .console-caption #scope-view-action{font-size:10px;white-space:normal}}

@@ -74,7 +74,7 @@ export function drawSilkRibbon(ctx,{data,left,right,y,amp,color,compact=false,de
    ctx.beginPath();let first=true;forward(i=>{first?(ctx.moveTo(xAt(i),center(i)),first=false):ctx.lineTo(xAt(i),center(i));});
    ctx.lineTo(right,y);ctx.lineTo(left,y);ctx.closePath();ctx.fillStyle=opacityGradient(ctx,left,right,color,.12,false);ctx.fill();
   }
-  if(decorative){for(const [fraction,alpha] of [[1,.12],[.83,.12],[.66,.14],[.48,.15],[.30,.14],[.13,.12]])polygon(fraction,alpha);}
+  if(decorative){for(const [fraction,alpha] of [[1,.16],[.83,.15],[.66,.17],[.48,.18],[.30,.15],[.13,.14]])polygon(fraction,alpha);}
   else {polygon(1,.24);polygon(.60,.16);polygon(.27,.12);}
   ctx.strokeStyle=color;ctx.lineJoin='round';ctx.lineCap='round';
   // Interleaved silk-like filaments. Lower density and lower opacity than the
@@ -82,7 +82,7 @@ export function drawSilkRibbon(ctx,{data,left,right,y,amp,color,compact=false,de
   const lines=decorative?9:4;
   for(let k=0;k<lines;k++){
    const lane=(k-(lines-1)/2)/Math.max(1,(lines-1)/2);
-   ctx.globalAlpha=(decorative?.14:.12)+.11*(1-Math.abs(lane));
+   ctx.globalAlpha=(decorative?.22:.12)+.11*(1-Math.abs(lane));
    ctx.lineWidth=decorative?1.0:compact?2.1:1.4;
    ctx.beginPath();let first=true;
    forward(i=>{

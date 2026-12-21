@@ -14,7 +14,7 @@ assert.ok(scope.update({clip:opp,index:2000,mode:'reactive',playing:false,now:10
 for(const clip of [layered,same]){assert.ok(scope.update({clip,index:2000,mode:'reactive',playing:true,now:103}));assert.ok(scope.inspect().gains.every(v=>v>0));}
 assert.equal(scope.inspect().gains[0],scope.inspect().gains[1]);assert.equal(scope.inspect().gains[1],scope.inspect().gains[2]);
 labels=[];strokes=[];arcs=0;
-assert.ok(scope.update({clip:opp,index:2000,mode:'reactive',mono:true,playing:true,heldIndex:1990,now:104}));assert.equal(scope.inspect().mode,'measured');assert.ok(labels.includes('ALIGNED PCM · 20 ms · ±0.5 FS'));assert.ok(arcs>=3);
+assert.ok(scope.update({clip:opp,index:2000,mode:'measured',mono:true,playing:true,heldIndex:1990,now:104}));assert.equal(scope.inspect().mode,'measured');assert.ok(labels.includes('ALIGNED PCM · 20 ms · ±0.5 FS'));assert.ok(arcs>=3);
 const traces=strokes.filter(s=>s.points.length===WINDOW_SAMPLES&&s.alpha===1);
 assert.equal(traces.length,3);
 for(let ch=0;ch<3;ch++){const source=opp[['L','R','M'][ch]],n=source.length;for(let i=0;i<WINDOW_SAMPLES;i++){const k=((2000-WINDOW_SAMPLES+1+i)%n+n)%n;assert.equal(traces[ch].points[i][0],PHOTO_SCOPE_LAYOUT.left+(PHOTO_SCOPE_LAYOUT.right-PHOTO_SCOPE_LAYOUT.left)*i/(WINDOW_SAMPLES-1));assert.equal(traces[ch].points[i][1],PHOTO_SCOPE_LAYOUT.lanes[ch]-PHOTO_SCOPE_LAYOUT.amp*source[k]);}}
@@ -29,6 +29,7 @@ for(const clip of [opp,layered,same]){
   if(clip===opp&&mode!=='ambient'){assert.equal(frame.lanes[2].outline,'');assert.ok(frame.lanes[2].core.match(/[ML][\d.]+ 180\.00/g).length>200);}
  }
 }
-assert.equal(photoScopeSvgFrame({clip:opp,index:2000,mode:'reactive',mono:true}).mode,'measured');
+assert.equal(photoScopeSvgFrame({clip:opp,index:2000,mode:'reactive',mono:true}).mode,'reactive');
+const reactiveMono=photoScopeSvgFrame({clip:opp,index:2000,mode:'reactive',mono:true});assert.equal(reactiveMono.lanes[2].outline,'');assert.equal(reactiveMono.gains[2],0);assert.equal(photoScopeSvgFrame({clip:opp,index:2000,mode:'ambient',mono:true}).mode,'reactive');
 scope.reset();assert.equal(scope.inspect(),null);
-console.log('PASS persistent photo scope: ambient/reactive/measured modes, truthful labels, exact aligned 960 centerline, held sample mapping, flat zero, same RMS, pause hold, SVG compatibility and immediate Mono enforcement.');
+console.log('PASS persistent photo scope: ambient/reactive/measured modes, truthful labels, exact aligned 960 centerline, held sample mapping, flat zero, same RMS, pause hold, SVG compatibility and reactive Mono zero and explicit exact view.');

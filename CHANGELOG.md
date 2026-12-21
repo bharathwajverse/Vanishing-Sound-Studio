@@ -1,3 +1,10 @@
+## 6.12.0 — Consistent silk visualizer
+
+- Keep the approved photograph and ambient ribbon art throughout unplayed Stereo.
+- Retain the single scroll-grown silk route through listening and Mono; taper it into three monitor-aligned paths.
+- Use broad RMS-driven ribbon animation and mathematical zero output; an accessible dock toggle reveals exact 20 ms PCM at shared scale.
+- No opening, photo asset, math, or audio engine replacement.
+
 ## 6.11.0 — cinematic entrance and interaction design
 
 Preserve the approved single-photo studio and scroll-driven physical signal route. Refine the entrance with one coordinated visual timeline, kinetic text, animated background and illustrative signal effects. Add responsive pointer feedback, chapter transitions and polished UI while keeping keyboard, touch and reduced-motion support. Do not change the mathematics or add alternate equipment.

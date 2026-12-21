@@ -14,10 +14,10 @@ const ambientBands=KEYS.map((_,ch)=>ambientRibbonSamples(ch));
 const norm=(i,n)=>((Math.trunc(i)||0)%n+n)%n;
 const validClip=clip=>!!clip?.L?.length&&clip.R?.length===clip.L.length&&clip.M?.length===clip.L.length;
 const getLayout=(overrides={})=>({...PHOTO_SCOPE_LAYOUT,...overrides});
-const modeOf=(mode,mono)=>mono?'measured':PHOTO_SCOPE_MODES.includes(mode)?mode:'measured';
+const modeOf=(mode,mono)=>mono&&mode==='ambient'?'reactive':PHOTO_SCOPE_MODES.includes(mode)?mode:'measured';
 function labels(mode,playing,mono){
  if(mode==='ambient')return {heading:'AMBIENT SIGNAL STUDY · NO AUDIO',footer:'PLAY FOR AUDIO-REACTIVE ART'};
- if(mode==='reactive')return {heading:'AUDIO-REACTIVE VISUALIZER · NOT PCM',footer:(playing?'LIVE':'PAUSED')+' · 80 ms RMS-DRIVEN ART'};
+ if(mode==='reactive')return {heading:'AUDIO-REACTIVE VISUALIZER · NOT PCM',footer:(playing?'LIVE':'PAUSED')+' · 80 ms RMS ART · '+(mono?'MONO':'M PREVIEW')};
  return {heading:'ALIGNED PCM · 20 ms · ±0.5 FS',footer:(playing?'LIVE':'PAUSED')+' · '+(mono?'MONO OUTPUT':'MONO PREVIEW')+' · EXACT TRACE'};
 }
 function frameBands({clip,index,playing,mode,previousGains=[null,null,null]}){
@@ -61,7 +61,7 @@ function drawCanvasFrame(ctx,bands,mode,layout,{clip,index,heldIndex,mono,playin
    for(const k of [-1,1]){const yy=y+k*.5*amp;ctx.strokeStyle='#70867e28';ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(left,yy);ctx.lineTo(right,yy);ctx.stroke();}
   }
   ctx.fillStyle=color;ctx.font='700 12px monospace';ctx.fillText(KEYS[ch],12,y-14);
-  drawSilkRibbon(ctx,{...band,left,right,y,amp:measured?amp:mode==='reactive'?90:78,color,
+  drawSilkRibbon(ctx,{...band,left,right,y,amp:measured?amp:mode==='reactive'?94:82,color,
    decorative:!measured,mainWidth:measured?(ch===2&&mono?2.1:1.55):1.8});
  }
  if(measured){
@@ -102,7 +102,7 @@ export function createPhotoScope(ctx,overrides={}){
  };
 }
 function pathsFor(band,lane,mode,layout){
- const {left,right,lanes,amp}=layout,y=lanes[lane],a=mode==='measured'?amp:mode==='reactive'?90:78,n=band.data.length;
+ const {left,right,lanes,amp}=layout,y=lanes[lane],a=mode==='measured'?amp:mode==='reactive'?94:82,n=band.data.length;
  const xy=(i,v)=>(left+(right-left)*i/(n-1)).toFixed(2)+' '+v.toFixed(2);
  const center=i=>y-a*band.data[i];
  let core='M';for(let i=0;i<n;i++)core+=(i?'L':'')+xy(i,center(i));

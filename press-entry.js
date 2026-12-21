@@ -43,6 +43,13 @@ function finishOpening(){cancelAnimationFrame(entryFrame);entryFrame=0;entryOrig
 skip.addEventListener('click',()=>{finishOpening();$('advance').focus({preventScroll:true});});
 reduce.addEventListener('change',()=>{if(reduce.matches){finishOpening();chapterMotion.forEach(a=>a.cancel());chapterMotion=[];}});
 
+let exactScope=false;
+const scopeView=$('scope-view');
+scopeView?.addEventListener('click',()=>{
+ exactScope=!exactScope;scopeView.setAttribute('aria-pressed',String(exactScope));$('scope-view-action').textContent=exactScope?'Show silk waves':'Show exact PCM';
+ $('scope-view-label').textContent=exactScope?'20 ms · ±0.5 FS':'VISUALIZER · NOT PCM';
+ photoStage.setExact?.(exactScope);
+});
 const openingText={kicker:'A studio transmission. An invisible phenomenon.',title:'Sound can disappear.',story:'Walk into the signal. Hear two channels, then discover what is lost when they become one.',button:'Enter the listening bench',stage:'THE OBJECT'};
 const results={
  opposite:{kicker:'The opposite components cancelled',title:'Silence.',story:'The two inputs remain visible. Their average is zero, so nothing survives in this Mono mix.'},
@@ -51,8 +58,8 @@ const results={
 };
 function chapterText(c){
  if(c===0)return openingText;
- if(!mono)return {kicker:'Two channels / one recording',title:'Two independent<br> voices.',story:(playing?'Listen to the two channels. ':'Press play to hear the recording. ')+'The copper and blue traces show the same 20 ms of left and right audio. The Mono trace is a prediction until you switch.',button:'Try Mono',stage:'THE SOUND'};
- if(c===1)return {...results[presetKind],story:(!playing?'Press play to hear the result. ':'')+results[presetKind].story+' Compare the live or paused traces and continue.',button:'Follow the result',stage:'THE SOUND'};
+ if(!mono)return {kicker:'Two channels / one recording',title:'Two independent<br> voices.',story:(playing?'Listen to the two channels. ':'Press play to hear the recording. ')+'The ribbons visualize signal energy; before playback they illustrate the idea. Show exact PCM to inspect the same 20 ms. Mono is a prediction until you switch.',button:'Try Mono',stage:'THE SOUND'};
+ if(c===1)return {...results[presetKind],story:(!playing?'Press play to hear the result. ':'')+results[presetKind].story+' Compare the audio-reactive ribbons or show exact PCM, then continue.',button:'Follow the result',stage:'THE SOUND'};
  return {...results[presetKind],story:(!playing?'Press play to hear the result. ':'')+results[presetKind].story+' Follow your frozen sample into the mathematics.',button:'Discover the mathematics',stage:'THE PROOF'};
 }
 const clamp=x=>Math.max(0,Math.min(1,x));
