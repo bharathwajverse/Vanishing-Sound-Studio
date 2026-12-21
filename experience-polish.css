@@ -617,3 +617,18 @@ html[data-theme] .journey #advance>span:first-child{min-width:0;white-space:norm
 @media(prefers-reduced-motion:reduce){
  html[data-theme] .journey #advance{transition:none!important}
 }
+
+/* G07/G11: the moving wall monitors behind the upper travel title can be
+   bright. Fade a small text-only exposure scrim into the wall. No border,
+   no panel geometry, and no coverage of the physical cone or scope face. */
+@media(min-width:761px) and (min-height:541px){
+ html[data-theme] .journey[data-travel="active"] .chapter-copy{isolation:isolate}
+ html[data-theme] .journey[data-travel="active"] .chapter-copy::before{
+  content:"";position:absolute;inset:-12px -12px -12px -14px;
+  z-index:-1;pointer-events:none;
+  background:linear-gradient(90deg,
+   color-mix(in srgb,var(--room) 84%,transparent) 0%,
+   color-mix(in srgb,var(--room) 78%,transparent) 74%,transparent 100%);
+  mask-image:linear-gradient(180deg,transparent 0%,#000 9%,#000 91%,transparent 100%);
+ }
+}

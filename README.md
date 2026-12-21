@@ -5,6 +5,8 @@ An interactive audio experiment for Module 4, Linear Transformations and Rank–
 
 The new introduction follows the approved speaker and instrument, with a calibrated depth projection during the silent approach. Two distinct listening modes remain: the six-song playlist, and same-recording comparison. Select **Compare this recording**, then **Prepare exact example** for mathematically constructed opposite or identical channels, or a correctly labelled low-pass bass approximation. All six original recordings remain unchanged. No production promotion without exact owner approval.
 
+**Reproducibility:** Node 20, esbuild 0.27.4 and Three.js 0.184.0 are pinned in the lockfile. For a clean source checkout run npm ci (or reuse those already installed exact versions), npm run build, node publish.cjs; on Windows start START-LOCAL.cmd and open http://127.0.0.1:8765/. Run npm test, npm run test:legacy-3d, python verify-math-pair.py, and python assessment.py with NumPy installed. The local server uses only localhost and does not publish. release-manifest.json verifies all runtime files; the .gitattributes contract keeps runtime text byte-identical across Windows, Git archive and Vercel. Private variants: ?theme=navy (A), ?theme=ink (B), ?theme=slate (C).
+
 ## 6.18.0 - Cinematic WebGL admission
 
 A premium automatic preloader and native-scroll-driven cinematic intro use a bounded WebGL signal scene when supported, with a compatible SVG/CSS fallback. Music starts only through explicit playback. The approved photo-based studio remains intact; the entrance is spatial WebGL art, not a reconstruction of the physical studio itself.
