@@ -734,3 +734,38 @@ html[data-theme] .admission[data-intro-style="inscribed"] .admission__actions .a
 @media(prefers-reduced-motion:reduce){
  .admission__inscription,.admission__scribe-endpoint{display:none!important}
 }
+
+/* V7.3 Field Notes portrait: the title and registration sit on the actual
+   pale shell, outside the model viewport. Explicit ink avoids inheriting
+   old white-on-dark scene tokens; no opaque overlay or photo tint. */
+@media(max-width:760px) and (orientation:portrait){
+ html[data-theme] .admission[data-intro-style="inscribed"]{
+  --scribe-mobile-ink:#112237;--scribe-mobile-secondary:#26566e;--scribe-mobile-violet:#554498;
+ }
+ html[data-theme] .admission[data-intro-style="inscribed"] .admission__register{
+  color:var(--scribe-mobile-ink)!important;text-shadow:none!important;border-color:#11223738!important;
+ }
+ html[data-theme] .admission[data-intro-style="inscribed"] .admission__register .admission__identity b{
+  color:var(--scribe-mobile-ink)!important;
+ }
+ html[data-theme] .admission[data-intro-style="inscribed"] .admission__inscription,
+ html[data-theme] .admission[data-intro-style="inscribed"] .admission__inscription-label,
+ html[data-theme] .admission[data-intro-style="inscribed"] .admission__inscription-caption{
+  color:var(--scribe-mobile-ink)!important;text-shadow:none!important;filter:none!important;
+ }
+ html[data-theme] .admission[data-intro-style="inscribed"] .admission__glyph--row-0{
+  fill:var(--scribe-mobile-violet)!important;stroke:var(--scribe-mobile-violet)!important;
+ }
+ html[data-theme] .admission[data-intro-style="inscribed"] .admission__glyph--row-1{
+  fill:var(--scribe-mobile-ink)!important;stroke:var(--scribe-mobile-secondary)!important;
+ }
+ html[data-theme] .admission[data-intro-style="inscribed"] .admission__glyph--row-2{
+  fill:var(--scribe-mobile-secondary)!important;stroke:var(--scribe-mobile-secondary)!important;
+ }
+ html[data-theme] .admission[data-intro-style="inscribed"] .admission__scroll-hint{
+  color:var(--scribe-mobile-ink)!important;text-shadow:none!important;filter:none!important;
+ }
+ html[data-theme] .admission[data-intro-style="inscribed"] .admission__scroll-hint span{
+  color:var(--scribe-mobile-ink)!important;border-color:var(--scribe-mobile-secondary)!important;
+ }
+}

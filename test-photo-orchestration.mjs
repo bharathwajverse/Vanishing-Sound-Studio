@@ -46,7 +46,7 @@ assert.deepEqual(cold.starts,['photo']);assert.equal(cold.renderer,'photo');
 cold.tick(2000);assert.ok(cold.phase>.45&&cold.phase<.55);
 cold.pause(2000);const paused=cold.phase;cold.tick(2500);assert.equal(cold.phase,paused);
 cold.resume(2700);cold.tick(3040);assert.ok(cold.phase>paused);
-cold.skip();assert.equal(cold.phase,1);
+cold.skip();assert.equal(cold.phase,1);assert.equal(cold.places.at(-1),0,'leaving intro applies current main placement even at scroll zero');
 cold.el('scope-view').click();assert.equal(cold.el('scope-view').getAttribute('aria-pressed'),'true');assert.equal(cold.el('scope-view-label').textContent,'20 ms · ±1 FS');assert.equal(cold.el('scope-view-action').textContent,'Show silk waves');
 cold.el('scope-view').click();assert.deepEqual(cold.exactRequests,[true,false]);assert.equal(cold.el('scope-view-label').textContent,'VISUALIZER · NOT PCM');
 const clip=Vanish.clip('layered');cold.el('preset').value='layered';cold.win.VanishRoom.state(clip,96,1,true,'layered');

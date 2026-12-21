@@ -156,8 +156,8 @@
     },
     {
       "path": "entry-refinement.css",
-      "bytes": 51726,
-      "sha256": "fb6c5b7d20ba965b01f5b7f2ddff0e9ff1345a3d5b1b8dd744a8f8ba8cee6868"
+      "bytes": 53774,
+      "sha256": "2c8e98e7667aaa749e33d53b977e6776f4195d72b13fffe8aab4ddc9948cc6de"
     },
     {
       "path": "experience-interaction.css",
@@ -191,8 +191,8 @@
     },
     {
       "path": "press.bundle.js",
-      "bytes": 94682,
-      "sha256": "5c2a40da5d6dce8ffe7c6e767f29e3a2c4954841c1393adbb5f80a7d085bdece"
+      "bytes": 94695,
+      "sha256": "0c9b494494cc755cf5a96862736f10005f4f7fb42311a0ad1490c7d9632a0690"
     },
     {
       "path": "proof-bridge.css",

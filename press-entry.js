@@ -242,7 +242,7 @@ function admit(force=false){
  cancelAnimationFrame(entryFrame);entryFrame=0;entryOrigin=null;
  if(force)photoStage.reset?.();
  photoStage.setEntryProgress?.(0);
- const done=()=>{finishOpening();document.documentElement.removeAttribute('data-admission');experienceInteraction?.refresh();};
+ const done=()=>{finishOpening();document.documentElement.removeAttribute('data-admission');photoStage.place(progress);experienceInteraction?.refresh();};
  document.documentElement.dataset.admission='active';
  try{mountAdmission({clip:{L:new Float32Array(2),R:new Float32Array(2),M:new Float32Array(2)},root:document.querySelector('main'),onDone:done,onCueEnter:()=>{window.VanishAudio?.playSelected?.();finishOpening();},force,
  waitForReady:begin=>openingGate.wait(begin,()=>reportPhoto(false)),
