@@ -12,7 +12,7 @@ const visual=$('visual'),skip=$('skip-intro'),status=$('world-status');
 let scrollFrame=0,monoTimer=0,chapterMotion=[],extent=1,originY=0,proofY=0,lastActive=-1;
 const emptyPhoto={ready:Promise.resolve(false),place(){},update(){},reset(){},refresh(){},setEntryProgress(){},inspect(){return {available:false};},dispose(){}};
 let photoStage=emptyPhoto;
-const sceneRequested=new URLSearchParams(location.search).get('scene')==='3d'?'3d':'photo';
+const sceneRequested=new URLSearchParams(location.search).get('scene')==='photo'?'photo':'3d';
 try{photoStage=(sceneRequested==='3d'?mountSceneChoice({requested:sceneRequested,world:$('world'),visual,status,mountPhoto:mountApprovedHero,loadModel:()=>import('./real-model.bundle.js')}):mountApprovedHero({world:$('world'),visual,status}))||emptyPhoto;}catch(e){console.warn('Approved studio art could not mount:',e);}
 
 function reportPhoto(available){

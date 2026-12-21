@@ -1,3 +1,10 @@
+## 7.3.0 - Private real-studio revision
+- Owner chose genuine 3D and requested corrections to realism, entrance, waves and UI. No public deployment.
+- Refined real modeled walnut speaker, woven driver, fine grille, grounded fittings, improved exact approved rear-room derivative; removed duplicate background speakers. Chromatic shaded single transmission route and smoother scope art preserve exact PCM and cancellation.
+- Editorial Field Notes product-lab UI with three palettes, clear typography and coordinated accent wave; one projected signal inscribes the actual title before traveling into the monitor.
+- Model-first navigation preserves early native scroll. Cached lossless procedural room-light PMREM avoids runtime prefiltering on supported browsers; fallback generates original lights. Exact approved-photo mode remains explicit/compatible fallback.
+- Six supplied tracks, audio core, same-recording comparison, proof and math retained. Private only pending owner approval.
+
 ## 7.0.0 - Private Commander candidate
 
 - Registered introductory wave to the original speaker and instrument, reduced fog and moved title away from equipment. Native scroll and explicit playback retained.

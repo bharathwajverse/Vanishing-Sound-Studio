@@ -4,3 +4,13 @@
 .world .real-model-plate[data-entry="true"]>.real-model-box{width:100%;height:100%;inset:0}
 @media(max-width:760px){.world .real-model-plate>.real-model-box{width:100%;height:56.28vw;top:calc(clamp(76px,12svh,110px) - var(--photo-move,0)*14px);bottom:auto;left:0;right:0}.world .real-model-plate[data-entry="true"]>.real-model-box{height:100%;top:0}}
 @media(max-width:760px) and (orientation:portrait) and (min-height:541px){html[data-theme] .journey .world .real-model-plate>.real-model-box,html[data-theme] .journey .world .real-model-plate[data-entry="true"]>.real-model-box{width:100%;height:var(--portrait-photo-height,56.28vw);top:var(--portrait-photo-top,58px);left:0;right:0;bottom:auto}}
+
+/* Honest pending state, not a photo substituted for the requested model.
+   The native page remains usable when admission is scrolled away. */
+.model-pending-view{position:absolute;inset:65px 0 auto auto;width:62%;height:calc(100% - 150px);max-height:66svh;display:grid;place-content:center;justify-items:center;gap:16px;color:var(--text,#f1e9dc);background:radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--secondary,#a6dfff) 9%,transparent),transparent 65%);pointer-events:none}
+.model-pending-view span{font:600 10px/1.5 ui-monospace,monospace;letter-spacing:.12em;text-align:center}
+.model-pending-view__line{width:clamp(180px,28vw,360px);overflow:hidden}
+.model-pending-view svg{display:block;width:100%;fill:none;stroke:var(--secondary,#a6dfff);stroke-width:1.8;stroke-linecap:round;stroke-dasharray:48 14;animation:model-pending-travel 2s linear infinite}
+@keyframes model-pending-travel{to{stroke-dashoffset:-124}}
+@media(max-width:760px){.model-pending-view{inset:58px 0 auto 0;width:100%;height:56vw;gap:6px}.model-pending-view span{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.model-pending-view svg{animation:none}}

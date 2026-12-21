@@ -32,3 +32,6 @@
 *.png binary
 *.ttf binary
 *.jpg binary
+
+*.gz binary
+/field-notes.css text eol=lf

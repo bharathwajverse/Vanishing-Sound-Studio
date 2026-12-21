@@ -35,7 +35,7 @@ const state={
  mountExperienceInteraction:()=>({refresh(){}}),mountAdmission:({onDone})=>onDone(),createEntryCue:()=>({cancel(){},play(){}}),
  svgTrace:()=>'',matchMedia:()=>reduce,performance:{now:()=>0},setTimeout:()=>0,clearTimeout(){},
  addEventListener:(k,f)=>{listenerMap[k]=f},requestAnimationFrame:fn=>{frames.set(++raf,fn);return raf;},cancelAnimationFrame:id=>frames.delete(id),
- ResizeObserver:class{observe(){}},location:{search:''},URLSearchParams,innerHeight:viewport,
+ ResizeObserver:class{observe(){}},location:{search:'?scene=photo'},URLSearchParams,innerHeight:viewport,
  get scrollY(){return phase*1640;},scrollTo({top}){phase=top/1640;listenerMap.scroll();},console
 };
 vm.runInNewContext(fs.readFileSync(process.env.PROOF_SOURCE || 'press-entry.js','utf8').replace(/^import .*;$/gm,''), state);

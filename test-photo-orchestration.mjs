@@ -31,7 +31,7 @@ function setup({reduced=false,hash=''}={}){
   mountApprovedHero:()=>photo,mountAdmission:stubAdmission,createEntryCue:()=>({cancel(){},play(){}}),
   matchMedia:()=>({matches:reduced,addEventListener(){}}),performance:{now:()=>now},setTimeout:(f,d)=>{timers.set(++tid,{f,d});return tid;},clearTimeout:id=>timers.delete(id),
   addEventListener:(k,f)=>{listeners[k]=f;},requestAnimationFrame:f=>{frames.set(++raf,f);return raf;},cancelAnimationFrame:id=>frames.delete(id),
-  ResizeObserver:class{observe(){}},location:{search:'',hash},URLSearchParams,innerHeight:820,get scrollY(){return scroll;},scrollTo({top}){scroll=top;listeners.scroll?.();},console};
+  ResizeObserver:class{observe(){}},location:{search:'?scene=photo',hash},URLSearchParams,innerHeight:820,get scrollY(){return scroll;},scrollTo({top}){scroll=top;listeners.scroll?.();},console};
  vm.runInNewContext(script,sandbox);
  return {win,el,frames,timers,starts,phases,updates,places,exactRequests,ready:readyResolve,skip:()=>finish(),get phase(){return phase;},tick(t){now=t;const batch=[...frames.values()];frames.clear();for(const f of batch)f(t);},
  pause(t){now=t;frozen=t-delay;for(const f of clockListeners)f();},resume(t){now=t;delay=t-frozen;frozen=null;for(const f of clockListeners)f();},

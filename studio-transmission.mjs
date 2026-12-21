@@ -24,31 +24,36 @@ export function transmissionSignal(clip,index=0,progress=0,mono=false){
 export function transmissionPoint(source,input,u,across,signal,sheet=0){
  u=clamp(u);if(u===0)return source.toArray();if(u===1)return input.toArray();
  const gain=clamp(signal.gain),phase=signal.phase||0,t=clamp((u-.22)/.78);
- const neck=Math.pow(Math.sin(Math.PI*u),1.22),free=smooth(.19,.46,u),body=free*Math.pow(Math.sin(Math.PI*t),.83);
+ const neck=Math.pow(Math.sin(Math.PI*u),1.22),free=smooth(.25,.48,u),body=free*Math.pow(Math.sin(Math.PI*t),.75);
  const bass=signal.features?.bass??.5,bright=signal.features?.brightness??.24,attack=signal.features?.attack??0;
  const f=featureCurve(signal.features,1-t),span=Math.max(.30,source.distanceTo(input)),scale=Math.min(1.15,span/.80);
- const bend=TAU*((1.03+.12*bright)*t-.14-phase*.15),angle=Math.PI*(.13+1.90*t-.24*Math.sin(phase*.8));
- const center=gain*body*f*scale*((.038+.012*bass)*Math.sin(bend)+.008*Math.sin(1.45*bend+.5));
- const width=gain*f*scale*(.002*neck+(.044+.012*bass+.006*Math.max(0,attack))*body);
- const fraction=[1,.71,.41][sheet]??1,o=across*fraction;
+ const bend=TAU*((1.02+.10*bright)*t-.14-phase*.145),angle=Math.PI*(.10+1.53*t-.20*Math.sin(phase*.8))+(sheet-1)*.30;
+ const center=gain*body*f*scale*((.055+.015*bass)*Math.sin(bend)+.010*Math.sin(1.45*bend+.5));
+ const width=gain*f*scale*(.002*neck+(.077+.015*bass+.008*Math.max(0,attack))*body);
+ const fraction=[1,.69,.46][sheet]??1,o=across*fraction;
  const depth=.25*Math.sin(Math.PI*u)+gain*body*.016*Math.sin(bend+.7);
- const offsetY=width*(o*Math.cos(angle)+.12*(1-o*o)*Math.sin(angle+.6));
- const offsetZ=width*(o*Math.sin(angle)*.88+.07*(1-o*o)*Math.cos(angle));
+ const offsetY=width*(o*Math.cos(angle)+.18*(1-o*o)*Math.sin(angle+.6)+(sheet-1)*.19*Math.sin(bend+.75));
+ const offsetZ=width*(o*Math.sin(angle)*.92+.14*(1-o*o)*Math.cos(angle)+(sheet-1)*.20*Math.cos(bend+.55));
  const skew=(sheet-1)*.0015*body*gain;
  return [source.x+(input.x-source.x)*u,source.y+(input.y-source.y)*u+center+offsetY,source.z+(input.z-source.z)*u+depth+offsetZ+skew];
 }
-const vertex=`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
-const fragment=`varying vec2 vUv;uniform float opacity;uniform float reveal;uniform float sheet;uniform vec3 warm;uniform vec3 cool;
-void main(){float a=vUv.x,b=vUv.y;float entered=1.-smoothstep(reveal-.045,reveal+.005,a);float edge=smoothstep(0.,.20,b)*smoothstep(0.,.20,1.-b);float longitudinal=smoothstep(0.,.03,a)*smoothstep(0.,.03,1.-a);float fiber=.60+.40*cos((b-.5)*6.28318*2.);float sheen=.68+.32*pow(abs(cos((b-.48)*3.14159)),4.);vec3 pigment=mix(warm,cool,smoothstep(.48,1.,a));float intensity=(.20+.16*edge+.10*fiber)*sheen;gl_FragColor=vec4(pigment,opacity*entered*longitudinal*intensity*(1.-sheet*.15));}`;
+const vertex=`varying vec2 vUv;varying vec3 vN;varying vec3 vEye;void main(){vUv=uv;vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vEye=-mv.xyz;gl_Position=projectionMatrix*mv;}`;
+// Directional, non-additive satin shading. The real rotating surface produces
+// changing specular folds and occlusion; the woven highlight is not a glow.
+const fragment=`varying vec2 vUv;varying vec3 vN;varying vec3 vEye;uniform float opacity;uniform float reveal;uniform float sheet;uniform vec3 warm;uniform vec3 cool;uniform vec3 mint;
+void main(){float a=vUv.x,b=vUv.y;float entered=1.-smoothstep(reveal-.035,reveal+.005,a);float edge=smoothstep(0.,.12,b)*smoothstep(0.,.12,1.-b);float longitudinal=smoothstep(0.,.035,a)*smoothstep(0.,.035,1.-a);vec3 n=normalize(vN)*(gl_FrontFacing?1.:-1.);vec3 light=normalize(vec3(-.45,.75,.8));vec3 eye=normalize(vEye);float diffuse=.36+.64*abs(dot(n,light));float sheen=pow(max(0.,dot(n,normalize(light+eye))),12.);float fiber=.93+.07*cos(b*6.28318*9.);float face=smoothstep(.24,.77,b);float travel=smoothstep(.40,.95,a);vec3 pigment=mix(warm,cool,clamp(.78*face+.22*travel,0.,1.));float trim=smoothstep(.71,.96,b)*smoothstep(.47,.90,a);pigment=mix(pigment,mint,.72*trim);vec3 ink=pigment*(diffuse*fiber)+vec3(.10,.075,.05)*sheen;float shade=(.28+.43*edge)*(.78+.22*diffuse)*(1.-sheet*.17);gl_FragColor=vec4(ink,opacity*entered*longitudinal*shade);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}`;
 export function mountStudioTransmission(T,scene,{source,input,lanes=()=>[]}={}){
  if(typeof source!=='function'||typeof input!=='function')throw new TypeError('Physical source and input getters are required');
  const group=new T.Group();group.name='World-space satin transmission / qualitative artwork';scene.add(group);
- const strips=[];const warm=new T.Color('#e1c4a7'),cool=new T.Color('#c0dce7');
+ const strips=[];const warm=new T.Color('#e79a62'),cool=new T.Color('#7bc7eb'),mint=new T.Color('#83ddb5');
  for(let layer=0;layer<3;layer++){
   const geom=new T.BufferGeometry(),vertices=new Float32Array((STEPS+1)*(CROSS+1)*3),uv=new Float32Array((STEPS+1)*(CROSS+1)*2),indices=[];
   for(let i=0;i<=STEPS;i++)for(let j=0;j<=CROSS;j++){const id=i*(CROSS+1)+j;uv.set([i/STEPS,j/CROSS],id*2);if(i<STEPS&&j<CROSS){const b=id+CROSS+1;indices.push(id,b,id+1,id+1,b,b+1)}}
-  geom.setAttribute('position',new T.BufferAttribute(vertices,3).setUsage(T.DynamicDrawUsage));geom.setAttribute('uv',new T.BufferAttribute(uv,2));geom.setIndex(indices);
-  const mat=new T.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,uniforms:{opacity:{value:0},reveal:{value:0},sheet:{value:layer},warm:{value:warm},cool:{value:cool}},transparent:true,depthWrite:false,depthTest:true,side:T.DoubleSide});
+  geom.setAttribute('position',new T.BufferAttribute(vertices,3).setUsage(T.DynamicDrawUsage));geom.setAttribute('uv',new T.BufferAttribute(uv,2));geom.setIndex(indices);geom.computeVertexNormals();
+  const mat=new T.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,uniforms:{opacity:{value:0},reveal:{value:0},sheet:{value:layer},warm:{value:warm},cool:{value:cool},mint:{value:mint}},transparent:true,depthWrite:false,depthTest:true,side:T.DoubleSide});
   const mesh=new T.Mesh(geom,mat);mesh.name='Satin fold '+layer;mesh.frustumCulled=false;mesh.renderOrder=10+layer;group.add(mesh);strips.push(mesh);
  }
  const spineGeom=new T.BufferGeometry();spineGeom.setAttribute('position',new T.BufferAttribute(new Float32Array((STEPS+1)*3),3).setUsage(T.DynamicDrawUsage));const spine=new T.Line(spineGeom,new T.LineBasicMaterial({color:'#e8cba8',transparent:true,opacity:0,depthWrite:false,depthTest:true}));spine.name='Single illustrative silk spine';spine.frustumCulled=false;spine.renderOrder=13;group.add(spine);
@@ -58,12 +63,12 @@ export function mountStudioTransmission(T,scene,{source,input,lanes=()=>[]}={}){
   state=transmissionState(progress,{reduced,admitting,admissionScrub});sig=transmissionSignal(clip,index,progress,mono);from=source();to=input();ends=lanes()||[];
   group.visible=state.visible;const key=[...from.toArray(),...to.toArray(),sig.sampled,sig.index,sig.phase,sig.gain,...sig.lanes].join('/');
   const shapeChanged=key!==lastKey;if(shapeChanged){
-   for(let l=0;l<strips.length;l++){const a=strips[l].geometry.attributes.position;for(let i=0;i<=STEPS;i++)for(let j=0;j<=CROSS;j++){const p=transmissionPoint(from,to,i/STEPS,j/CROSS*2-1,sig,l);a.setXYZ(i*(CROSS+1)+j,...p)}a.needsUpdate=true;}
+   for(let l=0;l<strips.length;l++){const a=strips[l].geometry.attributes.position;for(let i=0;i<=STEPS;i++)for(let j=0;j<=CROSS;j++){const p=transmissionPoint(from,to,i/STEPS,j/CROSS*2-1,sig,l);a.setXYZ(i*(CROSS+1)+j,...p)}a.needsUpdate=true;strips[l].geometry.computeVertexNormals();}
    const a=spine.geometry.attributes.position;for(let i=0;i<=STEPS;i++)a.setXYZ(i,...transmissionPoint(from,to,i/STEPS,0,sig,1));a.needsUpdate=true;
    lastKey=key;
   }
-  spine.visible=state.visible&&sig.gain>1e-6;spine.material.opacity=state.opacity*(sig.sampled?sig.gain:.72)*.70;spine.geometry.setDrawRange(0,Math.max(2,Math.ceil(state.reveal*STEPS)+1));
-  for(const m of strips){m.visible=state.visible&&sig.gain>1e-6;m.material.uniforms.opacity.value=state.opacity*(sig.sampled?sig.gain:1);m.material.uniforms.reveal.value=state.reveal;}
+  spine.visible=state.visible&&sig.gain>1e-6;spine.material.opacity=state.opacity*(sig.sampled?sig.gain:.72)*.48;spine.geometry.setDrawRange(0,Math.max(2,Math.ceil(state.reveal*STEPS)+1));
+  for(const m of strips){m.visible=state.visible&&sig.gain>1e-6;m.material.uniforms.opacity.value=state.opacity*(sig.sampled?Math.sqrt(sig.gain):1);m.material.uniforms.reveal.value=state.reveal;}
   // Tiny stems only in the instrument glass. Central R already starts at input.
   stems.forEach((l,j)=>{const end=ends[j];if(!end||end.distanceTo(to)<.002){l.visible=false;return;}l.visible=state.visible&&state.split>.001&&sig.lanes[j]>1e-6;l.material.opacity=state.opacity*state.split*.75*sig.lanes[j];const a=l.geometry.attributes.position;for(let i=0;i<=18;i++){const t=i/18*state.split,v=to.clone().lerp(end,t);v.x+=.014*Math.sin(Math.PI*t);v.z+=.0015*Math.sin(Math.PI*t);a.setXYZ(i,v.x,v.y,v.z)}a.needsUpdate=true;});
  }

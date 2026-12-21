@@ -26,12 +26,13 @@ export function ambientRibbonSamples(channel,count=241){
  const ch=clamp(Math.trunc(channel)||0,0,2),phase=[.02,.31,.58][ch];
  for(let i=0;i<n;i++){
   const t=i/(n-1),edge=Math.pow(Math.max(0,Math.sin(Math.PI*t)),1.14);
-  const env=.63+.37*Math.max(Math.exp(-(((t-.34)/.15)**2)),Math.exp(-(((t-.69)/.14)**2)));
-  const a=edge*env*(.31*Math.sin(2*Math.PI*(2.72*t+.05+phase))+.06*Math.sin(2*Math.PI*(4.65*t+.2+phase*.35)));
-  const b=edge*env*(.26*Math.sin(2*Math.PI*(2.39*t+.35+phase))+.05*Math.sin(2*Math.PI*(3.76*t+.1-phase*.25)));
-  const c=edge*env*(.19*Math.sin(2*Math.PI*(4.08*t+.14+phase*.5)));
-  const lo=Math.min(a,b,c),hi=Math.max(a,b,c);
-  data[i]=(lo+hi)*.5;widths[i]=(hi-lo)*.5+edge*.018;
+  // Two generous, continuously curved folds. Avoid the min/max envelope's
+  // corners and use separate, smooth width. This remains labelled ambient art.
+  const q=2*Math.PI*(2.18*t+.05+phase),body=.65+.35*Math.sin(Math.PI*t+.15)**2;
+  const center=edge*body*(.20*Math.sin(q)+.035*Math.sin(1.48*q+.4));
+  const width=edge*body*(.11+.095*Math.sin(q*.61+.7+phase*.9)**2);
+  const scale=Math.min(1,.35/Math.max(.001,Math.abs(center)+width));
+  data[i]=center*scale;widths[i]=width*scale;
  }
  data[0]=data[n-1]=widths[0]=widths[n-1]=0;
  return {data,widths};
@@ -79,12 +80,12 @@ export function drawSilkRibbon(ctx,{data,left,right,y,amp,color,compact=false,de
    ctx.beginPath();let first=true;forward(i=>{first?(ctx.moveTo(xAt(i),center(i)),first=false):ctx.lineTo(xAt(i),center(i));});
    ctx.lineTo(right,y);ctx.lineTo(left,y);ctx.closePath();ctx.fillStyle=opacityGradient(ctx,left,right,color,.12,false);ctx.fill();
   }
-  if(decorative){const p=profileFor(variant),layers=modern?[[.82,.14,-.42],[.72,.18,.42],[.43,.12,0]]:variant==='volume'?[[1,.10,.12],[.82,.14,-.15],[.64,.16,.2],[.46,.17,-.2],[.28,.19,.12],[.12,.2,0]]:variant==='silk'?[[1,.12,0],[.72,.14,.08],[.42,.17,-.09],[.18,.12,0]]:[[1,.13,0],[.86,.10,.10],[.69,.11,-.12],[.51,.14,.17],[.32,.16,-.14],[.14,.13,0]];for(const [fraction,alpha,drift] of layers)polygon(fraction,alpha,drift*p.depth/.55);}
+  if(decorative){const p=profileFor(variant),layers=modern?[[.84,.20,-.41],[.70,.26,.41],[.46,.16,0]]:variant==='volume'?[[1,.10,.12],[.82,.14,-.15],[.64,.16,.2],[.46,.17,-.2],[.28,.19,.12],[.12,.2,0]]:variant==='silk'?[[1,.12,0],[.72,.14,.08],[.42,.17,-.09],[.18,.12,0]]:[[1,.13,0],[.86,.10,.10],[.69,.11,-.12],[.51,.14,.17],[.32,.16,-.14],[.14,.13,0]];for(const [fraction,alpha,drift] of layers)polygon(fraction,alpha,drift*p.depth/.55);}
   else {polygon(1,.24);polygon(.60,.16);polygon(.27,.12);}
   ctx.strokeStyle=color;ctx.lineJoin='round';ctx.lineCap='round';
   // Interleaved silk-like filaments. Lower density and lower opacity than the
   // exact core avoid turning a quantitative trace into several apparent samples.
-  const lines=decorative?profileFor(variant).threads:4;
+  const lines=decorative?(modern?5:profileFor(variant).threads):4;
   for(let k=0;k<lines;k++){
    const lane=(k-(lines-1)/2)/Math.max(1,(lines-1)/2);
    ctx.globalAlpha=(decorative?.22:.12)+.16*(1-Math.abs(lane));

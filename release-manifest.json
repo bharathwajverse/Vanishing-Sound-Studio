@@ -1,6 +1,6 @@
 {
-  "version": "7.2.0",
-  "build_method": "Private premium-spectrum dual-direction candidate: approved photograph default, explicitly selected real geometry model; original audio and math preserved; no public changes.",
+  "version": "7.3.0",
+  "build_method": "Private genuine 3D default, Field Notes premium UI, source-wave title inscription, chromatic physical transmission, cached exact PMREM with fallback, approved photo explicit fallback. Original recordings and math preserved; no public changes.",
   "media": [
     {
       "path": "tracks/01-perfect.mp3",
@@ -35,9 +35,24 @@
   ],
   "dist_files": [
     {
+      "path": "THIRD_PARTY_THREE_LICENSE.txt",
+      "bytes": 1081,
+      "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"
+    },
+    {
       "path": "admission.css",
       "bytes": 14133,
       "sha256": "37c233c0f1888467d54a73ce3875ffc7c2bf103a6f163027aa153e54accae112"
+    },
+    {
+      "path": "assets/approved-background-study.jpg",
+      "bytes": 66483,
+      "sha256": "5a9b7fb20587f6f64a75fa2fc60756790e80ec041612b01a40b1e92befee0cc4"
+    },
+    {
+      "path": "assets/approved-background-v73.jpg",
+      "bytes": 51315,
+      "sha256": "0783506fd5d821cb145d088aa8dc07750b83dcf6929c4e1ed6096eebfb8e46c5"
     },
     {
       "path": "assets/approved-studio-hero.png",
@@ -45,9 +60,29 @@
       "sha256": "4332ffb2399dde156b65ce2f61a2a608c41933ec099cbc4ee8aaae4f280cda6d"
     },
     {
-      "path": "assets/fonts/barlow-condensed-bold.ttf",
-      "bytes": 104316,
-      "sha256": "53550669f93c07de6221e051905462f862066459eb50148268b5628104a58a30"
+      "path": "assets/cloth-albedo.jpg",
+      "bytes": 37405,
+      "sha256": "d9be69c8f819633befa0c06fd73788b242ef1349cc736503a699474577fc9294"
+    },
+    {
+      "path": "assets/cloth-normal.jpg",
+      "bytes": 61931,
+      "sha256": "06c5ab9b30d66021eae7dc91b7ed63724b4e46d0409383f2c602963d6cdf5c6f"
+    },
+    {
+      "path": "assets/flax-v73-normal.jpg",
+      "bytes": 366710,
+      "sha256": "33301cbf7beac77ec54c5f47814db47cdea2701fb9efa7608a6d247c6644fe1d"
+    },
+    {
+      "path": "assets/flax-v73.jpg",
+      "bytes": 285027,
+      "sha256": "46436456b384f92ed9b4b76fe03bee1a198105d810c37595382961ba039fa391"
+    },
+    {
+      "path": "assets/flax-woven.jpg",
+      "bytes": 235444,
+      "sha256": "ebd7b3d95e3e2a4a421c97c394048452eb4ada866fb828c75f20e2a03fc21743"
     },
     {
       "path": "assets/fonts/OFL-Barlow.txt",
@@ -60,6 +95,11 @@
       "sha256": "c6dec685825f73b18c20926fddc65e8315642e12986f15db0699170940a09efc"
     },
     {
+      "path": "assets/fonts/barlow-condensed-bold.ttf",
+      "bytes": 104316,
+      "sha256": "53550669f93c07de6221e051905462f862066459eb50148268b5628104a58a30"
+    },
+    {
       "path": "assets/fonts/space-grotesk-bold.ttf",
       "bytes": 86516,
       "sha256": "8fb63865c6afd083723dc1775548306b7751f20397bebcb79646032c598c81b9"
@@ -70,9 +110,39 @@
       "sha256": "637578d47b0e70e02b3eb5056847dd9add17bd683234d28f5d11a6cf66ff2725"
     },
     {
+      "path": "assets/room-pmrem.bin.gz",
+      "bytes": 1200548,
+      "sha256": "b822873a25bf245bff0ace5dbdd72fb63127cfda31595a07830dc86dec5a87a5"
+    },
+    {
+      "path": "assets/wood-albedo.jpg",
+      "bytes": 197048,
+      "sha256": "023396b14cc4427417b133990cac167cc4af2cb6d7f2774d0e76f5aae5423d2e"
+    },
+    {
+      "path": "assets/wood-normal.jpg",
+      "bytes": 19560,
+      "sha256": "dca81daa3336e3e46536398f9d1868d86ff1d5146d049f7b929b49cf3a7d67dd"
+    },
+    {
+      "path": "assets/wood-roughness.jpg",
+      "bytes": 65379,
+      "sha256": "ab2a6c06f5bf6683045d1eb7c214a38c139b9bbf6e93fa3bd20a96b8837a779b"
+    },
+    {
       "path": "bench.css",
       "bytes": 36185,
       "sha256": "5ce9f9919ae110ae5948be3725ec39bd6bcd354a7ea939330610d97d3411e612"
+    },
+    {
+      "path": "cinematic-webgl.css",
+      "bytes": 1198,
+      "sha256": "96e27b3009b64d98efcb6f75fc7ac7645a3f196cd81473004d4ca52beddf7ef0"
+    },
+    {
+      "path": "cinematic-worker.js",
+      "bytes": 7206,
+      "sha256": "fc0253a3ea4bdeb005d32246277b892c35ebc8212cd6804977ffa7c57b76da40"
     },
     {
       "path": "core.js",
@@ -86,8 +156,8 @@
     },
     {
       "path": "entry-refinement.css",
-      "bytes": 44125,
-      "sha256": "90d1d4b0d933a96947804eb6ddaeeb50b26ba45467257654b59071e47a9dbc15"
+      "bytes": 51726,
+      "sha256": "fb6c5b7d20ba965b01f5b7f2ddff0e9ff1345a3d5b1b8dd744a8f8ba8cee6868"
     },
     {
       "path": "experience-interaction.css",
@@ -100,19 +170,44 @@
       "sha256": "2c26d4383ca68c6df687f667e4a1a8551beff9147a42a559c1c3ebfea557a873"
     },
     {
+      "path": "field-notes.css",
+      "bytes": 15747,
+      "sha256": "d26845a392657e36ef4a87bd634cef43fc378f9ea919d8613ef9a159bf905487"
+    },
+    {
       "path": "hero-plate.css",
       "bytes": 2783,
       "sha256": "6e0439a69dbf97966841a02e9130b33e3adf0acd82efc103945900fcd1a8bd7c"
     },
     {
       "path": "index.html",
-      "bytes": 48248,
-      "sha256": "d27b95052911f63612b3c4b242e1b5a26c8e14dbb1d27b3a209bb0d011ca8166"
+      "bytes": 48294,
+      "sha256": "82b23016ea2d8338a4861b2db4f95bb455899c2827ca96093e49760427a79371"
+    },
+    {
+      "path": "math-pair.js",
+      "bytes": 1700,
+      "sha256": "4a3473403a138bbd819e3c8859b0e5600041c64cf7f5f67f5f09984562bcb407"
     },
     {
       "path": "press.bundle.js",
-      "bytes": 89673,
-      "sha256": "9cf5b02061da0f89f6d61ccccbb51ed8b758ce740f7d108a034dc07ce7f3448b"
+      "bytes": 94682,
+      "sha256": "5c2a40da5d6dce8ffe7c6e767f29e3a2c4954841c1393adbb5f80a7d085bdece"
+    },
+    {
+      "path": "proof-bridge.css",
+      "bytes": 3307,
+      "sha256": "f77fc15f849f8221febd8a750b8847d459a027397300721a552b93050e8ac2f4"
+    },
+    {
+      "path": "real-model.bundle.js",
+      "bytes": 781062,
+      "sha256": "c1508336372d305fa5738379f3e564f8104701984b8f9614d5d52a88b7ffc52e"
+    },
+    {
+      "path": "real-model.css",
+      "bytes": 2369,
+      "sha256": "8dc61b42a1170780be33d592ea7a09566e10848117daf5008d43be4bd60c0cc8"
     },
     {
       "path": "release.css",
@@ -135,79 +230,9 @@
       "sha256": "4e6cd41afb4f8520603a90baec474748823b513b11f8757f52447db0df33e72e"
     },
     {
-      "path": "THIRD_PARTY_THREE_LICENSE.txt",
-      "bytes": 1081,
-      "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"
-    },
-    {
       "path": "transport.js",
       "bytes": 1720,
       "sha256": "bd7910f7952252054778fd47b3fa5afdebe2db1f4878d65bd9f818504e73770a"
-    },
-    {
-      "path": "cinematic-webgl.css",
-      "bytes": 1198,
-      "sha256": "96e27b3009b64d98efcb6f75fc7ac7645a3f196cd81473004d4ca52beddf7ef0"
-    },
-    {
-      "path": "math-pair.js",
-      "bytes": 1700,
-      "sha256": "4a3473403a138bbd819e3c8859b0e5600041c64cf7f5f67f5f09984562bcb407"
-    },
-    {
-      "path": "proof-bridge.css",
-      "bytes": 3307,
-      "sha256": "f77fc15f849f8221febd8a750b8847d459a027397300721a552b93050e8ac2f4"
-    },
-    {
-      "path": "cinematic-worker.js",
-      "bytes": 7206,
-      "sha256": "fc0253a3ea4bdeb005d32246277b892c35ebc8212cd6804977ffa7c57b76da40"
-    },
-    {
-      "path": "real-model.bundle.js",
-      "bytes": 780184,
-      "sha256": "5fa1d5fec38af7c0c214e12ff7db48ae470a624e8798ef53fd5bc5a7839b6e73"
-    },
-    {
-      "path": "real-model.css",
-      "bytes": 1220,
-      "sha256": "a1ff5331734c20e033d90bc223e4499b5276e116fa94c6bb76cb64813a768cbe"
-    },
-    {
-      "path": "assets/cloth-albedo.jpg",
-      "bytes": 37405,
-      "sha256": "d9be69c8f819633befa0c06fd73788b242ef1349cc736503a699474577fc9294"
-    },
-    {
-      "path": "assets/cloth-normal.jpg",
-      "bytes": 61931,
-      "sha256": "06c5ab9b30d66021eae7dc91b7ed63724b4e46d0409383f2c602963d6cdf5c6f"
-    },
-    {
-      "path": "assets/flax-woven.jpg",
-      "bytes": 235444,
-      "sha256": "ebd7b3d95e3e2a4a421c97c394048452eb4ada866fb828c75f20e2a03fc21743"
-    },
-    {
-      "path": "assets/wood-albedo.jpg",
-      "bytes": 197048,
-      "sha256": "023396b14cc4427417b133990cac167cc4af2cb6d7f2774d0e76f5aae5423d2e"
-    },
-    {
-      "path": "assets/wood-normal.jpg",
-      "bytes": 19560,
-      "sha256": "dca81daa3336e3e46536398f9d1868d86ff1d5146d049f7b929b49cf3a7d67dd"
-    },
-    {
-      "path": "assets/wood-roughness.jpg",
-      "bytes": 65379,
-      "sha256": "ab2a6c06f5bf6683045d1eb7c214a38c139b9bbf6e93fa3bd20a96b8837a779b"
-    },
-    {
-      "path": "assets/approved-background-study.jpg",
-      "bytes": 66483,
-      "sha256": "5a9b7fb20587f6f64a75fa2fc60756790e80ec041612b01a40b1e92befee0cc4"
     }
   ]
 }
