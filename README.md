@@ -1,5 +1,15 @@
-# The Vanishing Sound · Control Room
+# The Vanishing Sound — Control Room
 An interactive audio experiment for Module 4, Linear Transformations and Rank–Nullity.
+
+## 7.5.0 — Selected integration
+
+The public root uses the exact approved studio photograph, original Vercel camera composition, Midnight Navy/Glacier Blue/Coral accents and the selected Wave 1 flowing membrane. The combined entrance starts visually, supports immediate forward/reverse native scroll and preserves the pointer effects. It does not switch to a separate model. The earlier actual 3D experiment remains archived in project source, not published in the runtime.
+
+Play starts the selected song. Only the explicit **Enter with music** action may first speak the website title using a lower-register local browser voice; when local speech is unavailable or interrupted, the regular music controls remain available. No extra music recording is introduced. The ordinary silent entrance, Skip and scroll do not play sound. Six unchanged tracks remain in the original order. The **Compare this recording** action prepares the controlled same-recording experiment, and the alternate raw comparison is still available. Real PCM, held sample and mathematical proof remain linked.
+
+**Build and verify:** Node 20+; npm ci, npm run build, node publish.cjs. npm test, npm run test:legacy-3d, python verify-math-pair.py and python assessment.py (NumPy). The release manifest records exact production runtime bytes. The complete archive retains older assets and development tests for rollback.
+
+The sections below are historical development notes, not additional active production designs.
 
 ## 7.2.0 — Private premium-spectrum dual scene candidate
 

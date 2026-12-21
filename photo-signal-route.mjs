@@ -37,6 +37,30 @@ export function routePoint(u,offset=0,{phase=0,activity=1,sampled=true,features=
  const fold=foldProjection(offset,free*t,phase,half,variant);
  return [sx+(ex-sx)*u+fold.x*free,sy+(ey-sy)*smooth(0,1,u)+wave+fold.y];
 }
+/** Photo-plane projection of the approved Navy V7.4 interleaved membrane.
+ *  The original cone and glass pixels are immutable. No visible sheet begins
+ *  before the cone neck clears the cabinet; all sheets meet at both endpoints.
+ *  This is labelled visual metaphor, not acoustic pressure or measured PCM. */
+export function photoMembranePoint(u,across=0,{phase=0,activity=1,sampled=true,features=null,sheet=1}={}){
+ u=clamp(u);if(u===0)return [...ROUTE_ANCHORS.speaker];if(u===1)return [...ROUTE_ANCHORS.monitor];
+ const [sx,sy]=ROUTE_ANCHORS.speaker,[ex,ey]=ROUTE_ANCHORS.monitor,a=clamp(activity),t=clamp((u-.39)/.61);
+ const neck=Math.pow(Math.sin(Math.PI*u),1.22),body=smooth(.37,.56,u)*Math.pow(Math.sin(Math.PI*t),.89),launch=smooth(0,.09,u)*(1-smooth(.24,.47,u));
+ const bass=features?.bass??.5,bright=features?.brightness??.24,attack=features?.attack??0,f=featureCurve(features,1-t);
+ const layer=[-.67,.04,.72][sheet]??0,bend=tau*((1.30+.10*bright)*t-.19-phase*.14),angle=Math.PI*(.18+1.16*t-.16*Math.sin(phase*.8))+layer*.22;
+ const center=a*f*(body*((sampled?26+7*bass:28)*Math.sin(bend)+5*Math.sin(1.55*bend+.6))+launch*(4.2*Math.sin(Math.PI*clamp(u/.48))+1.1*Math.sin(phase*.9+u*9)));
+ const ripple=a*f*(body*(sampled?17+5*bass:20)*Math.sin(bend*.94+layer*1.32)+launch*layer*.86*Math.sin(Math.PI*clamp(u/.47)));
+ const width=a*f*(.45*neck+2.35*launch+(sampled?20+4*bass+3*Math.max(0,attack):24)*body*(.73+.27*Math.sin(.85*bend+layer)**2));
+ const y=width*(across*Math.cos(angle)+.13*(1-across*across)*Math.sin(angle+.6));
+ const z=width*(across*Math.sin(angle)*.94+.10*(1-across*across)*Math.cos(angle));
+ return [sx+(ex-sx)*u+z*.12,sy+(ey-sy)*smooth(0,1,u)+center+ripple+y];
+}
+function membraneGeometry(project,signal){
+ const shells=[],edges=[];for(let sheet=0;sheet<3;sheet++){
+  const line=offset=>Array.from({length:45},(_,i)=>project(photoMembranePoint(i/44,offset,{...signal,sheet})));
+  const lo=line(-1),hi=line(1);shells.push(curve(lo)+curve(hi.slice().reverse()).replace(/^M/,'L')+'Z');edges.push(curve(lo),curve(hi));
+ }
+ const spine=curve(Array.from({length:45},(_,i)=>project(photoMembranePoint(i/44,0,{...signal,sheet:1}))));return {shells,edges,spine};
+}
 export function branchPoint(lane,t,offset=0,{phase=0,activity=1}={}){
  t=clamp(t);if(t===0)return [...ROUTE_ANCHORS.monitor];if(t===1)return [...ROUTE_ANCHORS.lanes[lane]];
  const [x0,y0]=ROUTE_ANCHORS.monitor,[x1,y1]=ROUTE_ANCHORS.lanes[lane],e=smooth(0,1,t),a=clamp(activity);
@@ -93,7 +117,16 @@ export function mountPhotoSignalRoute(svg,artwork,defs,{variant=SELECTED_WAVE_VA
   host.append(...skinNodes,...threads);
   return (next,strength=1,ink=color)=>{skinNodes.forEach((n,i)=>{n.setAttribute('fill',ink);n.setAttribute('d',next.skins[i]);n.setAttribute('opacity',String(skinAlpha(i)*strength));});threads.forEach((n,i)=>{n.setAttribute('stroke',ink);n.setAttribute('d',next.contours[i]);n.setAttribute('opacity',String(center(i)?(.18+.76*strength):(.12+.38*(1-Math.abs(i-mid)/mid))*strength));});};
  }
- const routeDraw=addSheet(group,ribbon((u,f)=>routePoint(u,f,{variant}),38,variant),'url(#photo-scroll-route-ink)');outer.append(group);
+ const isMembrane=variant==='satin';const membraneDefs=[];
+ function addMembranes(){
+  const palettes=[['#caa489','#e5a579','#76c6e7'],['#b9cbd5','#8bd9f7','#a9ead1'],['#dec8b0','#b9e3ed','#8dcfbc']];
+  for(let i=0;i<3;i++){const grad=svg('linearGradient',{id:'photo-membrane-ink-'+i,gradientUnits:'userSpaceOnUse',x1:435,x2:884,y1:528,y2:573});for(const [at,c,o] of [[0,palettes[i][0],.10],[12,palettes[i][0],.25],[35,palettes[i][0],.32],[55,palettes[i][1],.92],[85,palettes[i][2],.88],[100,palettes[i][2],.12]])grad.append(svg('stop',{offset:at+'%','stop-color':c,'stop-opacity':o}));defs.append(grad);membraneDefs.push(grad);}
+  const shellNodes=Array.from({length:3},(_,i)=>svg('path',{class:'photo-membrane-shell',fill:'url(#photo-membrane-ink-'+i+')',opacity:0}));
+  const edgeNodes=Array.from({length:6},(_,i)=>svg('path',{class:'photo-membrane-edge',fill:'none',stroke:'url(#photo-membrane-ink-'+Math.floor(i/2)+')','stroke-width':.85,opacity:0,'stroke-linecap':'round','stroke-linejoin':'round'}));
+  const spine=svg('path',{class:'photo-membrane-spine',fill:'none',stroke:'url(#photo-membrane-ink-1)','stroke-width':.8,'stroke-linecap':'round',opacity:0});group.append(...shellNodes,...edgeNodes,spine);
+  return (geometry,strength)=>{shellNodes.forEach((n,i)=>{n.setAttribute('d',geometry.shells[i]);n.setAttribute('opacity',String([.28,.38,.27][i]*strength))});edgeNodes.forEach((n,i)=>{n.setAttribute('d',geometry.edges[i]);n.setAttribute('opacity',String(.48*strength))});spine.setAttribute('d',geometry.spine);spine.setAttribute('opacity',String(.34*strength));};
+ }
+ const routeDraw=isMembrane?addMembranes():addSheet(group,ribbon((u,f)=>routePoint(u,f,{variant}),38,variant),'url(#photo-scroll-route-ink)');outer.append(group);
  // One staging marker follows actual revealed path, then rests at input.
  // It identifies the illustrated path, not an invented measured sample.
  const cursor=svg('g',{class:'photo-route-marker',visibility:'hidden'}),ring=svg('circle',{r:5.2,fill:'none',stroke:'#e9d4bc','stroke-opacity':.58,'stroke-width':.8}),dot=svg('circle',{r:2.1,fill:'#ffe2c8'});cursor.append(ring,dot);outer.append(cursor);
@@ -117,14 +150,14 @@ export function mountPhotoSignalRoute(svg,artwork,defs,{variant=SELECTED_WAVE_VA
   if(lastClip!==clip||lastSignalKey!==signalKey){signal=routeSignal(clip,index,ambientPhase,mono);lastClip=clip;lastSignalKey=signalKey;}
   const key=[signal.phase.toFixed(3),signal.activity.toFixed(3),Number(state.split>.001),Number(signal.sampled),projectionKey,...signal.lanes.map(v=>v.toFixed(3))].join('/');
   if(key!==lastShape){
-   routeDraw(ribbon((u,f)=>project(routePoint(u,f,{...signal,variant})),38,variant),signal.sampled?signal.activity:1,signal.sampled?'url(#photo-scroll-route-ink)':'url(#photo-scroll-ambient-ink)');
+   if(isMembrane)routeDraw(membraneGeometry(project,signal),signal.sampled?Math.sqrt(signal.activity):1);else routeDraw(ribbon((u,f)=>project(routePoint(u,f,{...signal,variant})),38,variant),signal.sampled?signal.activity:1,signal.sampled?'url(#photo-scroll-route-ink)':'url(#photo-scroll-ambient-ink)');
    if(state.split>.001)branches.forEach((draw,lane)=>draw(ribbon((t,f)=>project(branchPoint(lane,t,f,{phase:signal.phase,activity:signal.lanes[lane]})),18,variant),signal.lanes[lane]));
    lastShape=key;
   }
-  const marker=project(routePoint(state.reveal,0,{...signal,variant}));
-  cursor.setAttribute('visibility',signal.activity>.005&&state.reveal>.015?'visible':'hidden');
+  const marker=project(isMembrane?photoMembranePoint(state.reveal,0,signal):routePoint(state.reveal,0,{...signal,variant}));
+  cursor.setAttribute('visibility',!isMembrane&&signal.activity>.005&&state.reveal>.015?'visible':'hidden');
   cursor.setAttribute('transform','translate('+marker.map(v=>v.toFixed(3)).join(' ')+')');
   cursor.setAttribute('opacity',String(.38+.52*signal.activity));
  }
- return {update,reset(){lastShape='';lastSignalKey='';lastClip=null;update({progress:0});},inspect(){return {...state,anchors:ROUTE_ANCHORS,signal:{...signal,lanes:[...signal.lanes]},variant,projectedAnchors:projection?{speaker:projection(...ROUTE_ANCHORS.speaker),monitor:projection(...ROUTE_ANCHORS.monitor),lanes:ROUTE_ANCHORS.lanes.map(p=>projection(...p))}:ROUTE_ANCHORS};},dispose(){outer.remove();grad.remove();ambientGrad.remove();reveal.edge.remove();reveal.mask.remove();splitReveal.edge.remove();splitReveal.mask.remove();}};
+ return {update,reset(){lastShape='';lastSignalKey='';lastClip=null;update({progress:0});},inspect(){return {...state,anchors:ROUTE_ANCHORS,signal:{...signal,lanes:[...signal.lanes]},variant,projectedAnchors:projection?{speaker:projection(...ROUTE_ANCHORS.speaker),monitor:projection(...ROUTE_ANCHORS.monitor),lanes:ROUTE_ANCHORS.lanes.map(p=>projection(...p))}:ROUTE_ANCHORS};},dispose(){outer.remove();grad.remove();ambientGrad.remove();membraneDefs.forEach(g=>g.remove());reveal.edge.remove();reveal.mask.remove();splitReveal.edge.remove();splitReveal.mask.remove();}};
 }

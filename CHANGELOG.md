@@ -1,3 +1,12 @@
+# V7.5.0 — approved photographic hybrid (2026-12-21)
+
+- Restores the exact public approved speaker and monitor and original camera geometry as the single production experience.
+- Combines the public cinematic word beats, studio reveal, native scroll, pointer response, and V7.4 Navy pressure title.
+- Wave 1 now grows from the real cone through a subtle translucent curved launch, retains the overlapping satin wave and splits at the monitor.
+- Retains the six music files, prepared same-source comparison, exact scope, held sample and full-screen cancellation.
+- Optional spoken title uses a local browser voice only after explicit music entry; song starts from the beginning after the cue, or immediately if local speech is unavailable. Scrolling and skipping remain silent.
+- Alternate 3D scene remains archived in source, outside the production runtime.
+
 # V7.4.0 — private cinematic creative reset (2026-12-21)
 
 - Replaced the rejected pale dashboard with a full-bleed dark multicolour studio, material-led 3D camera and layered flowing signal.

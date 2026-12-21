@@ -36,3 +36,15 @@
 *.gz binary
 /field-notes.css text eol=lf
 /prepared-convergence.css text eol=lf
+/title-cue.mjs text eol=lf
+/test-title-cue.mjs text eol=lf
+/test-photo-membrane-v75.mjs text eol=lf
+/test-v75-approved-default.mjs text eol=lf
+/prepared-convergence.mjs text eol=lf
+/hero-plate.mjs text eol=lf
+/admission.js text eol=lf
+/photo-signal-route.mjs text eol=lf
+/scene-main-motion.mjs text eol=lf
+/test-admission-fracture.mjs text eol=lf
+/test-v71-cinematic-camera.mjs text eol=lf
+/test-v71-portrait-camera.mjs text eol=lf

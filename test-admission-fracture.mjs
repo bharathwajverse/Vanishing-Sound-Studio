@@ -20,7 +20,10 @@ const group=overlay.children[0];group.listener({target:group.children[0]});asser
 const other=make(),cancel=mountAdmissionFracture({overlay:other,origin:k,onDone:()=>finished++,doc,win});cancel();assert.equal(timer,null);assert.equal(finished,1);
 const admission=fs.readFileSync('admission.js','utf8'),press=fs.readFileSync('press-entry.js','utf8'),css=fs.readFileSync('entry-refinement.css','utf8');
 assert.match(admission,/timeout\?\.dispose\(\);timeout=null;[\s\S]*?onCueEnter\?\.\(e\)/);
-assert.match(press,/onCueEnter:\(\)=>\{window\.VanishAudio\?\.playSelected\?\.\(\);finishOpening\(\);\}/);
+// Owner-authorized title narration is only entered on a trusted music gesture.
+assert.match(press,/onCueEnter:e=>\{if\(e\?\.isTrusted\)\{/);
+assert.match(press,/titleCue\?\.startFromGesture\(\{unlock:\(\)=>window\.VanishAudio\?\.unlock\?\.\(\),play:\(\)=>window\.VanishAudio\?\.playSelected\?\.\(\),volume:/);
+assert.match(press,/&&!titleCue\?\.isActive\?\.\(\)\)window\.VanishAudio\?\.playSelected\?\.\(\);\}finishOpening\(\);\}/);
 assert.match(css,/fracture-shell \.76s/);assert.match(css,/prefers-reduced-motion:reduce/);
 console.log('PASS 14 tiled click-origin shards, mouse/keyboard/touch origin, one-shot completion/cancel, synchronous music gesture, reduced motion and exact 760ms reveal.');
 

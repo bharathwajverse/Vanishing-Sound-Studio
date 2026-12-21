@@ -190,3 +190,16 @@ html[data-theme] .journey #chapter-number{color:var(--ui-point)!important}
   transform:none!important;translate:none!important;box-sizing:border-box;
  }
 }
+
+/* V7.5: the exact approved photo remains unaltered; Navy is the surrounding UI and lighting language. */
+html[data-theme="mineral"]{--ui-room:#081629;--ui-shade:#0C1C2B;--ui-metal:#718DAA;--ui-muted:#D1E1EE;--ui-action:#A6DFFF;--ui-point:#FF7469}
+html[data-theme="mineral"] .journey .world .approved-hero-plate{background:var(--ui-room)!important}
+@media(min-width:761px) and (min-height:541px){
+ html[data-theme] .journey .world .approved-hero-plate:not([data-entry="true"]):not(.real-model-plate)>svg{width:calc(100% - var(--photo-move,0)*33%)!important;height:calc(100% - 111px - var(--photo-move,0)*(var(--console-height,170px) + 27px))!important;inset:65px 0 auto auto!important;transform:none!important;box-shadow:none!important;border-radius:0!important}
+ html[data-theme] .journey .world .approved-hero-plate:not(.real-model-plate)::after{background:none!important}
+ html[data-theme] .journey[data-phase="0"]:has(.approved-hero-plate:not(.real-model-plate)) .chapter-copy{left:53%;right:4%;width:43%;max-width:none;top:clamp(90px,12svh,124px);text-align:left;display:block}
+ html[data-theme] .journey[data-phase="0"]:has(.approved-hero-plate:not(.real-model-plate)) .chapter-copy::before{content:"";display:block!important;position:absolute;inset:-22px -30px -25px -28px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 55% 45%,#081629dc 0%,#0816299c 58%,transparent 82%)}
+ html[data-theme] .journey[data-phase="0"]:has(.approved-hero-plate:not(.real-model-plate)) .chapter-copy h1{font-size:clamp(40px,4vw,58px);max-width:17ch;line-height:.92;margin:0 0 13px}
+ html[data-theme] .journey[data-phase="0"]:has(.approved-hero-plate:not(.real-model-plate)) .chapter-copy .eyebrow{max-width:100%;margin-bottom:12px}
+ html[data-theme] .journey[data-phase="0"]:has(.approved-hero-plate:not(.real-model-plate)) .chapter-copy>p:not(.eyebrow){max-width:47ch;font-size:14px;line-height:1.4;margin-bottom:14px}
+}

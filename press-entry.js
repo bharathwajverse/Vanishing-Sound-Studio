@@ -2,11 +2,19 @@ import {mountExperienceInteraction} from './experience-interaction.mjs';
 import {mountAdmission,createAdmissionGate} from './admission.js';
 import {pickHeldPair} from './held-pair.mjs';
 import {mountApprovedHero} from './hero-plate.mjs';
-import {mountSceneChoice} from './scene-choice.mjs';
 import {mountPreparedConvergence} from './prepared-convergence.mjs';
+import {createTitleCue} from './title-cue.mjs';
 const $=id=>document.getElementById(id);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const convergence=typeof mountPreparedConvergence==='function'?mountPreparedConvergence():null;
+const titleCue=typeof createTitleCue==='function'?createTitleCue():null;
+// Explicit title narration only; interrupted navigation/ordinary controls cancel any pending music.
+const cancelTitleCue=()=>titleCue?.cancel('transport action');
+document.addEventListener('click',e=>{if(e.target?.closest?.('#advance,#start-listen,#play,#replay,#stereo,#mono,#same-recording,#prepare-pair,#return,#replay-admission,#skip-intro,.admission__skip,#boot-skip'))cancelTitleCue();},true);
+document.addEventListener('change',e=>{if(e.target?.id==='preset')cancelTitleCue();},true);
+document.addEventListener('input',e=>{if(e.target?.id==='volume')cancelTitleCue();},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')cancelTitleCue();},true);
+addEventListener('pagehide',cancelTitleCue);
 const openingGate=createAdmissionGate({timeoutStatus:'unavailable'});
 let clip=null,index=0,mono=0,playing=false,progress=0,current=-1,pending=0,photoStatus='loading';
 const nav=[...document.querySelectorAll('[data-nav]')];
@@ -14,8 +22,7 @@ const visual=$('visual'),skip=$('skip-intro'),status=$('world-status');
 let scrollFrame=0,monoTimer=0,chapterMotion=[],extent=1,originY=0,proofY=0,lastActive=-1;
 const emptyPhoto={ready:Promise.resolve(false),place(){},update(){},reset(){},refresh(){},setEntryProgress(){},inspect(){return {available:false};},dispose(){}};
 let photoStage=emptyPhoto;
-const sceneRequested=new URLSearchParams(location.search).get('scene')==='photo'?'photo':'3d';
-try{photoStage=(sceneRequested==='3d'?mountSceneChoice({requested:sceneRequested,world:$('world'),visual,status,mountPhoto:mountApprovedHero,loadModel:()=>import('./real-model.bundle.js')}):mountApprovedHero({world:$('world'),visual,status}))||emptyPhoto;}catch(e){console.warn('Approved studio art could not mount:',e);}
+try{photoStage=mountApprovedHero({world:$('world'),visual,status})||emptyPhoto;}catch(e){console.warn('Approved studio art could not mount:',e);}
 
 function reportPhoto(available){
  photoStatus=available?'photo':'unavailable';
@@ -247,7 +254,7 @@ function admit(force=false){
  photoStage.setEntryProgress?.(0);
  const done=()=>{finishOpening();document.documentElement.removeAttribute('data-admission');photoStage.place(progress);experienceInteraction?.refresh();};
  document.documentElement.dataset.admission='active';
- try{mountAdmission({clip:{L:new Float32Array(2),R:new Float32Array(2),M:new Float32Array(2)},root:document.querySelector('main'),onDone:done,onCueEnter:()=>{window.VanishAudio?.playSelected?.();finishOpening();},force,
+ try{mountAdmission({clip:{L:new Float32Array(2),R:new Float32Array(2),M:new Float32Array(2)},root:document.querySelector('main'),onDone:done,onCueEnter:e=>{if(e?.isTrusted){if(!titleCue?.startFromGesture({unlock:()=>window.VanishAudio?.unlock?.(),play:()=>window.VanishAudio?.playSelected?.(),volume:Number($('volume').value)/100})&&!titleCue?.isActive?.())window.VanishAudio?.playSelected?.();}finishOpening();},force,
  waitForReady:begin=>openingGate.wait(begin,()=>reportPhoto(false)),
  onStart:mode=>{if(mode==='photo'&&!reduce.matches)startPhotoEntry();}
  });}catch(e){console.warn('Optional opening unavailable',e);done();}

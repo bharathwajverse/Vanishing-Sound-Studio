@@ -881,3 +881,64 @@ html[data-theme] .admission[data-sequence="pressure"] .preparation-spectrum svg 
   opacity:calc(1 - min(1,1.3 * var(--admission-scroll,0)));
  }
 }
+
+/* V7.5 hybrid: recovered public 6.18 prologue words and centered title,
+   rebuilt with the exact V7.4 solid pressure glyph mechanism and registered
+   physical photographic signal. One clock, no duplicate room or GL context. */
+html[data-theme][data-admission="active"] .journey .stage,
+html[data-theme][data-admission="active"] .journey .world .approved-hero-plate{
+ background:var(--room,#081629)!important;
+}
+html[data-theme] .admission[data-hybrid="true"]{
+ --pressure-ivory:#f3f2ec;--pressure-glacier:#a9d0fa;--pressure-copper:#e4b997;--pressure-mint:#c4f5d8;
+}
+html[data-theme] .admission[data-hybrid="true"] .admission__hybrid-beats{
+ position:absolute;z-index:5;inset:20vh 5vw auto;display:grid;pointer-events:none;text-align:center;color:var(--pressure-ivory);
+ text-shadow:0 3px 20px #050b17;font:700 clamp(2.5rem,7vw,6.2rem)/.9 var(--display,Arial,sans-serif);letter-spacing:-.045em
+}
+.admission__hybrid-beats p{
+ grid-area:1/1;margin:0;opacity:var(--b,0);transform:translateY(calc((1 - var(--b,0))*20px)) scale(calc(.97 + var(--b,0)*.03));
+ clip-path:inset(calc((1 - var(--b,0))*22%) 0 0);will-change:transform,opacity
+}
+.admission__hybrid-beats p:nth-child(1){--b:var(--hybrid-beat-0,0)}
+.admission__hybrid-beats p:nth-child(2){--b:var(--hybrid-beat-1,0)}
+.admission__hybrid-beats p:nth-child(3){--b:var(--hybrid-beat-2,0)}
+.admission__hybrid-beats em{font-style:normal;color:var(--pressure-glacier)}
+html[data-theme] .admission[data-hybrid="true"] .admission__curtain{
+ display:block!important;background:radial-gradient(ellipse at 55% 45%,transparent,#081629 92%)!important;
+ opacity:var(--hybrid-veil,0)!important;animation:none!important;pointer-events:none
+}
+.admission[data-preparing="true"] .admission__hybrid-beats,
+.admission[data-shattering="true"] .admission__hybrid-beats{display:none!important}
+html[data-theme] .admission[data-hybrid="true"] .admission__inscription{
+ top:14vh;bottom:auto;left:50%;right:auto;transform:translateX(-50%);
+ transform-origin:center top;width:min(61vw,850px);gap:7px;text-align:center;
+}
+html[data-theme] .admission[data-hybrid="true"] .admission__inscribed-title{aspect-ratio:1220/435}
+html[data-theme] .admission[data-hybrid="true"] .admission__spectrum-line{margin-inline:auto}
+html[data-theme] .admission[data-hybrid="true"][data-scroll-scrubbing="true"] .admission__inscription{
+ top:14vh;left:50%;width:min(61vw,850px);transform:translate(-50%,calc(-8vh * var(--admission-scroll,0)));
+ opacity:calc(1 - min(1,1.3 * var(--admission-scroll,0)));
+}
+@media(max-width:760px) and (orientation:portrait){
+ html[data-theme] .admission[data-hybrid="true"] .admission__hybrid-beats,
+ html[data-theme] .admission[data-hybrid="true"] .admission__inscription,
+ html[data-theme] .admission[data-hybrid="true"][data-scroll-scrubbing="true"] .admission__inscription{
+  top:calc(var(--opening-photo-bottom,calc(58px + 56.28vw)) + 18px);left:5vw;right:5vw;width:90vw;transform:none;text-align:left;
+ }
+ html[data-theme] .admission[data-hybrid="true"] .admission__hybrid-beats{font-size:clamp(36px,12vw,64px)}
+ html[data-theme] .admission[data-hybrid="true"] .admission__inscribed-title{aspect-ratio:360/160}
+ html[data-theme] .admission[data-hybrid="true"] .admission__spectrum-line{margin-inline:0}
+}
+/* Public 6.18 portrait prologue uses the empty upper band above the approved
+   photo, not the bottom control area. The photograph is untouched. */
+@media(max-width:760px) and (orientation:portrait){
+ html[data-theme] .admission[data-hybrid="true"] .admission__hybrid-beats,
+ html[data-theme] .admission[data-hybrid="true"] .admission__inscription,
+ html[data-theme] .admission[data-hybrid="true"][data-scroll-scrubbing="true"] .admission__inscription{
+  top:clamp(58px,9vh,88px);bottom:auto;left:5vw;right:5vw;width:90vw;transform:none;text-align:left;
+ }
+ html[data-theme] .admission[data-hybrid="true"] .admission__scroll-hint{
+  top:auto;bottom:clamp(106px,15vh,149px)
+ }
+}

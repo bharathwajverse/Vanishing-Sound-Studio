@@ -1,6 +1,6 @@
 {
-  "version": "7.4.0",
-  "build_method": "Private cinematic creative reset: full-bleed genuine foreground 3D, original photographic rear environment, pressure-wave kinetic title, layered PCM-linked membranes, three responsive dark palettes and prepared same-recording convergence. Original recordings and math preserved. No public changes.",
+  "version": "7.5.0",
+  "build_method": "Exact approved photo and original public camera; one active scene, Navy interface, hybrid cinematic title, organic cone-to-monitor Wave 1, actual PCM convergence and optional local-only spoken title on explicit music entry. Six original recordings preserved; no alternate model in production output.",
   "media": [
     {
       "path": "tracks/01-perfect.mp3",
@@ -40,44 +40,9 @@
       "sha256": "37c233c0f1888467d54a73ce3875ffc7c2bf103a6f163027aa153e54accae112"
     },
     {
-      "path": "assets/approved-background-study.jpg",
-      "bytes": 66483,
-      "sha256": "5a9b7fb20587f6f64a75fa2fc60756790e80ec041612b01a40b1e92befee0cc4"
-    },
-    {
-      "path": "assets/approved-background-v73.jpg",
-      "bytes": 51315,
-      "sha256": "0783506fd5d821cb145d088aa8dc07750b83dcf6929c4e1ed6096eebfb8e46c5"
-    },
-    {
       "path": "assets/approved-studio-hero.png",
       "bytes": 2426879,
       "sha256": "4332ffb2399dde156b65ce2f61a2a608c41933ec099cbc4ee8aaae4f280cda6d"
-    },
-    {
-      "path": "assets/cloth-albedo.jpg",
-      "bytes": 37405,
-      "sha256": "d9be69c8f819633befa0c06fd73788b242ef1349cc736503a699474577fc9294"
-    },
-    {
-      "path": "assets/cloth-normal.jpg",
-      "bytes": 61931,
-      "sha256": "06c5ab9b30d66021eae7dc91b7ed63724b4e46d0409383f2c602963d6cdf5c6f"
-    },
-    {
-      "path": "assets/flax-v73-normal.jpg",
-      "bytes": 366710,
-      "sha256": "33301cbf7beac77ec54c5f47814db47cdea2701fb9efa7608a6d247c6644fe1d"
-    },
-    {
-      "path": "assets/flax-v73.jpg",
-      "bytes": 285027,
-      "sha256": "46436456b384f92ed9b4b76fe03bee1a198105d810c37595382961ba039fa391"
-    },
-    {
-      "path": "assets/flax-woven.jpg",
-      "bytes": 235444,
-      "sha256": "ebd7b3d95e3e2a4a421c97c394048452eb4ada866fb828c75f20e2a03fc21743"
     },
     {
       "path": "assets/fonts/barlow-condensed-bold.ttf",
@@ -103,31 +68,6 @@
       "path": "assets/fonts/space-grotesk-regular.ttf",
       "bytes": 86588,
       "sha256": "637578d47b0e70e02b3eb5056847dd9add17bd683234d28f5d11a6cf66ff2725"
-    },
-    {
-      "path": "assets/room-pmrem.bin.gz",
-      "bytes": 1200548,
-      "sha256": "b822873a25bf245bff0ace5dbdd72fb63127cfda31595a07830dc86dec5a87a5"
-    },
-    {
-      "path": "assets/studio-rear-v74.jpg",
-      "bytes": 103584,
-      "sha256": "f062d390612fc6d16d15982cecf40de80ae6ea50ef9a6970b27a6a436db42757"
-    },
-    {
-      "path": "assets/wood-albedo.jpg",
-      "bytes": 197048,
-      "sha256": "023396b14cc4427417b133990cac167cc4af2cb6d7f2774d0e76f5aae5423d2e"
-    },
-    {
-      "path": "assets/wood-normal.jpg",
-      "bytes": 19560,
-      "sha256": "dca81daa3336e3e46536398f9d1868d86ff1d5146d049f7b929b49cf3a7d67dd"
-    },
-    {
-      "path": "assets/wood-roughness.jpg",
-      "bytes": 65379,
-      "sha256": "ab2a6c06f5bf6683045d1eb7c214a38c139b9bbf6e93fa3bd20a96b8837a779b"
     },
     {
       "path": "bench.css",
@@ -156,8 +96,8 @@
     },
     {
       "path": "entry-refinement.css",
-      "bytes": 61239,
-      "sha256": "faebc52d36e825d9dfb9008a57e394a754b1fa9227fd826c38e97569cdebc8f6"
+      "bytes": 65167,
+      "sha256": "74fc7b7508e864ab3e5c9c0f14ceb8d0ace6661ccfb643d2db885b0c430d041b"
     },
     {
       "path": "experience-interaction.css",
@@ -171,18 +111,18 @@
     },
     {
       "path": "field-notes.css",
-      "bytes": 17157,
-      "sha256": "510fd9656df82b3a7c48c0defcd3013fef75cc7d8202b39ba9d6e158b35967ce"
+      "bytes": 19088,
+      "sha256": "dc2e9c332e642c0155075b95fd14f1bdbe1a21dda2ceada46c10ad192505ef6f"
     },
     {
       "path": "hero-plate.css",
-      "bytes": 2783,
-      "sha256": "6e0439a69dbf97966841a02e9130b33e3adf0acd82efc103945900fcd1a8bd7c"
+      "bytes": 2100,
+      "sha256": "009479131f13d775d298564bb84bf403880d26fd447acc37675d23e5ad367d42"
     },
     {
       "path": "index.html",
-      "bytes": 48349,
-      "sha256": "ffa1e6fbf0515a35c7b4431b8f5522a413d6261585aae9eca41b0578ba33cce1"
+      "bytes": 48304,
+      "sha256": "99f891aafa59e196f55896c67e7c88216e87b940640bb9c0cf11228e0b4e543a"
     },
     {
       "path": "math-pair.js",
@@ -196,23 +136,13 @@
     },
     {
       "path": "press.bundle.js",
-      "bytes": 111600,
-      "sha256": "6eaae7ad3c2a3f514ffdf30668568768f94958a6715cec21fad7a0093ab5d24f"
+      "bytes": 104681,
+      "sha256": "39805ddfd7f44f12678c2e8d03f5aad1c38378513a294dab8ff775eaa4786403"
     },
     {
       "path": "proof-bridge.css",
       "bytes": 3307,
       "sha256": "f77fc15f849f8221febd8a750b8847d459a027397300721a552b93050e8ac2f4"
-    },
-    {
-      "path": "real-model.bundle.js",
-      "bytes": 781220,
-      "sha256": "a6f9db80ae60a17dc57f7c160daa7e0fdbd6ab3e639d51d0d402a29d39d5d181"
-    },
-    {
-      "path": "real-model.css",
-      "bytes": 2369,
-      "sha256": "8dc61b42a1170780be33d592ea7a09566e10848117daf5008d43be4bd60c0cc8"
     },
     {
       "path": "release.css",
@@ -226,8 +156,8 @@
     },
     {
       "path": "studio.js",
-      "bytes": 15862,
-      "sha256": "e6a4a8983668ae0890b73febbce5e7e113e599a8f5065142437a9864c983518e"
+      "bytes": 15887,
+      "sha256": "4a625bb9143feff41c768c7ee3b173c77cdeaa9ab18626ef0f630663e3fa2c5d"
     },
     {
       "path": "theme.css",

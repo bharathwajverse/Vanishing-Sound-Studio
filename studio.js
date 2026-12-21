@@ -52,7 +52,7 @@ function readIndex(forPlayback=false){
  }
  return sampleAt(Math.max(time,scheduledAt)-startAt);
 }
-window.VanishAudio={readIndex,playSelected,requestFrame:()=>redraw(),replay(){cancelRequest();stopVoice();wantsPlay=false;offset=0;requestPlay();},inspect:()=>({category,mode:output?"mono":"stereo",comparison,prepared,example:prepared?category:null,sourceMode:sourceOutput?"mono":"stereo",title:selected().title,file:"tracks/"+selected().file,index:readIndex(),samples:clip?.L.length??0,sampleRate:rate,playing,loading,token,error,diagnostic:{...diagnostic,contextState:audio?.state??"unavailable",contextRate:audio?.sampleRate??null},rms:clip?.rms??null,rawPeak:clip?.rawPeak??null,normalization:clip?.normalization??1})};
+window.VanishAudio={readIndex,playSelected,unlock:()=>ensureAudio(),requestFrame:()=>redraw(),replay(){cancelRequest();stopVoice();wantsPlay=false;offset=0;requestPlay();},inspect:()=>({category,mode:output?"mono":"stereo",comparison,prepared,example:prepared?category:null,sourceMode:sourceOutput?"mono":"stereo",title:selected().title,file:"tracks/"+selected().file,index:readIndex(),samples:clip?.L.length??0,sampleRate:rate,playing,loading,token,error,diagnostic:{...diagnostic,contextState:audio?.state??"unavailable",contextRate:audio?.sampleRate??null},rms:clip?.rms??null,rawPeak:clip?.rawPeak??null,normalization:clip?.normalization??1})};
 function tell(){
  const title=selected().title;
  const loadingMessage={activate:"Preparing audio",fetch:"Downloading recording",retry:"Retrying an incomplete recording (one retry)",download:diagnostic.attempt===2?"Downloading recording (retry)":"Downloading recording",decode:"Decoding MP3",prepare:"Preparing measured samples"}[diagnostic.stage]||"Loading recording";

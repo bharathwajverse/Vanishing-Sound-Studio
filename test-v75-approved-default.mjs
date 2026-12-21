@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {createHash} from 'node:crypto';
+const entry=fs.readFileSync('press-entry.js','utf8'), html=fs.readFileSync('index.html','utf8'), publish=fs.readFileSync('publish.cjs','utf8');
+assert.match(entry,/photoStage=mountApprovedHero\(/);
+assert(!entry.includes('mountSceneChoice'));
+assert(!entry.includes('real-model.bundle.js'));
+assert(!html.includes('href="real-model.css"'));
+assert(!publish.includes('real-model.bundle.js'));
+assert(!publish.includes('studio-rear-v74'));
+const photo=fs.readFileSync('assets/approved-studio-hero.png');
+assert.equal(createHash('sha256').update(photo).digest('hex'),'4332ffb2399dde156b65ce2f61a2a608c41933ec099cbc4ee8aaae4f280cda6d');
+assert.deepEqual(fs.readFileSync('dist/assets/approved-studio-hero.png'),photo);
+assert.match(html,/aliases=\{ink:"analog",navy:"mineral",slate:"archive"\}/);
+assert.match(html,/:\"mineral\";document.documentElement.dataset.theme=name/);
+assert(!fs.existsSync('dist/real-model.bundle.js'));
+console.log('PASS root default one approved photo, Navy theme, no alternate runtime; exact original photograph preserved.');
