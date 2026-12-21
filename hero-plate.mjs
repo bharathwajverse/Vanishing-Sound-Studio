@@ -3,6 +3,7 @@ import {createPhotoScope,photoScopeSvgFrame,PHOTO_SCOPE_LAYOUT} from './photo-sc
 import {mountPhotoMeter} from './photo-meter.mjs';
 import {mountPhotoCone} from './photo-cone-response.mjs';
 import {mountPhotoSignalRoute} from './photo-signal-route.mjs';
+import {mainCameraReframe,mountMainSceneMotion} from './scene-main-motion.mjs';
 const clamp=x=>Math.min(1,Math.max(0,Number(x)||0));
 const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
 const FULL=[0,0,1672,941],MACRO=[164,120,1240,698],BENCH=[465,235,1090,614],MOBILE_BENCH=[668,330,888,500];
@@ -36,6 +37,7 @@ export function mountApprovedHero({world,visual,status}){
  const defs=svg('defs'),clip=svg('clipPath',{id:'approved-screen-clip'}),poly=svg('path',{d:'M884 473 Q884 468 890 468 L1329 456 Q1336 456 1336 463 L1336 695 Q1336 701 1328 701 L889 699 Q883 699 883 692 Z'});
  clip.append(poly);defs.append(clip);
  const glass=svg('linearGradient',{id:'approved-screen-glass',x1:'0',x2:'0',y1:'0',y2:'1'});for(const [offset,col] of [['0%','#141d18'],['54%','#101714'],['100%','#101814']])glass.append(svg('stop',{offset,'stop-color':col}));defs.append(glass);artwork.append(defs);
+ const mainMotion=mountMainSceneMotion(svg,artwork,defs,visual);
  const cone=mountPhotoCone(svg,artwork,defs);
  const measured=svg('g',{'clip-path':'url(#approved-screen-clip)',visibility:'hidden'});
  measured.append(svg('path',{d:'M880 465 L1341 451 L1341 706 L880 706 Z',fill:'url(#approved-screen-glass)'}));
@@ -65,7 +67,8 @@ export function mountApprovedHero({world,visual,status}){
  function refresh(){
   const isEntering=admitting(),small=mobile(),reduced=reduce();
   const z=isEntering?0:reduced?Number(progress>=.34):smooth((progress-.23)/.36);
-  const view=photoCameraFrame(progress,entry,{mobile:small,reduced,admitting:isEntering}).map(v=>v.toFixed(3)).join(' ');if(view!==lastView){artwork.setAttribute('viewBox',view);lastView=view;}
+  const options={mobile:small,reduced,admitting:isEntering};mainMotion.update(progress,options);
+  const view=mainCameraReframe(photoCameraFrame(progress,entry,options),progress,options).map(v=>v.toFixed(3)).join(' ');if(view!==lastView){artwork.setAttribute('viewBox',view);lastView=view;}
   plate.style.setProperty('--photo-move',z.toFixed(4));plate.dataset.entry=String(isEntering);plate.dataset.visible=String(loaded);
   plate.dataset.failed=String(failed);plate.dataset.playing=String(playing);
   route.update({progress,reduced,admitting:isEntering,clip:current?.[0],index:current?.[1]??0,mono:!!current?.[2],playing:!!current?.[3]});
@@ -98,6 +101,6 @@ export function mountApprovedHero({world,visual,status}){
  return {ready,place(p){progress=clamp(p);draw();refresh();},update(c,i,m,p,h){current=[c,i,m,p,h];draw();refresh();},setEntryProgress(t){entry=clamp(t);refresh();},setExact(next){exact=!!next;draw(true);refresh();},refresh,
  clearRecording(){cone.reset();meter.reset();scope?.reset();played=false;playing=false;mode='ambient';current=null;fallbackGains=[null,null,null];lastFallback=null;measured.setAttribute('visibility','hidden');refresh();},
  reset(){cone.reset();meter.reset();scope?.reset();route.reset();played=false;playing=false;mode=exact?'measured':'ambient';current=null;entry=0;fallbackGains=[null,null,null];lastFallback=null;measured.setAttribute('visibility','hidden');refresh();},
- inspect:()=>({loaded,failed,progress,entry,mode,frame:artwork.getAttribute('viewBox'),scope:scope?.inspect(),exact,cone:cone.inspect(),route:route.inspect()}),
- dispose(){observer.disconnect();window.removeEventListener('resize',resize);route.dispose();cone.dispose();plate.remove();}};
+ inspect:()=>({loaded,failed,progress,entry,mode,frame:artwork.getAttribute('viewBox'),scope:scope?.inspect(),exact,mainMotion:mainMotion.inspect(),cone:cone.inspect(),route:route.inspect()}),
+ dispose(){observer.disconnect();window.removeEventListener('resize',resize);route.dispose();cone.dispose();mainMotion.dispose();plate.remove();}};
 }

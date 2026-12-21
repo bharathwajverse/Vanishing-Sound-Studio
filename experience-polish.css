@@ -298,3 +298,44 @@ html[data-theme] .paper input[type="range"]{accent-color:var(--secondary)}
 @media(prefers-reduced-motion:reduce){
  html[data-theme] .journey .hero-action,html[data-theme] .paper .return{transition:none}
 }
+
+/* 6.17 main only: the existing journey progress lights the room register and
+   introduces the control surface. Photographic objects are not independently
+   transformed, and actual scope pixels are never overlaid by lighting. */
+html[data-theme] .journey .stage{
+ background:radial-gradient(ellipse at var(--main-light-x,50%) var(--main-light-y,30%),color-mix(in srgb,var(--secondary) 8%,transparent),transparent 64%),var(--room);
+}
+html[data-theme] .journey .chapter-copy .eyebrow{
+ transform:translateX(calc(var(--main-source,0)*6px - var(--main-discovery,0)*3px));
+}
+html[data-theme] .journey:not([data-phase="0"]) .console{
+ box-shadow:0 5px 14px #0003,0 1px 0 #ffffff20 inset,0 0 0 calc(var(--main-arrival,0)*1px) color-mix(in srgb,var(--secondary) 38%,transparent);
+}
+html[data-theme] .journey .stage-index{
+ border-top-color:color-mix(in srgb,var(--secondary) calc(12% + var(--main-arrival,0)*42%),var(--quiet-line));
+}
+@media(max-width:760px){
+ html[data-theme] .journey .chapter-copy .eyebrow{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-theme] .journey .chapter-copy .eyebrow{transform:none}
+ html[data-theme] .journey:not([data-phase="0"]) .console{box-shadow:0 5px 14px #0003,0 1px 0 #ffffff20 inset}
+}
+
+/* Stage-wide lighting follows the same scroll register, visible in the natural
+   space around the unchanged photo. The control surface settles into the
+   bench on desktop without hiding controls, changing layout or moving PCM. */
+html[data-theme] .journey .world .approved-hero-plate{
+ background:
+ radial-gradient(ellipse at var(--main-light-x,50%) var(--main-light-y,30%),color-mix(in srgb,var(--secondary) calc(12% + var(--main-traverse,0)*11%),var(--room)),transparent 56%),
+ radial-gradient(ellipse at 40% 42%,#43372e 0%,transparent 56%),
+ linear-gradient(148deg,var(--ambient),var(--studio-deep) 66%,var(--room));
+}
+@media(min-width:761px) and (prefers-reduced-motion:no-preference){
+ html[data-theme] .journey:not([data-phase="0"]) .chapter-copy{
+  translate:0 calc((1 - var(--main-arrival,0))*10px);
+ }
+ html[data-theme] .journey:not([data-phase="0"]) .console{
+  translate:0 calc((1 - var(--main-arrival,0))*10px);
+ }
+}

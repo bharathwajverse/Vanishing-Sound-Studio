@@ -1,10 +1,10 @@
 {
   "name": "vanishing-sound-editorial-bench",
-  "version": "6.16.1",
+  "version": "6.17.0",
   "private": true,
   "scripts": {
     "build": "esbuild press-entry.js --bundle --format=iife --minify --legal-comments=eof --outfile=press.bundle.js",
-    "test": "node test-opening.cjs && node test-opening-motion.cjs && node test-admission-fracture.mjs && node test-admission-gate.mjs && node test-photo-orchestration.mjs && node test-experience-interaction.mjs && node test-experience-polish.cjs && node test-admission-ribbons.mjs && node test-held-pair.mjs && node test-playback.cjs && node test-6151-hosted-audio.cjs && node test-nonloop-boundaries.mjs && node test-ribbon-math.mjs && node test-audio-visualizer.mjs && node test-precision-scope.mjs && node test-approved-hero.mjs && node test-single-photo-camera.mjs && node test-photo-signal-route.mjs && node test-silk-motion.mjs && node test-photo-cone-response.mjs && node test.cjs && node test-restored-flow.cjs && node test-theme.mjs && node test-proof-state.mjs && node test-photo-meter.mjs && node test-photo-scope.mjs && node publish.cjs && node test-editorial.cjs",
+    "test": "node test-opening.cjs && node test-opening-motion.cjs && node test-admission-fracture.mjs && node test-admission-gate.mjs && node test-photo-orchestration.mjs && node test-experience-interaction.mjs && node test-experience-polish.cjs && node test-admission-ribbons.mjs && node test-held-pair.mjs && node test-playback.cjs && node test-6151-hosted-audio.cjs && node test-nonloop-boundaries.mjs && node test-ribbon-math.mjs && node test-audio-visualizer.mjs && node test-precision-scope.mjs && node test-approved-hero.mjs && node test-single-photo-camera.mjs && node test-main-scene-motion.mjs && node test-photo-signal-route.mjs && node test-silk-motion.mjs && node test-photo-cone-response.mjs && node test.cjs && node test-restored-flow.cjs && node test-theme.mjs && node test-proof-state.mjs && node test-photo-meter.mjs && node test-photo-scope.mjs && node publish.cjs && node test-editorial.cjs",
     "test:legacy-3d": "node test-startup-policy.mjs && node test-realism-camera.cjs && node test-hero-composition.cjs && node test-sample-bridge.mjs && node test-scope-layout.mjs && node test-mobile-scope.mjs && node test-scope-hardware.mjs && node test-surface-realism.mjs"
   },
   "devDependencies": {

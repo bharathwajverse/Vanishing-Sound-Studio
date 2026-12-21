@@ -1,3 +1,8 @@
+## 6.17.0 - Scroll-driven studio arrival
+
+- Enter the studio with a deliberate downward scroll or swipe; keep the explicit music entry and silent Skip and keyboard accessibility.
+- Added coordinated main-scene scroll motion over the approved single studio photograph, preserving all six tracks and mathematical functionality.
+
 ## 6.16.1 - Continuous pointer effect
 
 - Preserve the single cursor reticle across admission removal, scroll, click release and pointer-driven focus restoration; retain keyboard, native input, touch and reduced-motion safeguards.

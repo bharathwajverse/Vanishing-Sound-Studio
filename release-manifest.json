@@ -1,6 +1,6 @@
 {
-  "version": "6.16.1",
-  "build_method": "Maintainable source rebuild; persistent sitewide cursor across admission, scroll and pointer-driven focus; approved audio/studio assets unchanged.",
+  "version": "6.17.0",
+  "build_method": "Maintainable source rebuild; silent scroll/swipe admission, queued pre-bundle scroll, scroll-directed photographic camera and instrument lighting. Exact original studio image and six recorded tracks preserved.",
   "media": [
     {
       "path": "tracks/01-perfect.mp3",
@@ -86,8 +86,8 @@
     },
     {
       "path": "entry-refinement.css",
-      "bytes": 5550,
-      "sha256": "5ac440d62b6537093e7404624d0db9243bf200377a16849bcced157e4b59ea22"
+      "bytes": 7483,
+      "sha256": "c4cd1c63902c6669d0b4022d74199287069e5b76ceb109b8b1f8c83036531e1d"
     },
     {
       "path": "experience-interaction.css",
@@ -96,8 +96,8 @@
     },
     {
       "path": "experience-polish.css",
-      "bytes": 18556,
-      "sha256": "e59964932fda2f1cc3ceb3e4a39d915a6fe824f83825a1eb6f647625218b2ef1"
+      "bytes": 20734,
+      "sha256": "e993e0b1c23f5616191bdb5abf4140ce2e81c20dd68a7187432d7e051b4915a5"
     },
     {
       "path": "hero-plate.css",
@@ -106,13 +106,13 @@
     },
     {
       "path": "index.html",
-      "bytes": 44494,
-      "sha256": "ebe0f4d55cb1d7adcb911e332114969bdd692c3e1cddb228e82880be4162d272"
+      "bytes": 45828,
+      "sha256": "192f78aadd9dabc4d64c5ba78db31b88d8e4109416e513edfa60c4bcfd748ffc"
     },
     {
       "path": "press.bundle.js",
-      "bytes": 51409,
-      "sha256": "2a866284947a67d47639ac142c28d15d40b69c4936e4d12ad60ffa0e05ac450d"
+      "bytes": 56199,
+      "sha256": "d70175401f7609947c1ba62b666b10230d5524b9a43664f43458939b3e0c3e85"
     },
     {
       "path": "release.css",

@@ -27,3 +27,13 @@ console.log('PASS 14 tiled click-origin shards, mouse/keyboard/touch origin, one
 assert.match(admission,/OpeningClock\.mount\(overlay,holdReady\)/);
 assert.match(admission,/function holdReady\(\)[\s\S]*?dataset\.readyToEnter='true'[\s\S]*?timeout\?\.dispose\(\);timeout=null;button\?\.remove\(\)/);
 assert.match(css,/data-ready-to-enter="true"\] \.admission__title\{[\s\S]*?animation:none;opacity:1/);
+
+const {admissionScrollIntent}=await import('./admission.js');
+const gesture=admissionScrollIntent();
+assert.equal(gesture(12,0),false);assert.equal(gesture(18,32),false);assert.equal(gesture(35,60),true);
+assert.equal(gesture(35,80),false);assert.equal(gesture(-10,90),false);assert.equal(gesture(35,105),false);
+assert.equal(gesture(35,500),false);assert.equal(gesture(29,540),true);
+assert.match(admission,/function enterByScroll\(\)[\s\S]*?dataset\.scrollEntering='true'[\s\S]*?setTimeout\(end,360\)/);
+assert.match(admission,/overlay\.addEventListener\('wheel',wheel,\{passive:false\}\)/);
+assert.match(admission,/\['PageDown','ArrowDown'\]/);
+console.log('PASS deliberate scroll threshold, reversal/reset, short silent one-shot exit and wheel/touch/keyboard handlers.');

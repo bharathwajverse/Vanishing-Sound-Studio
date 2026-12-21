@@ -82,3 +82,22 @@ html[data-theme] .admission[data-ready-to-enter="true"] .admission__title{
 .admission[data-ready-to-enter="true"] .admission__cue{animation:ready-entry-pulse .55s ease-out both}
 @keyframes ready-entry-pulse{0%{filter:brightness(1)}40%{filter:brightness(1.22)}100%{filter:brightness(1)}}
 @media(prefers-reduced-motion:reduce){.admission[data-ready-to-enter="true"] .admission__cue{animation:none}}
+
+/* A deliberate scroll opens the same room silently. One short, continuous
+   upward veil handoff; no second camera, no scroll stealing once removed. */
+.admission{touch-action:pan-x pinch-zoom}
+.admission__scroll-hint{position:absolute;left:50%;bottom:clamp(72px,9vw,116px);transform:translateX(-50%);z-index:6;display:grid;justify-items:center;gap:7px;color:var(--text);font:600 10px/1.25 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;pointer-events:none;text-shadow:0 1px 6px var(--room)}
+.admission__scroll-hint span{width:13px;height:19px;border:1px solid currentColor;border-radius:8px;position:relative;opacity:.88}
+.admission__scroll-hint span::after{content:"";position:absolute;left:5px;top:4px;width:1px;height:6px;background:currentColor;animation:scroll-entry-mark 1.25s ease-out 1 both}
+@keyframes scroll-entry-mark{0%{transform:translateY(0);opacity:.4}50%,100%{transform:translateY(5px);opacity:1}}
+.admission[data-preparing="true"] .admission__scroll-hint,.admission[data-shattering="true"] .admission__scroll-hint{display:none}
+.admission[data-scroll-entering="true"]{pointer-events:none;animation:scroll-entry-release .34s cubic-bezier(.28,.68,.22,1) both}
+@keyframes scroll-entry-release{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-8vh)}}
+@media(max-width:760px){.admission__scroll-hint{bottom:88px}}
+@media(prefers-reduced-motion:reduce){.admission__scroll-hint span::after{animation:none}.admission[data-scroll-entering="true"]{animation:none}}
+
+/* Portrait composition: keep the full approved photo unobscured and use the upper negative space for the title. */
+@media(max-width:600px) and (orientation:portrait){
+ html[data-theme] .admission .admission__title{top:22svh;width:calc(100% - 40px);font-size:clamp(38px,12vw,58px);line-height:.88;text-align:left}
+ .admission__scroll-hint{bottom:clamp(88px,11svh,116px)}
+}

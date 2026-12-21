@@ -1,6 +1,10 @@
 # The Vanishing Sound · Control Room
 An interactive audio experiment for Module 4, Linear Transformations and Rank–Nullity.
 
+## 6.17.0 - Scroll-driven studio arrival
+
+Scroll down or swipe up during the opening to continue into the main studio without clicking Skip. Music remains silent until explicit playback. The approved studio and six recordings stay unchanged.
+
 ## 6.16.1 - Continuous pointer effect
 
 The same cursor ring now carries from admission through the studio and discovery section, including scroll; native keyboard, touch, form and reduced-motion behavior stays intact.
