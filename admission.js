@@ -1,4 +1,5 @@
 import {fractureOrigin,mountAdmissionFracture} from './admission-fracture.mjs';
+import {mountCinematicWebGL} from './cinematic-webgl.mjs';
 const svgNS='http://www.w3.org/2000/svg';
 export function admissionPaths(clip,index=0){
  const n=clip?.L?.length;
@@ -60,6 +61,10 @@ export function admissionScrollIntent({threshold=64,windowMs=240}={}){
   amount=0;return true;
  };
 }
+export function admissionScrollProgress(y,origin,viewport){
+ const distance=Math.max(140,Math.min(200,viewport*.22));
+ return Math.max(0,Math.min(1,(y-origin)/distance));
+}
 export function mountAdmission({clip,root,onDone=()=>{},onCueEnter,onStart=()=>{},waitForReady,force=false}={}){
  const paths=admissionPaths(clip);
  const media=matchMedia('(prefers-reduced-motion: reduce)');
@@ -67,7 +72,7 @@ export function mountAdmission({clip,root,onDone=()=>{},onCueEnter,onStart=()=>{
  const overlay=document.createElement('section');
  overlay.className='admission';overlay.dataset.preparing='true';
  overlay.setAttribute('aria-label','Opening sequence');overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
- overlay.innerHTML='<div class="admission__panel"><div class="admission__preparation" role="status" aria-live="polite"><span>01 / STUDIO STUDY</span><strong>Preparing the<br>listening room.</strong><small>Loading the approved studio photograph. No audio is playing. You can skip the opening.</small></div><div class="admission__compatibility" role="status">STUDIO IMAGE UNAVAILABLE · AUDIO EXPERIMENT STILL WORKS</div><div class="admission__curtain" aria-hidden="true"></div><div class="admission__exposure" aria-hidden="true"><i></i><i></i></div><div class="admission__shutter" aria-hidden="true"></div><div class="admission__register"><span>A SOUND STUDY / 001</span><span>VISUAL PROLOGUE</span></div><div class="admission__figure"><svg viewBox="0 0 720 212" aria-hidden="true"><defs><linearGradient id="admissionRouteGradient" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#e4b997"/><stop offset=".54" stop-color="#f0dfc9"/><stop offset="1" stop-color="#a9d0fa"/></linearGradient></defs><g class="admission__signal"></g></svg><div class="admission__legend" aria-hidden="true"><span>STYLIZED SIGNAL STUDY</span><span>REAL AUDIO IN STUDIO</span></div></div><div class="admission__beats" aria-hidden="true"><span><b>Sound</b> <b>begins.</b></span><span><b>Follow</b> <b>the signal.</b></span><span class="admission__result"></span></div><p class="admission__title" aria-hidden="true"><span class="admission__line"><span><b>THE</b> <b>VANISHING</b></span></span><span class="admission__line"><em>SOUND.</em></span></p><div class="admission__timeline" aria-hidden="true"><span></span></div><div class="admission__scroll-hint" aria-hidden="true"><span></span>Scroll to enter</div><div class="admission__actions"><button type="button" class="admission__cue" hidden aria-label="Enter studio and play selected recording">Enter with music</button><button type="button" class="admission__skip">Skip opening</button></div><span class="admission__paper" aria-hidden="true"></span></div>';
+ overlay.innerHTML='<div class="admission__panel"><div class="admission__preparation" role="status" aria-live="polite"><span>01 / STUDIO STUDY</span><strong>Tuning the<br>listening room.</strong><small>Preparing the studio image and listening interface. Audio is off until you choose it.</small></div><div class="admission__compatibility" role="status">STUDIO IMAGE UNAVAILABLE · AUDIO EXPERIMENT STILL WORKS</div><div class="admission__curtain" aria-hidden="true"></div><div class="admission__exposure" aria-hidden="true"><i></i><i></i></div><div class="admission__shutter" aria-hidden="true"></div><div class="admission__register"><span>A SOUND STUDY / 001</span><span>VISUAL PROLOGUE</span></div><div class="admission__figure"><svg viewBox="0 0 720 212" aria-hidden="true"><defs><linearGradient id="admissionRouteGradient" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#e4b997"/><stop offset=".54" stop-color="#f0dfc9"/><stop offset="1" stop-color="#a9d0fa"/></linearGradient></defs><g class="admission__signal"></g></svg><div class="admission__legend" aria-hidden="true"><span>STYLIZED SIGNAL STUDY</span><span>REAL AUDIO IN STUDIO</span></div></div><div class="admission__beats" aria-hidden="true"><span><b>Sound</b> <b>begins.</b></span><span><b>Follow</b> <b>the signal.</b></span><span class="admission__result"></span></div><p class="admission__title" aria-hidden="true"><span class="admission__line"><span><b>THE</b> <b>VANISHING</b></span></span><span class="admission__line"><em>SOUND.</em></span></p><div class="admission__timeline" aria-hidden="true"><span></span></div><div class="admission__scroll-hint" aria-hidden="true"><span></span>Scroll to enter</div><div class="admission__actions"><button type="button" class="admission__cue" hidden aria-label="Enter studio and play selected recording">Enter with music</button><button type="button" class="admission__skip">Skip opening</button></div><span class="admission__paper" aria-hidden="true"></span></div>';
  overlay.querySelector('.admission__result').textContent='What remains?';
  const loadingArt=document.getElementById('boot-ribbons');
  if(loadingArt){const copy=loadingArt.cloneNode(true);copy.removeAttribute('id');overlay.querySelector('.admission__preparation').append(copy);}
@@ -86,17 +91,20 @@ export function mountAdmission({clip,root,onDone=()=>{},onCueEnter,onStart=()=>{
  const siblings=[...document.body.children].filter(n=>!['SCRIPT','STYLE','LINK'].includes(n.tagName));
  const previousInert=siblings.map(n=>[n,n.inert]);
  for(const [n] of previousInert)n.inert=true;
- htmlStyle.overflow=bodyStyle.overflow='hidden';
+ // The document remains natively scrollable during the mounted opening.
  document.body.append(overlay);
  const skip=overlay.querySelector('.admission__skip');const cue=overlay.querySelector('.admission__cue');cue.hidden=true;skip.focus({preventScroll:true});
- let ended=false,shattering=false,scrolling=false,scrollTimer=null,timeout=null,cancelReady=()=>{},disposeFracture=()=>{};
+ let ended=false,shattering=false,scrolling=false,timeout=null,cancelReady=()=>{},disposeFracture=()=>{},cinema=null;
+ const scrollOrigin=window.scrollY;
  function begin(mode){
-  if(ended||scrolling||timeout)return;
+  if(ended||timeout)return;
   overlay.dataset.preparing='false';
   overlay.dataset.admissionRenderer=mode;
   if(mode==='unavailable'){onStart(mode);end();return;}
   cue.hidden=!onCueEnter;
-  timeout=window.OpeningClock.mount(overlay,holdReady);
+  try{cinema=mountCinematicWebGL({overlay,reduced:media.matches});}catch(err){console.warn('Optional opening light field unavailable',err);}
+  if(!scrolling)timeout=window.OpeningClock.mount(overlay,holdReady);
+  else cinema?.setScrollProgress(admissionScrollProgress(window.scrollY,scrollOrigin,window.innerHeight));
   onStart(mode);
  }
  function holdReady(){
@@ -107,39 +115,28 @@ export function mountAdmission({clip,root,onDone=()=>{},onCueEnter,onStart=()=>{
   if(button===document.activeElement)cue.focus({preventScroll:true});
   timeout?.dispose();timeout=null;button?.remove();
  }
- const intent=admissionScrollIntent();
- let touchY=null,touchX=null;
- function enterByScroll(){
-  if(ended||shattering||scrolling)return;
-  scrolling=true;
-  const button=timeout?.button;
-  if(button===document.activeElement)skip.focus({preventScroll:true});
-  timeout?.dispose();timeout=null;button?.remove();
-  cancelReady();
-  overlay.dataset.scrollEntering='true';
-  cue.disabled=true;
-  if(media.matches){end();return;}
-  scrollTimer=window.setTimeout(end,360);
- }
- const wheel=e=>{
-  if(e.ctrlKey||e.metaKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
-  if(e.cancelable)e.preventDefault();
-  const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?window.innerHeight:1);
-  if(intent(delta,performance.now()))enterByScroll();
+ // Native scroll position is the scrub clock. No wheel interception, no scrollTo.
+ const onNativeScroll=()=>{
+  if(ended||shattering)return;
+  const p=admissionScrollProgress(window.scrollY,scrollOrigin,window.innerHeight);
+  if(!scrolling&&p<.035)return;
+  if(!scrolling){
+   scrolling=true;overlay.dataset.scrollScrubbing='true';
+   overlay.dataset.readyToEnter='true';
+   const button=timeout?.button;
+   if(button===document.activeElement)skip.focus({preventScroll:true});
+   timeout?.dispose();timeout=null;button?.remove();
+  }
+  overlay.dataset.scrollProgress=p.toFixed(3);
+  overlay.style.setProperty('--admission-scroll',p.toFixed(4));
+  cinema?.setScrollProgress(p);
+  if(p>=1)end();
  };
- const touchStart=e=>{if(e.touches.length!==1){touchY=touchX=null;return;}touchY=e.touches[0].clientY;touchX=e.touches[0].clientX;};
- const touchMove=e=>{
-  if(touchY===null||e.touches.length!==1)return;
-  const d=touchY-e.touches[0].clientY,side=Math.abs(touchX-e.touches[0].clientX);
-  if(d>12&&d>side&&e.cancelable)e.preventDefault();
-  if(d>=48&&d>side*1.3){touchY=touchX=null;enterByScroll();}
- };
- const touchEnd=()=>{touchY=touchX=null;};
- const key=e=>{if(['PageDown','ArrowDown'].includes(e.key)&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.target?.matches?.('input,textarea,select,[contenteditable="true"]')){e.preventDefault();enterByScroll();return;}if(e.key==='Escape'){e.preventDefault();end();return;}if(e.key==='Tab'){const controls=[timeout?.button,cue,skip].filter(b=>b&&!b.hidden&&!b.disabled);if(!controls.length)return;const first=controls[0],last=controls.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}};
+ const key=e=>{if(e.key==='Escape'){e.preventDefault();end();return;}if(e.key==='Tab'){const controls=[timeout?.button,cue,skip].filter(b=>b&&!b.hidden&&!b.disabled);if(!controls.length)return;const first=controls[0],last=controls.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}};
  const reduced=e=>{if(e.matches)end();};
  function end(){
   if(ended)return;ended=true;
-  cancelReady();timeout?.dispose();disposeFracture();window.clearTimeout(scrollTimer);overlay.removeEventListener('wheel',wheel);overlay.removeEventListener('touchstart',touchStart);overlay.removeEventListener('touchmove',touchMove);overlay.removeEventListener('touchend',touchEnd);overlay.removeEventListener('touchcancel',touchEnd);media.removeEventListener('change',reduced);document.removeEventListener('keydown',key);
+  cancelReady();timeout?.dispose();disposeFracture();cinema?.dispose();window.removeEventListener('scroll',onNativeScroll);media.removeEventListener('change',reduced);document.removeEventListener('keydown',key);
   for(const [n,was] of previousInert)n.inert=was;
   [htmlStyle.overflow,bodyStyle.overflow]=oldOverflow;
   const returnFocus=overlay.contains(document.activeElement);
@@ -153,9 +150,9 @@ export function mountAdmission({clip,root,onDone=()=>{},onCueEnter,onStart=()=>{
   onDone();
  }
  cue.addEventListener('click',e=>{
-  if(ended||shattering||scrolling)return;shattering=true;
+  if(ended||shattering)return;shattering=true;
   const origin=fractureOrigin(e,cue.getBoundingClientRect(),window.innerWidth,window.innerHeight);
-  delete overlay.dataset.readyToEnter;cue.disabled=true;skip.focus({preventScroll:true});
+  delete overlay.dataset.readyToEnter;delete overlay.dataset.scrollScrubbing;overlay.style.removeProperty('--admission-scroll');cinema?.setActive(false);cue.disabled=true;skip.focus({preventScroll:true});
   // Replace, rather than overlap, the admission clock. The click directly
   // activates the selected recording before any deferred transition work.
   timeout?.dispose();timeout=null;
@@ -163,11 +160,7 @@ export function mountAdmission({clip,root,onDone=()=>{},onCueEnter,onStart=()=>{
   if(media.matches){end();return;}
   disposeFracture=mountAdmissionFracture({overlay,origin,onDone:end});
  });
- overlay.addEventListener('wheel',wheel,{passive:false});
- overlay.addEventListener('touchstart',touchStart,{passive:true});
- overlay.addEventListener('touchmove',touchMove,{passive:false});
- overlay.addEventListener('touchend',touchEnd,{passive:true});
- overlay.addEventListener('touchcancel',touchEnd,{passive:true});
+ window.addEventListener('scroll',onNativeScroll,{passive:true});
  skip.addEventListener('click',end);document.addEventListener('keydown',key);media.addEventListener('change',reduced);
  if(waitForReady)cancelReady=waitForReady(begin)||(()=>{});else begin('photo');
  return end;

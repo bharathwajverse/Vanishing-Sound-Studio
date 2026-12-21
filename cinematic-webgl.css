@@ -1,0 +1,5 @@
+/* Transparent GPU silk: only replaces introductory authored SVG once a genuine frame exists. */
+.cinematic-webgl{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;display:block;opacity:.96}
+.admission[data-cinematic-webgl="ready"] .admission__figure svg{visibility:hidden}
+.admission[data-preparing="true"] .cinematic-webgl,.admission[data-shattering="true"] .cinematic-webgl,.cinematic-webgl[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.cinematic-webgl{display:none!important}.admission[data-cinematic-webgl="ready"] .admission__figure svg{visibility:visible}}

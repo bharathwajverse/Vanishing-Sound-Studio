@@ -1,3 +1,9 @@
+## 6.18.0 - Cinematic WebGL admission
+
+- Refined real-readiness preloader, automatic cinematic prologue, GPU-rendered spatial signal and shader-driven hero transition with a compatible fallback.
+- Native scroll scrubs the introduction into the approved studio; persistent fluid pointer trails and click shockwaves do not intercept controls.
+- Preserved explicit music consent, exact approved equipment photo, six supplied recordings and mathematical functions.
+
 ## 6.17.0 - Scroll-driven studio arrival
 
 - Enter the studio with a deliberate downward scroll or swipe; keep the explicit music entry and silent Skip and keyboard accessibility.

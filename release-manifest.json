@@ -1,6 +1,6 @@
 {
-  "version": "6.17.0",
-  "build_method": "Maintainable source rebuild; silent scroll/swipe admission, queued pre-bundle scroll, scroll-directed photographic camera and instrument lighting. Exact original studio image and six recorded tracks preserved.",
+  "version": "6.18.0",
+  "build_method": "Maintainable source rebuild; native scroll scrub and WebGL cinematic ribbon/displacement, bounded interactive cursor trail and shockwaves. Exact studio image and six original recordings preserved; compatible SVG/CSS fallback.",
   "media": [
     {
       "path": "tracks/01-perfect.mp3",
@@ -86,13 +86,13 @@
     },
     {
       "path": "entry-refinement.css",
-      "bytes": 7483,
-      "sha256": "c4cd1c63902c6669d0b4022d74199287069e5b76ceb109b8b1f8c83036531e1d"
+      "bytes": 11414,
+      "sha256": "9e4dc2381b26c6acc5b5c2fd2d28d50833aec0346479c3f9e07c62353233d738"
     },
     {
       "path": "experience-interaction.css",
-      "bytes": 1930,
-      "sha256": "1992db7d21c676055077e0d0f9c871ba6a7164d18a1a33f42a46d2b471a60342"
+      "bytes": 3021,
+      "sha256": "9d9be00ef5da932e4b4236129c445746cd868e7c4a18fa2978746cdee44c2a5a"
     },
     {
       "path": "experience-polish.css",
@@ -106,13 +106,13 @@
     },
     {
       "path": "index.html",
-      "bytes": 45828,
-      "sha256": "192f78aadd9dabc4d64c5ba78db31b88d8e4109416e513edfa60c4bcfd748ffc"
+      "bytes": 45979,
+      "sha256": "35e32faf331065dae1214c5596f507320352b64c45a6d43dd4696dc68213a172"
     },
     {
       "path": "press.bundle.js",
-      "bytes": 56199,
-      "sha256": "d70175401f7609947c1ba62b666b10230d5524b9a43664f43458939b3e0c3e85"
+      "bytes": 67213,
+      "sha256": "4dbed4d51e9fc3269dec44e1d675ca76a1af2488e8d26f0161d8df5ec2aabfdd"
     },
     {
       "path": "release.css",
@@ -143,6 +143,11 @@
       "path": "transport.js",
       "bytes": 1720,
       "sha256": "bd7910f7952252054778fd47b3fa5afdebe2db1f4878d65bd9f818504e73770a"
+    },
+    {
+      "path": "cinematic-webgl.css",
+      "bytes": 607,
+      "sha256": "440a5daaaaad07ed202c1fc1f6c5f3d841b99ce3d2f7a30f020d2f259dc1483f"
     }
   ]
 }

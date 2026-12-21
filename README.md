@@ -1,6 +1,10 @@
 # The Vanishing Sound · Control Room
 An interactive audio experiment for Module 4, Linear Transformations and Rank–Nullity.
 
+## 6.18.0 - Cinematic WebGL admission
+
+A premium automatic preloader and native-scroll-driven cinematic intro use a bounded WebGL signal scene when supported, with a compatible SVG/CSS fallback. Music starts only through explicit playback. The approved photo-based studio remains intact; the entrance is spatial WebGL art, not a reconstruction of the physical studio itself.
+
 ## 6.17.0 - Scroll-driven studio arrival
 
 Scroll down or swipe up during the opening to continue into the main studio without clicking Skip. Music remains silent until explicit playback. The approved studio and six recordings stay unchanged.

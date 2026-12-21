@@ -1,11 +1,17 @@
-/* Instrument-like pointer reticle: native pointer stays visible and usable. */
+/* A restrained fluid wake and precise reticle over the scene. Native
+   pointer stays visible; every visual element is non-interactive. */
 .experience-cursor,.experience-pulse{position:fixed;left:0;top:0;z-index:1001;pointer-events:none;user-select:none}
-.experience-cursor{width:0;height:0;opacity:0;transition:opacity .14s ease}
+.experience-cursor{width:0;height:0;opacity:0;transition:opacity .10s ease}
 .experience-cursor[data-visible="true"]{opacity:1}
-.experience-cursor:before{content:"";position:absolute;left:-13px;top:-13px;width:26px;height:26px;border:1px solid var(--accent,#e3a58a);border-radius:50%;box-sizing:border-box;box-shadow:0 0 0 1px #071019b0,0 0 10px #101a2890;opacity:.9;transform:scale(1);transition:transform .22s cubic-bezier(.16,1,.3,1),opacity .16s ease}
-.experience-cursor[data-hover="true"]:before{transform:scale(1.5);opacity:1}
-.experience-pulse{width:24px;height:24px;box-sizing:border-box;border:1px solid var(--accent,#e3a58a);border-radius:50%;transform:translate(-50%,-50%) scale(.55);animation:experience-pulse .46s cubic-bezier(.16,1,.3,1) both}
-@keyframes experience-pulse{from{transform:translate(-50%,-50%) scale(.55);opacity:.75}to{transform:translate(-50%,-50%) scale(1.8);opacity:0}}
+.experience-trail{position:absolute;left:-11px;top:-3px;width:22px;height:6px;border-radius:60% 45% 45% 60%;opacity:0;transform-origin:50% 50%;background:linear-gradient(90deg,transparent 2%,color-mix(in srgb,var(--accent,#e3a58a) 68%,transparent) 42%,var(--secondary,#a9d0fa) 88%,transparent);box-shadow:0 0 5px color-mix(in srgb,var(--accent,#e3a58a) 28%,transparent);pointer-events:none}
+.experience-cursor:before{content:"";position:absolute;left:-13px;top:-13px;width:26px;height:26px;border:1px solid var(--accent,#e3a58a);border-radius:50%;box-sizing:border-box;box-shadow:0 0 0 1px #071019b0,0 0 10px #101a2890;opacity:.9;transform:scale(1);transition:transform .22s cubic-bezier(.16,1,.3,1),opacity .16s ease;z-index:1}
+.experience-cursor[data-hover="true"]:before{transform:scale(1.46);opacity:1;border-color:var(--secondary,#a9d0fa)}
+.experience-cursor:after{content:"";position:absolute;left:-3px;top:-3px;width:6px;height:6px;border:1px solid var(--secondary,#a9d0fa);border-radius:50%;opacity:.72;box-sizing:border-box}
+.experience-pulse{width:38px;height:38px;box-sizing:border-box;border:1px solid var(--accent,#e3a58a);border-radius:50%;transform:translate(-50%,-50%) scale(.38);animation:experience-shockwave .62s cubic-bezier(.14,.7,.25,1) both}
+.experience-pulse:before,.experience-pulse:after{position:absolute;content:"";border-radius:50%;pointer-events:none;box-sizing:border-box}
+.experience-pulse:before{inset:5px;border:1px solid var(--secondary,#a9d0fa);opacity:.72}
+.experience-pulse:after{inset:-4px;border:1px solid color-mix(in srgb,var(--secondary,#a9d0fa) 38%,transparent);opacity:.46}
+@keyframes experience-shockwave{0%{transform:translate(-50%,-50%) scale(.38);opacity:.88}35%{opacity:.52}100%{transform:translate(-50%,-50%) scale(2.35);opacity:0}}
 /* Only decorative paint; preserve existing pressed / selected / focus styles
    and all control dimensions. No animation of layout or hit areas. */
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
