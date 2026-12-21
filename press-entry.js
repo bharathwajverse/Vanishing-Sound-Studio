@@ -198,11 +198,12 @@ $('capture-now').addEventListener('click',()=>{
 $('null-a').addEventListener('input',()=>{manualExample();const a=+$('null-a').value;$('left').step='any';$('right').step='any';$('left').value=fixedM+a;$('right').value=fixedM-a;$('aVal').textContent=a.toFixed(3);sample(true);});
 document.querySelectorAll('[data-l]').forEach(b=>b.addEventListener('click',()=>{manualExample();setProofValues(b.dataset.l,b.dataset.r);}));
 sample();onResize();finishOpening();
+let experienceInteraction=null;
 function admit(force=false){
  cancelAnimationFrame(entryFrame);entryFrame=0;entryOrigin=null;
  if(force)photoStage.reset?.();
  photoStage.setEntryProgress?.(0);
- const done=()=>{finishOpening();document.documentElement.removeAttribute('data-admission');};
+ const done=()=>{finishOpening();document.documentElement.removeAttribute('data-admission');experienceInteraction?.refresh();};
  document.documentElement.dataset.admission='active';
  try{mountAdmission({clip:{L:new Float32Array(2),R:new Float32Array(2),M:new Float32Array(2)},root:document.querySelector('main'),onDone:done,onCueEnter:()=>{window.VanishAudio?.playSelected?.();finishOpening();},force,
  waitForReady:begin=>openingGate.wait(begin,()=>reportPhoto(false)),
@@ -211,7 +212,7 @@ function admit(force=false){
 }
 $('replay-admission').addEventListener('click',()=>{if(playing||window.VanishAudio?.inspect?.().loading)$('play').click();cancelAnimationFrame(scrollFrame);scrollTo({top:0,behavior:'instant'});onScroll();admit(true);});
 admit();
-if(typeof mountExperienceInteraction==='function')mountExperienceInteraction();
+if(typeof mountExperienceInteraction==='function')experienceInteraction=mountExperienceInteraction();
 
 if(new URLSearchParams(location.search).has('qa')){
  const report=$('qa-report');report.hidden=false;let frameTimes=[],last=0,begin=performance.now(),longTasks=0,lastReport=0,longTaskSupported=false;

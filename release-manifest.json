@@ -1,6 +1,6 @@
 {
-  "version": "6.16.0",
-  "build_method": "Maintainable source rebuild, exact approved 6.15.1 studio.js, click-to-enter hold + entry-only fracture",
+  "version": "6.16.1",
+  "build_method": "Maintainable source rebuild; persistent sitewide cursor across admission, scroll and pointer-driven focus; approved audio/studio assets unchanged.",
   "media": [
     {
       "path": "tracks/01-perfect.mp3",
@@ -91,8 +91,8 @@
     },
     {
       "path": "experience-interaction.css",
-      "bytes": 1911,
-      "sha256": "ff4c3689f59e48906190edde7f7d2121c23895bf97de3075352f2657b7bb1fb6"
+      "bytes": 1930,
+      "sha256": "1992db7d21c676055077e0d0f9c871ba6a7164d18a1a33f42a46d2b471a60342"
     },
     {
       "path": "experience-polish.css",
@@ -111,8 +111,8 @@
     },
     {
       "path": "press.bundle.js",
-      "bytes": 51181,
-      "sha256": "f1454c02cf9ff358e0d82fa589375008d4171285ac0afab1625cff3295a73e2d"
+      "bytes": 51409,
+      "sha256": "2a866284947a67d47639ac142c28d15d40b69c4936e4d12ad60ffa0e05ac450d"
     },
     {
       "path": "release.css",

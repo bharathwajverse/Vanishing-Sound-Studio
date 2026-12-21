@@ -1,3 +1,8 @@
+## 6.16.1 - Continuous pointer effect
+
+- Preserve the single cursor reticle across admission removal, scroll, click release and pointer-driven focus restoration; retain keyboard, native input, touch and reduced-motion safeguards.
+- Improve ring visibility without changing the hero, music or wave design.
+
 ## 6.16.0 — Admission-only refinement
 
 - Reconciled approved 6.15.1 audio runtime and wave swing back into source.

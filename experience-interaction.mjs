@@ -10,7 +10,7 @@ export function mountExperienceInteraction({doc=document,win=window}={}){
  const fine=win.matchMedia('(hover: hover) and (pointer: fine)');
  const reduce=win.matchMedia('(prefers-reduced-motion: reduce)');
  const ring=doc.createElement('div');ring.className='experience-cursor';ring.setAttribute('aria-hidden','true');doc.body.appendChild(ring);
- let frame=0,point=null,active=true,over=null,observer=null;
+ let frame=0,point=null,active=true,over=null,observer=null,pointerDriven=false;
  const effects=new Set(),listeners=[];
  const allowed=()=>active&&fine.matches&&!reduce.matches;
  const listen=(el,type,fn,options)=>{el.addEventListener(type,fn,options);listeners.push(()=>el.removeEventListener(type,fn,options));};
@@ -19,15 +19,18 @@ export function mountExperienceInteraction({doc=document,win=window}={}){
  const paint=()=>{
   frame=0;if(!point||!allowed())return;
   const hit=doc.elementFromPoint?.(point.x,point.y);
-  if(!hit||hit.closest?.(FORM)){hide();return;}
+  if(!hit){hide();return;}
+  if(hit.closest?.(FORM)){over=null;ring.dataset.visible='false';ring.dataset.hover='false';return;}
   over=control(hit);
   const rect=over?.getBoundingClientRect?.(),off=rect?magneticOffset(point.x,point.y,rect):{x:0,y:0};
   ring.style.transform='translate3d('+((point.x+off.x).toFixed(1))+'px,'+((point.y+off.y).toFixed(1))+'px,0)';
   ring.dataset.hover=String(!!rect);ring.dataset.visible='true';
  };
+ // Keep the last real pointer across scrolling, DOM replacement and focus restoration.
+ const refresh=()=>{if(point&&allowed()&&!frame)frame=win.requestAnimationFrame(paint);};
  const pointer=e=>{
   if(!allowed()||e.pointerType!=='mouse'||e.buttons){hide();return;}
-  point={x:e.clientX,y:e.clientY};if(!frame)frame=win.requestAnimationFrame(paint);
+  pointerDriven=true;point={x:e.clientX,y:e.clientY};refresh();
  };
  const click=e=>{
   // Programmatic .click(), keyboard-generated clicks and touch do not receive a ripple.
@@ -57,11 +60,11 @@ export function mountExperienceInteraction({doc=document,win=window}={}){
   },{threshold:.12});proofNodes.forEach(n=>observer.observe(n));
  };
  const preferences=()=>{if(!allowed()){hide();cleanEffects();}if(reduce.matches)stopReveals();else setupReveals();};
- listen(doc,'pointermove',pointer,{passive:true});listen(doc,'pointerleave',hide,{passive:true});
- listen(doc,'pointercancel',hide,{passive:true});listen(doc,'keydown',hide,{passive:true});
- listen(doc,'focusin',e=>{if(e.target?.matches?.(':focus-visible'))hide();},{passive:true});
- listen(doc,'click',click,{passive:true});listen(win,'blur',hide);listen(win,'scroll',hide,{passive:true});
+ listen(doc,'pointermove',pointer,{passive:true});listen(doc,'pointerup',pointer,{passive:true});listen(doc,'pointerleave',hide,{passive:true});
+ listen(doc,'pointercancel',hide,{passive:true});listen(doc,'keydown',()=>{pointerDriven=false;hide();},{passive:true});
+ listen(doc,'focusin',e=>{if(!pointerDriven&&e.target?.matches?.(':focus-visible'))hide();},{passive:true});
+ listen(doc,'click',click,{passive:true});listen(win,'blur',hide);listen(doc,'scroll',refresh,{passive:true,capture:true});listen(win,'resize',refresh,{passive:true});
  listen(doc,'visibilitychange',()=>{if(doc.hidden)hide();});
  listen(fine,'change',preferences);listen(reduce,'change',preferences);setupReveals();
- return {dispose(){active=false;hide();cleanEffects();stopReveals();listeners.forEach(fn=>fn());ring.remove();}};
+ return {refresh,dispose(){active=false;hide();cleanEffects();stopReveals();listeners.forEach(fn=>fn());ring.remove();}};
 }

@@ -1,6 +1,10 @@
 # The Vanishing Sound · Control Room
 An interactive audio experiment for Module 4, Linear Transformations and Rank–Nullity.
 
+## 6.16.1 - Continuous pointer effect
+
+The same cursor ring now carries from admission through the studio and discovery section, including scroll; native keyboard, touch, form and reduced-motion behavior stays intact.
+
 ## 6.16 — Entry-only glass reveal
 
 The approved 6.15.1 direction is rebuilt from maintainable source, including its exact music engine, bounded retry/status feedback, red entry cue and controlled silk swing. The admission cue plays only after the user clicks, then reveals the already-ready studio through fourteen deterministic, click-origin translucent fragments of the same photographic art over a 760ms transition. Keyboard and touch use the control center; the original opening clock is disposed first, Skip remains immediate and silent, and reduced motion omits the entry animation. No additional recording or sound effect is used. The existing listening bench, six tracks, physical cone response, cinematic wave and exact PCM modes are retained.
