@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {extractHeldWindow,isPreparedEntry} from './prepared-convergence.mjs';
+const n=2048,L=Float32Array.from({length:n},(_,i)=>.5*Math.sin(i*.12)),R=Float32Array.from(L,x=>-x),M=new Float32Array(n),clip={L,R,M,sampleRate:48000,rms:0};
+const held={index:1024,l:L[1024],r:R[1024],average:0};
+const w=extractHeldWindow(clip,held);
+assert.equal(w.raw.length,241);assert.equal(w.index,1024);assert.equal(w.start,544);assert.equal(w.end,1504);assert.ok(w.raw.every(p=>p.l+p.r===0 && p.m===0));
+assert.equal(extractHeldWindow(clip,{...held,l:5}),null);
+assert.ok(extractHeldWindow(clip,{index:0,l:0,r:0,average:0}));
+const prev={clip,mono:false,comparison:true,prepared:true,example:'opposite'};
+assert.ok(isPreparedEntry(prev,{...prev,mono:true}));
+assert.ok(!isPreparedEntry(prev,{...prev,mono:true,comparison:false}));
+assert.ok(!isPreparedEntry(prev,{...prev,mono:true,prepared:false}));
+assert.ok(!isPreparedEntry({...prev,mono:true},{...prev,mono:true}));
+assert.ok(!isPreparedEntry(null,{...prev,mono:true}));
+assert.ok(!isPreparedEntry(prev,{...prev,mono:true,example:'same'}));
+console.log('Prepared actual held window, arithmetic, invalid data and transition gates pass');

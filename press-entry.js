@@ -3,8 +3,10 @@ import {mountAdmission,createAdmissionGate} from './admission.js';
 import {pickHeldPair} from './held-pair.mjs';
 import {mountApprovedHero} from './hero-plate.mjs';
 import {mountSceneChoice} from './scene-choice.mjs';
+import {mountPreparedConvergence} from './prepared-convergence.mjs';
 const $=id=>document.getElementById(id);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const convergence=typeof mountPreparedConvergence==='function'?mountPreparedConvergence():null;
 const openingGate=createAdmissionGate({timeoutStatus:'unavailable'});
 let clip=null,index=0,mono=0,playing=false,progress=0,current=-1,pending=0,photoStatus='loading';
 const nav=[...document.querySelectorAll('[data-nav]')];
@@ -58,14 +60,14 @@ scopeView?.addEventListener('click',()=>{
 });
 const openingText={kicker:'A studio transmission. An invisible phenomenon.',title:'Can two sounds make silence?',story:"Play the selected recording. Follow its wave from the speaker to the instrument, then compare the same recording in Mono to discover what survives.",button:'Enter & play music',stage:'THE OBJECT'};
 function chapterText(c){
- if(c===0)return openingText;
+ if(c===0)return {...openingText,button:playing?'Follow the signal':'Play & follow the signal'};
  const info=window.VanishAudio?.inspect?.(),title=info?.title||'Selected recording',comparison=!!info?.comparison;
  if(info?.prepared){
   const copy={opposite:{name:'Opposite channels',stereo:'One source x and its exact inverse −x.',mono:'The two input channels cancel exactly. The complete prepared Mono recording is silent.',heading:'The sound <br>vanishes.'},layered:{name:'Filtered bass approximation',stereo:'The source is separated into a low-pass bass approximation b and the remaining content m. The prepared inputs are b+m and b−m.',mono:'The opposing remainder cancels, leaving the low-pass bass approximation. This is not an isolated original bass stem.',heading:'Only the filtered <br>bass remains.'},same:{name:'Identical channels',stereo:'Both channels carry the exact same source x.',mono:'The average equals x throughout the prepared recording.',heading:'The sound <br>survives.'}}[info.example];
   if(copy)return {kicker:'Prepared example / '+copy.name,title:mono?copy.heading:'One source. <br>Two channels.',story:title+': '+(mono?copy.mono:copy.stereo)+' '+(mono?'Follow the frozen sample into the mathematics.':'Switch to Mono at the same listening position.'),button:mono?(c===1?'Follow the result':'Discover the mathematics'):'Try same-recording Mono',stage:c===2&&mono?'THE PROOF':'THE SOUND'};
  }
  if(info&&!info.samples)return {kicker:'01 / LISTEN FIRST',title:'Follow the signal.',story:'Play the selected recording. Then compare this recording to keep the same song and position.',button:'Play recording',stage:'THE SOUND'};
- if(!mono)return {kicker:comparison?'Same-recording analysis / Stereo':'Stereo recording / two channels',title:'Two channels.<br> One song.',story:comparison?title+' is heard in Stereo. Choose Prepare exact example for a controlled test. The raw Mono button still averages this recording.':title+' plays in Stereo. Playlist Mono selects a different song. Choose Compare this recording to keep the same song and position.',button:comparison?'Prepare exact example':'Compare this recording',stage:'THE SOUND'};
+ if(!mono)return {kicker:comparison?'Same-recording analysis / Stereo':'Stereo recording / two channels',title:'Two channels.<br> One song.',story:comparison?title+' is heard in Stereo. Choose Prepare exact example for a controlled test. The raw Mono button still averages this recording.':title+' plays in Stereo. Playlist Mono selects a different song. Choose Compare this recording to prepare a controlled example from the same song and listening position.',button:comparison?'Prepare exact example':'Compare this recording',stage:'THE SOUND'};
  return {kicker:comparison?'Same-recording analysis / Mono':'Mono recording / selected song',title:'One shared <br> output.',story:comparison?title+' is the same recording. Its raw channels are averaged. Prepare an exact example to isolate what the transformation does.':title+' is a different recording, not a downmix of the preceding Stereo song. Compare this recording to keep the same source.',button:comparison?'Prepare exact example':'Compare this recording',stage:c===1?'THE SOUND':'THE PROOF'};
 }
 
@@ -127,10 +129,10 @@ for(const name of ['wheel','touchstart','pointerdown'])addEventListener(name,()=
 addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End','Escape'].includes(e.key)){cancelAnimationFrame(scrollFrame);scrollFrame=0;}});
 
 $('advance').addEventListener('click',()=>{
- if(current===0){window.VanishAudio?.playSelected?.();finishOpening();go(.59);return;}
+ if(current===0){if(!playing)window.VanishAudio?.playSelected?.();finishOpening();go(.59);return;}
  const info=window.VanishAudio?.inspect?.();
  if(info&&!info.samples){window.VanishAudio.playSelected();return;}
- if(!info?.comparison){$('same-recording').click();return;}
+ if(!info?.comparison){$('same-recording').click();if(window.VanishAudio?.inspect?.().comparison&&!window.VanishAudio?.inspect?.().prepared)$('prepare-pair').click();return;}
  if(!info?.prepared){$('prepare-pair').click();return;}
  if(!mono){$('mono').click();clearTimeout(monoTimer);if(reduce.matches)go(1);else monoTimer=setTimeout(()=>{if($('mono').getAttribute('aria-pressed')==='true')go(1);},650);return;}
  if(current===1){go(1);return;}
@@ -210,12 +212,13 @@ function syncState(c,i,m,p,kind){
  $('rms-label').textContent=mono?(comparison?'DOWNMIX RMS':'SELECTED MONO RMS'):'THIS SONG AVERAGE RMS';$('capture-now').disabled=!c;
  const heroPlay=$('start-listen');if(heroPlay.dataset.playing!==String(p)){heroPlay.innerHTML=p?'Pause recording <span aria-hidden="true">Ⅱ</span>':'Play recording <span aria-hidden="true">▷</span>';heroPlay.dataset.playing=String(p);}
  if(current>=0&&(changed||changedKind||changedMode||changedPlaying||changedComparison||changedPrepared)){renderChapter();if(current>0&&(changed||changedKind||changedMode||changedComparison||changedPrepared))animateChapter(m?1:-1);}
+ convergence?.update({clip:c,index:i,mono:!!m,prepared,comparison,held:heldPair,example:info?.example});
 }
 window.VanishRoom={openingAnchors:rect=>photoStage.openingAnchors?.(rect)||null,inspect:()=>({...photoStage.inspect?.(),status:photoStatus,renderer:photoStage.inspect?.()?.renderer||'photo',progress,playing,mono:!!mono}),state:syncState,update(c,i,m,p){
  // The existing actual audio clock drives the single photo-screen renderer.
  // Returning false keeps studio.js as the sole playback RAF owner.
  if(clip!==c||mono!==m||playing!==p)syncState(c,i,m,p,$('preset').value);
- index=i;if(c&&m&&p&&pendingAutoCapture&&!heldPair&&hasMeaningfulInput(c,i))capturePair(c,i,presetKind,0,'exact');if(c)photoStage.update(c,i,m,p,heldPair?.index??null);return false;
+ index=i;if(c&&m&&p&&pendingAutoCapture&&!heldPair&&hasMeaningfulInput(c,i)){capturePair(c,i,presetKind,0,'exact');const analysis=window.VanishAudio?.inspect?.();convergence?.update({clip:c,index:i,mono:!!m,prepared:!!analysis?.prepared,comparison:!!analysis?.comparison,held:heldPair,example:analysis?.example});}if(c)photoStage.update(c,i,m,p,heldPair?.index??null);return false;
 }};
 let fixedM=0;
 function sample(keepM=false){

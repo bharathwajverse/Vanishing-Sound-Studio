@@ -25,3 +25,7 @@
 - Original procedural woven flax map `flax-woven.jpg`; photo-derived texture trial `flax-reference.jpg` rejected, archived source only.
 - `approved-background-study.jpg` is a crop x638–1672 y0–421 of the owner-approved original studio artwork; only rear room dressing, foreground objects and tabletop actually modeled. No complete photoreal 3D reconstruction claimed.
 - Six original MP3s, exact approved main photo, fonts and audio/math unchanged. Both scene modes use the same actual 960 aligned PCM screen and exact mathematical proof; no other sound.
+
+
+## V7.4 original room plate
+assets/studio-rear-v74.jpg is an original AI-generated rear-room texture created for this project, cropped/processed to 1440×740. It contains no foreground speaker or waveform monitor. The approved original foreground geometry and physically based CC0 material maps remain in use. This is a 3D foreground in a photographic rear environment, not a fully measured 3D reconstruction. The exact approved photo remains available as fallback.

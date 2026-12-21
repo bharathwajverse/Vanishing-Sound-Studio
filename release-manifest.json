@@ -1,6 +1,6 @@
 {
-  "version": "7.3.0",
-  "build_method": "Private genuine 3D default, Field Notes premium UI, source-wave title inscription, chromatic physical transmission, cached exact PMREM with fallback, approved photo explicit fallback. Original recordings and math preserved; no public changes.",
+  "version": "7.4.0",
+  "build_method": "Private cinematic creative reset: full-bleed genuine foreground 3D, original photographic rear environment, pressure-wave kinetic title, layered PCM-linked membranes, three responsive dark palettes and prepared same-recording convergence. Original recordings and math preserved. No public changes.",
   "media": [
     {
       "path": "tracks/01-perfect.mp3",
@@ -34,11 +34,6 @@
     }
   ],
   "dist_files": [
-    {
-      "path": "THIRD_PARTY_THREE_LICENSE.txt",
-      "bytes": 1081,
-      "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"
-    },
     {
       "path": "admission.css",
       "bytes": 14133,
@@ -85,6 +80,11 @@
       "sha256": "ebd7b3d95e3e2a4a421c97c394048452eb4ada866fb828c75f20e2a03fc21743"
     },
     {
+      "path": "assets/fonts/barlow-condensed-bold.ttf",
+      "bytes": 104316,
+      "sha256": "53550669f93c07de6221e051905462f862066459eb50148268b5628104a58a30"
+    },
+    {
       "path": "assets/fonts/OFL-Barlow.txt",
       "bytes": 4377,
       "sha256": "186d750eb496a4c17a76385f82be6aea2ac1cf2de074a811d63786cf374ea73f"
@@ -93,11 +93,6 @@
       "path": "assets/fonts/OFL-Space-Grotesk.txt",
       "bytes": 4402,
       "sha256": "c6dec685825f73b18c20926fddc65e8315642e12986f15db0699170940a09efc"
-    },
-    {
-      "path": "assets/fonts/barlow-condensed-bold.ttf",
-      "bytes": 104316,
-      "sha256": "53550669f93c07de6221e051905462f862066459eb50148268b5628104a58a30"
     },
     {
       "path": "assets/fonts/space-grotesk-bold.ttf",
@@ -113,6 +108,11 @@
       "path": "assets/room-pmrem.bin.gz",
       "bytes": 1200548,
       "sha256": "b822873a25bf245bff0ace5dbdd72fb63127cfda31595a07830dc86dec5a87a5"
+    },
+    {
+      "path": "assets/studio-rear-v74.jpg",
+      "bytes": 103584,
+      "sha256": "f062d390612fc6d16d15982cecf40de80ae6ea50ef9a6970b27a6a436db42757"
     },
     {
       "path": "assets/wood-albedo.jpg",
@@ -156,8 +156,8 @@
     },
     {
       "path": "entry-refinement.css",
-      "bytes": 53774,
-      "sha256": "2c8e98e7667aaa749e33d53b977e6776f4195d72b13fffe8aab4ddc9948cc6de"
+      "bytes": 61239,
+      "sha256": "faebc52d36e825d9dfb9008a57e394a754b1fa9227fd826c38e97569cdebc8f6"
     },
     {
       "path": "experience-interaction.css",
@@ -171,8 +171,8 @@
     },
     {
       "path": "field-notes.css",
-      "bytes": 15747,
-      "sha256": "d26845a392657e36ef4a87bd634cef43fc378f9ea919d8613ef9a159bf905487"
+      "bytes": 16715,
+      "sha256": "7409edb1e383d44c88eeeb229c61025fe12960345379916f12fdb4175bd3ba35"
     },
     {
       "path": "hero-plate.css",
@@ -181,8 +181,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 48294,
-      "sha256": "82b23016ea2d8338a4861b2db4f95bb455899c2827ca96093e49760427a79371"
+      "bytes": 48349,
+      "sha256": "ffa1e6fbf0515a35c7b4431b8f5522a413d6261585aae9eca41b0578ba33cce1"
     },
     {
       "path": "math-pair.js",
@@ -190,9 +190,14 @@
       "sha256": "4a3473403a138bbd819e3c8859b0e5600041c64cf7f5f67f5f09984562bcb407"
     },
     {
+      "path": "prepared-convergence.css",
+      "bytes": 3404,
+      "sha256": "e6d1af1ee45dfdbccc1893a827bb3948fb5c8bba98a1700c614a9d518a9c15be"
+    },
+    {
       "path": "press.bundle.js",
-      "bytes": 94695,
-      "sha256": "0c9b494494cc755cf5a96862736f10005f4f7fb42311a0ad1490c7d9632a0690"
+      "bytes": 111600,
+      "sha256": "6eaae7ad3c2a3f514ffdf30668568768f94958a6715cec21fad7a0093ab5d24f"
     },
     {
       "path": "proof-bridge.css",
@@ -201,8 +206,8 @@
     },
     {
       "path": "real-model.bundle.js",
-      "bytes": 781265,
-      "sha256": "0e74de1d888cf33becb0cdc57673b38f8f826e6bda543eeda375913001d31423"
+      "bytes": 781220,
+      "sha256": "a6f9db80ae60a17dc57f7c160daa7e0fdbd6ab3e639d51d0d402a29d39d5d181"
     },
     {
       "path": "real-model.css",
@@ -228,6 +233,41 @@
       "path": "theme.css",
       "bytes": 13091,
       "sha256": "4e6cd41afb4f8520603a90baec474748823b513b11f8757f52447db0df33e72e"
+    },
+    {
+      "path": "THIRD_PARTY_THREE_LICENSE.txt",
+      "bytes": 1081,
+      "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"
+    },
+    {
+      "path": "tracks/01-perfect.mp3",
+      "bytes": 6324068,
+      "sha256": "81777787b281c569e7259f84ad0d6fcba8ea88be06feb9fce44544a81916d875"
+    },
+    {
+      "path": "tracks/02-night-changes.mp3",
+      "bytes": 3371813,
+      "sha256": "ed442357ef29a61aaac2ba40fedd83457960bac3dd01f75cfe804b8ddc39f24a"
+    },
+    {
+      "path": "tracks/03-starboy.mp3",
+      "bytes": 3824757,
+      "sha256": "1c7819828371fcab542b72af618aae871d736953e8f195a8ab43f01b6008fecb"
+    },
+    {
+      "path": "tracks/04-heat-waves.mp3",
+      "bytes": 5734119,
+      "sha256": "f7f864cdc7ff0c7e0001999b944e8fe193f142bd590b9a0511cefd1fb1b9d69f"
+    },
+    {
+      "path": "tracks/05-believer.mp3",
+      "bytes": 4868943,
+      "sha256": "c265f38ac62a6596c0b2a36e45cbab3f280f8ec19b589abdda76ff57262c1673"
+    },
+    {
+      "path": "tracks/06-shape-of-you.mp3",
+      "bytes": 3774815,
+      "sha256": "165250d226e605445b51f704da39783788d79583bd5b6d190b688538bb332a6e"
     },
     {
       "path": "transport.js",

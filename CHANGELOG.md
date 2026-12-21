@@ -1,3 +1,9 @@
+# V7.4.0 — private cinematic creative reset (2026-12-21)
+
+- Replaced the rejected pale dashboard with a full-bleed dark multicolour studio, material-led 3D camera and layered flowing signal.
+- New pressure-wave kinetic title, reversible scroll and prepared-only exact PCM convergence chapter.
+- Preserved approved photo fallback, six supplied recordings, existing audio engine and mathematical implementation. Local candidate awaiting integrated native review and owner approval; no public release.
+
 ## 7.3.0 - Private real-studio revision
 - Owner chose genuine 3D and requested corrections to realism, entrance, waves and UI. No public deployment.
 - Refined real modeled walnut speaker, woven driver, fine grille, grounded fittings, improved exact approved rear-room derivative; removed duplicate background speakers. Chromatic shaded single transmission route and smoother scope art preserve exact PCM and cancellation.

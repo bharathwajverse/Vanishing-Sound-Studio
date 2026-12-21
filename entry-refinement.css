@@ -769,3 +769,115 @@ html[data-theme] .admission[data-intro-style="inscribed"] .admission__actions .a
   color:var(--scribe-mobile-ink)!important;border-color:var(--scribe-mobile-secondary)!important;
  }
 }
+/* V7.4 / PRESSURE EDITORIAL: solid type is physically unfolded by a travelling
+   pressure front. Lower cinema-safe edge remains connected to real cone and
+   scope; no poster or white dashboard. */
+html[data-theme] .admission[data-sequence="pressure"]{
+ --pressure-beat:0;--pressure-join:0;--pressure-ivory:#f6f0e5;
+ --pressure-glacier:#b7ddea;--pressure-copper:#e3ab83;--pressure-mint:#a6dec1;
+}
+html[data-theme] .admission[data-sequence="pressure"] .admission__register{
+ color:var(--pressure-ivory)!important;text-shadow:0 1px 8px #0009!important;border-color:#e8dec83c!important;
+}
+html[data-theme] .admission[data-sequence="pressure"] .admission__register .admission__identity b{color:var(--pressure-ivory)!important}
+html[data-theme] .admission[data-sequence="pressure"] .admission__inscription{
+ top:auto;bottom:13vh;left:5vw;right:5vw;width:90vw;gap:5px;color:var(--pressure-ivory)!important;
+ filter:drop-shadow(0 3px 12px #0b0b0a88);z-index:4;transform-origin:0 100%;
+ transform:translateY(calc(-12px * var(--pressure-join)));
+}
+html[data-theme] .admission[data-sequence="pressure"] .admission__inscribed-title{aspect-ratio:1320/160}
+html[data-theme] .admission[data-sequence="pressure"] .admission__glyph{
+ --glyph-p:clamp(0,calc(var(--inscribe)*5 - var(--glyph-offset)*4),1);
+ transform-box:fill-box;transform-origin:50% 55%;
+ transform:scaleY(calc(.035 + var(--glyph-p)*.965)) translateY(calc(20px * (1 - var(--glyph-p))));
+ fill:var(--pressure-ivory)!important;fill-opacity:clamp(0,calc(var(--glyph-p)*4),1);
+ stroke:var(--pressure-glacier)!important;stroke-width:1.4;stroke-dasharray:none;stroke-dashoffset:0;
+ stroke-opacity:calc(var(--glyph-p)*(1 - var(--glyph-p)) * 1.4);
+}
+html[data-theme] .admission[data-sequence="pressure"] .admission__glyph--row-0{fill:var(--pressure-copper)!important}
+html[data-theme] .admission[data-sequence="pressure"] .admission__glyph--row-2{fill:var(--pressure-glacier)!important}
+html[data-theme] .admission[data-sequence="pressure"] .admission__inscription-label,
+html[data-theme] .admission[data-sequence="pressure"] .admission__inscription-caption{
+ color:var(--pressure-ivory)!important;text-shadow:0 1px 8px #0009!important;
+}
+html[data-theme] .admission[data-sequence="pressure"] .admission__inscription-caption{font-size:clamp(12px,1.15vw,16px)}
+html[data-theme] .admission[data-sequence="pressure"] .admission__spectrum-line{width:clamp(68px,8vw,116px);height:2px}
+html[data-theme] .admission[data-sequence="pressure"] .admission__spectrum-line i:nth-child(1){background:var(--pressure-copper)}
+html[data-theme] .admission[data-sequence="pressure"] .admission__spectrum-line i:nth-child(2){background:var(--pressure-glacier)}
+html[data-theme] .admission[data-sequence="pressure"] .admission__spectrum-line i:nth-child(3){background:var(--pressure-mint)}
+html[data-theme] .admission[data-sequence="pressure"] .admission__spectrum-line i:nth-child(4){background:var(--pressure-ivory)}
+html[data-theme] .admission[data-sequence="pressure"] .admission__scroll-hint{
+ top:auto;bottom:4.8vh;color:var(--pressure-ivory)!important;text-shadow:0 1px 8px #0009!important;
+}
+html[data-theme] .admission[data-sequence="pressure"] .admission__scroll-hint span{color:var(--pressure-ivory)!important;border-color:#e8dec899!important}
+html[data-theme] .admission[data-sequence="pressure"][data-scroll-scrubbing="true"] .admission__inscription{
+ transform:translate3d(calc(-8px * var(--admission-scroll,0)),calc(-36px * var(--admission-scroll,0)),0)
+ scale(calc(1 - .44 * var(--admission-scroll,0)));opacity:calc(1 - min(1,1.65 * var(--admission-scroll,0)));
+}
+@media(max-width:760px) and (orientation:portrait){
+ html[data-theme] .admission[data-sequence="pressure"] .admission__inscription{
+  width:90vw;left:5vw;right:5vw;bottom:auto;top:calc(var(--opening-photo-bottom,calc(58px + 56.28vw)) + 18px);
+  gap:6px;filter:none;
+ }
+ html[data-theme] .admission[data-sequence="pressure"] .admission__inscribed-title{aspect-ratio:360/154}
+ html[data-theme] .admission[data-sequence="pressure"] .admission__scroll-hint{
+  top:min(calc(var(--opening-photo-bottom,calc(58px + 56.28vw)) + 38.5vw + 92px),calc(100svh - 130px));bottom:auto;
+ }
+}
+@media(max-height:520px) and (orientation:landscape){
+ html[data-theme] .admission[data-sequence="pressure"] .admission__inscription{bottom:15vh;left:5vw;right:5vw;width:90vw}
+}
+/* Admission and product scene share the same neutral dark field, including
+   portrait space outside the real camera raster. The actual canvas/photo
+   remains unaltered and there is no image tint. */
+html[data-theme][data-admission="active"] .journey .stage,
+html[data-theme][data-admission="active"] .journey .world .approved-hero-plate{
+ background:#171b1e!important;
+}
+@media(min-width:761px) and (min-height:541px){
+ html[data-theme] .admission[data-sequence="pressure"][data-scroll-scrubbing="true"] .admission__inscription{
+  transform:translate3d(calc(-8px * var(--admission-scroll,0)),calc(-42vh * var(--admission-scroll,0)),0)
+    scale(calc(1 - .62 * var(--admission-scroll,0)));
+  opacity:calc(1 - min(1,1.3 * var(--admission-scroll,0)));
+ }
+}
+/* The pressure band rises as it forms. Settle above the important cone and
+   analyzer instead of permanently covering their lower faces. */
+@media(min-width:761px) and (min-height:541px){
+ html[data-theme] .admission[data-sequence="pressure"] .admission__inscription{
+  bottom:auto;top:calc(66vh - 53vh * var(--pressure-join));left:5vw;right:5vw;width:90vw;
+  transform:scale(calc(1 - .43 * var(--pressure-join)));transform-origin:0 0;
+ }
+ html[data-theme] .admission[data-sequence="pressure"][data-scroll-scrubbing="true"] .admission__inscription{
+  transform:translate3d(calc(0vw * var(--admission-scroll,0)),calc(6vh * var(--admission-scroll,0)),0)
+   scale(calc(.57 - .23 * var(--admission-scroll,0)));
+  opacity:calc(1 - min(1,1.3 * var(--admission-scroll,0)));
+ }
+}
+html[data-theme] .admission[data-sequence="pressure"] .preparation-spectrum{
+ background:transparent;color:var(--pressure-ivory);box-shadow:none;isolation:isolate;border:0
+}
+html[data-theme] .admission[data-sequence="pressure"] .preparation-spectrum::before{display:none}
+html[data-theme] .admission[data-sequence="pressure"] .preparation-spectrum__rail{
+ background:transparent;color:var(--pressure-ivory);border-top:1px solid #f6f0e54a;
+}
+html[data-theme] .admission[data-sequence="pressure"] .preparation-spectrum__bands{
+ width:22%;height:2px;gap:3px;margin-left:14px
+}
+html[data-theme] .admission[data-sequence="pressure"] .preparation-spectrum svg path:nth-child(1){stroke:#e3ab83}
+html[data-theme] .admission[data-sequence="pressure"] .preparation-spectrum svg path:nth-child(2){stroke:#b7ddea}
+html[data-theme] .admission[data-sequence="pressure"] .preparation-spectrum svg path:nth-child(3){stroke:#a6dec1}
+
+/* New V7.4 model occupies right half. Preserve actual text size while the
+   title SVG itself compresses into the top-left safe zone. */
+@media(min-width:761px) and (min-height:541px){
+ html[data-theme] .admission[data-sequence="pressure"] .admission__inscription{
+  width:calc(90vw - 62vw * var(--pressure-join));right:auto;
+  transform:none;transform-origin:0 0;
+ }
+ html[data-theme] .admission[data-sequence="pressure"][data-scroll-scrubbing="true"] .admission__inscription{
+  width:calc(28vw + 3vw * var(--admission-scroll,0));
+  transform:translateY(calc(6vh * var(--admission-scroll,0)));
+  opacity:calc(1 - min(1,1.3 * var(--admission-scroll,0)));
+ }
+}
