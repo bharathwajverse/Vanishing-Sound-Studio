@@ -35,3 +35,4 @@
 
 *.gz binary
 /field-notes.css text eol=lf
+/prepared-convergence.css text eol=lf
