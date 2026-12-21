@@ -201,8 +201,8 @@
     },
     {
       "path": "real-model.bundle.js",
-      "bytes": 781062,
-      "sha256": "c1508336372d305fa5738379f3e564f8104701984b8f9614d5d52a88b7ffc52e"
+      "bytes": 781265,
+      "sha256": "0e74de1d888cf33becb0cdc57673b38f8f826e6bda543eeda375913001d31423"
     },
     {
       "path": "real-model.css",
