@@ -1,6 +1,10 @@
+import {bootTheme} from './theme.mjs';
 import {loadRealMaterials} from './real-materials.mjs';
 import {mountStudioEnvironment} from './studio-environment.mjs';
-import {createPrecisionScope} from './precision-scope.mjs';
+import {createPrecisionScope,SCOPE_HOUSING_BOUNDS as B} from './precision-scope.mjs';
+import {mountScopeHardware} from './scope-hardware.mjs';
+import {fitScopeFrame} from './scope-layout.mjs';
+import {mountSampleBridge} from './sample-bridge.mjs';
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mountRiggedMonitor} from './rigged-monitor/rigged-monitor-graphite.mjs';
@@ -30,18 +34,21 @@ export function continuityPose(p){
 export function mountPressWorld(container,{onStatus=()=>{}}={}){
  const empty={update(){},journey(){},replay(){},skip(){},dispose(){},inspect(){return {status:'fallback'};}};
  let renderer;try{renderer=new T.WebGLRenderer({alpha:true,antialias:true});}catch{onStatus('fallback');return empty;}
- const entryColor=new T.Color(0x394247);const scene=new T.Scene(), ivory=new T.Color('#454c50'), slate=new T.Color('#30383b'), warmStone=new T.Color('#81796c'), coldStone=new T.Color('#3a3732'), photo=new T.Group(), plots=new T.Group(), object=new T.Group();scene.add(photo,plots);photo.add(object);plots.position.x=7.35;scene.background=ivory.clone();scene.fog=new T.Fog(ivory.clone(),17,45);plots.add(new T.HemisphereLight(0xe4efff,0x606148,1.65));const railKey=new T.DirectionalLight(0xfff1df,2.05);railKey.position.set(-4,6,2);const rim=new T.DirectionalLight(0xc4dcff,1.4);rim.position.set(4,.5,-3);plots.add(railKey,rim);
+ const theme=bootTheme(),entryColor=new T.Color(theme.entry);const scene=new T.Scene(), ivory=new T.Color(theme.back), slate=new T.Color(theme.deep), warmStone=new T.Color('#81796c'), coldStone=new T.Color('#3a3732'), photo=new T.Group(), plots=new T.Group(), object=new T.Group();scene.add(photo,plots);photo.add(object);plots.position.x=7.35;scene.background=ivory.clone();scene.fog=new T.Fog(ivory.clone(),17,45);// Local pools, rather than world-wide directional fill, keep the room behind the product.
+ const railKey=new T.SpotLight(0xfff5eb,110,11,.62,.88,2);railKey.position.set(-1.6,5.2,5.4);railKey.target.position.set(0,0,.1);const rim=new T.SpotLight(theme.rim,34,7,.62,.80,2);rim.position.set(3.3,2.8,-1.8);rim.target.position.set(.8,.3,.2);plots.add(railKey,railKey.target,rim,rim.target);
  const cam=new T.PerspectiveCamera(35,1,.05,75);
  renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.03;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;renderer.domElement.setAttribute('aria-hidden','true');container.prepend(renderer.domElement);
- const scans=loadRealMaterials(T,()=>{renderer.shadowMap.needsUpdate=true;wake()});const architecture=mountStudioEnvironment({T,scene,scannedMaps:scans.room});const floor=architecture.floor;
- const key=new T.DirectionalLight(0xfff1e1,1.95), fill=new T.HemisphereLight(0xdce6ea,0x515558,.52);
- key.position.set(-3.4,6,4.4);key.castShadow=true;key.shadow.mapSize.set(1024,1024);
- Object.assign(key.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:.5,far:18});
+ const scans=loadRealMaterials(T,()=>{renderer.shadowMap.needsUpdate=true;wake()});const architecture=mountStudioEnvironment({T,scene,scannedMaps:scans.room,theme,onChange:()=>{renderer.shadowMap.needsUpdate=true;wake()}});const floor=architecture.floor;
+ const key=new T.SpotLight(0xfff6ec,140,12,.66,.84,2), fill=new T.HemisphereLight(0xe8ecf2,0x373d43,.21);
+ key.position.set(-3.3,4.2,5.0);key.target.position.set(0,.10,.45);key.castShadow=true;key.shadow.mapSize.set(1024,1024);
+ Object.assign(key.shadow.camera,{near:.5,far:12});
  key.shadow.bias=-.0003;key.shadow.normalBias=.018;key.shadow.radius=3;
- photo.add(key,fill);scene.environmentIntensity=.65;
+ photo.add(key,key.target,fill);scene.environmentIntensity=.25;
  // A constrained grazing source reveals cone, rolled rubber and tweeter detail without washing the veneer.
- const detailLight=new T.SpotLight(0xe4effa,3.0,7,.62,.88,2);
- detailLight.position.set(-1.6,1.6,3.2);detailLight.target.position.set(0,.13,.68);photo.add(detailLight,detailLight.target);
+ const detailLight=new T.SpotLight(theme.rim,26,8,.58,.8,2);
+ detailLight.position.set(2.8,2.3,-.9);detailLight.target.position.set(.47,.34,.48);photo.add(detailLight,detailLight.target);
+ // Neutral frontal bounce reveals detail in the cone without making the wall brightly colored.
+ const coneFill=new T.SpotLight(0xe9edf1,19,6,.54,.93,2);coneFill.position.set(.3,-.15,3.25);coneFill.target.position.set(0,-.25,.74);photo.add(coneFill,coneFill.target);
 
  let env=null;
  new HDRLoader().load(lightProbe, tex=>{
@@ -50,31 +57,61 @@ export function mountPressWorld(container,{onStatus=()=>{}}={}){
   finally{tex.dispose();wake();}
  },undefined,()=>wake());
  const shadowCan=document.createElement('canvas');shadowCan.width=shadowCan.height=128;const ctx=shadowCan.getContext('2d');let shadow;
- if(ctx){const g=ctx.createRadialGradient(64,64,6,64,64,62);g.addColorStop(0,'rgba(41,26,16,.34)');g.addColorStop(.52,'rgba(41,26,16,.18)');g.addColorStop(1,'rgba(41,26,16,0)');ctx.fillStyle=g;ctx.fillRect(0,0,128,128);
- const tex=new T.CanvasTexture(shadowCan);shadow=new T.Mesh(new T.PlaneGeometry(4.35,3.35),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.set(.13,-1.523,.27);photo.add(shadow);}
- const pedestal=new T.Mesh(new RoundedBoxGeometry(2.12,.14,2.06,4,.04),new T.MeshPhysicalMaterial({color:0x3d3c37,metalness:.30,roughness:.67,clearcoat:.10,clearcoatRoughness:.72}));
+ if(ctx){const g=ctx.createRadialGradient(64,64,6,64,64,62);g.addColorStop(0,'rgba(9,12,14,.55)');g.addColorStop(.52,'rgba(9,12,14,.20)');g.addColorStop(1,'rgba(41,26,16,0)');ctx.fillStyle=g;ctx.fillRect(0,0,128,128);
+ const tex=new T.CanvasTexture(shadowCan);shadow=new T.Mesh(new T.PlaneGeometry(3.25,2.8),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.set(.13,-1.523,.27);photo.add(shadow);}
+ const pedestal=new T.Mesh(new RoundedBoxGeometry(2.12,.14,2.06,4,.04),new T.MeshPhysicalMaterial({color:0x303438,metalness:.20,roughness:.60,clearcoat:.10,clearcoatRoughness:.72}));
  pedestal.position.set(.03,-1.447,.03);pedestal.castShadow=pedestal.receiveShadow=true;photo.add(pedestal);
  // Grounded rear connector and cable ending in a recessed worktop grommet.
  const plugMat=new T.MeshStandardMaterial({color:0x24282a,roughness:.78});
  const jack=new T.Mesh(new T.CylinderGeometry(.065,.065,.14,24),plugMat);
- jack.rotation.x=Math.PI/2;jack.position.set(.29,-.77,-.82);object.add(jack);
- const cablePath=new T.CatmullRomCurve3([new T.Vector3(.29,-.77,-.89),new T.Vector3(.34,-1.03,-1.02),new T.Vector3(.45,-1.42,-1.18),new T.Vector3(.65,-1.499,-1.48),new T.Vector3(.88,-1.499,-2.20),new T.Vector3(1.12,-1.499,-3.05),new T.Vector3(1.12,-1.57,-3.18)]);
+ jack.rotation.x=Math.PI/2;jack.position.set(.133,-.730,-.869);object.add(jack);
+ const cablePath=new T.CatmullRomCurve3([new T.Vector3(.133,-.730,-.939),new T.Vector3(.23,-1.03,-1.05),new T.Vector3(.45,-1.42,-1.18),new T.Vector3(.65,-1.499,-1.48),new T.Vector3(.88,-1.499,-2.20),new T.Vector3(1.12,-1.499,-3.05),new T.Vector3(1.12,-1.57,-3.18)]);
  const cable=new T.Mesh(new T.TubeGeometry(cablePath,46,.023,8,false),plugMat);cable.castShadow=true;object.add(cable);
  const grommet=new T.Mesh(new T.CylinderGeometry(.105,.105,.021,28),plugMat);grommet.position.set(1.12,-1.522,-3.18);object.add(grommet);
- let observer=null, glb=null,dead=false,ready=false,width=0,height=0,frame=0,target=0,scripted=false,p=0,fold=0,mode=false,clip=null,index=0,playing=false,entry=window.OpeningClock.elapsed(performance.now()),entrySkipped=false,entryRequested=false;
+ let observer=null, glb=null,dead=false,ready=false,width=0,height=0,frame=0,target=0,scripted=false,p=0,fold=0,mode=false,clip=null,index=0,heldIndex=null,playing=false,entry=window.OpeningClock.elapsed(performance.now()),entrySkipped=false,entryRequested=false;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ // Measure only on resize/content-size changes, never per frame. The DOM console
+ // remains independent of the camera and its visual labels stay readable.
+ const stage=container.closest('.stage'),journey=container.closest('.journey'),chapterCopy=stage?.querySelector('.chapter-copy'),dock=stage?.querySelector('.console'),mast=document.querySelector('.mast');
+ let safeFrame=null,scopeLayoutObserver=null,scopeBounds=null,currentSafeFrame=null,safeAnimating=false,layoutSize='';
+ function centerComposition(w,h){return innerWidth>=1100&&innerHeight>=740&&journey?.dataset.phase==='2'&&journey?.dataset.listeningMode==='mono';}
+ function measureScopeFrame(){
+  const w=container.clientWidth,h=container.clientHeight;
+  const narrow=w/h<=1.05,margin=Math.max(16,Math.min(32,w*.022));
+  // offsetTop/Left are stable even while the console translates in/out.
+  const centered=centerComposition(w,h);
+  const top=Math.max((mast?.offsetHeight||56)+margin,centered?(chapterCopy?.offsetTop||88)+(chapterCopy?.offsetHeight||100)+margin:0);
+  const bottom=Math.min(h-margin,narrow?(chapterCopy?.offsetTop||h*.40)-margin:(dock?.offsetTop||h*.70)-margin);
+  const left=narrow||centered?margin:Math.max(margin,(chapterCopy?.offsetLeft||w*.05)+(chapterCopy?.offsetWidth||w*.25)+margin);
+  const right=w-margin;
+  safeFrame={left,top,right,bottom:Math.max(top+60,bottom),maxZoom:centered?1.28:1,centered};
+  const size=w+'x'+h;if(!currentSafeFrame||layoutSize!==size){currentSafeFrame={...safeFrame};layoutSize=size;}
+ }
+ const corners=Array.from({length:8},(_,i)=>new T.Vector3(i&1?B.maxX:B.minX,i&2?B.maxY:B.minY,i&4?B.maxZ:B.minZ));
+ const projected=new T.Vector3();
+ function projectedHousing(w,h){
+  panel.updateWorldMatrix(true,false);cam.updateMatrixWorld();
+  const rect={left:Infinity,right:-Infinity,top:Infinity,bottom:-Infinity};
+  for(const point of corners){projected.copy(point).applyMatrix4(panel.matrixWorld).project(cam);const x=(projected.x+1)*w/2,y=(1-projected.y)*h/2;rect.left=Math.min(rect.left,x);rect.right=Math.max(rect.right,x);rect.top=Math.min(rect.top,y);rect.bottom=Math.max(rect.bottom,y);}
+  return rect;
+ }
+ function frameScope(w,h,p,dt){
+  if(cam.view?.enabled)cam.clearViewOffset();if(cam.zoom!==1){cam.zoom=1;cam.updateProjectionMatrix();}
+  if(safeFrame?.centered!==centerComposition(w,h))measureScopeFrame();
+  if(!safeFrame||p<=.49){scopeBounds=null;safeAnimating=false;if(safeFrame)currentSafeFrame={...safeFrame};return;}
+  safeAnimating=false;const s=reduced.matches?1:1-Math.exp(-Math.min(.06,Math.max(.003,dt))*12);
+  for(const key of ['left','right','top','bottom','maxZoom']){const delta=safeFrame[key]-currentSafeFrame[key],epsilon=key==='maxZoom'?.003:.5;if(Math.abs(delta)>epsilon){currentSafeFrame[key]+=delta*s;safeAnimating=true;}else currentSafeFrame[key]=safeFrame[key];}
+  // During the approach the physical object may start outside the view. Only
+  // frame the full instrument once its arrival begins, avoiding a cut/teleport.
+  const raw=projectedHousing(w,h),fit=fitScopeFrame({width:w,height:h,bounds:raw,safe:currentSafeFrame,weight:ease(.49,.59,p),maxZoom:currentSafeFrame.maxZoom});
+  cam.zoom=fit.zoom;cam.setViewOffset(w,h,fit.offsetX,fit.offsetY,w,h);scopeBounds=projectedHousing(w,h);
+ }
+
  // An actual three-dimensional analyzer mounted on the same stone floor.
  const panel=new T.Group();plots.add(panel);
- const housing=new T.Mesh(new RoundedBoxGeometry(7.70,2.70,.34,5,.10),new T.MeshStandardMaterial({color:0x302e2b,roughness:.54,metalness:.26}));housing.castShadow=true;housing.receiveShadow=true;panel.add(housing);
- const bezel=new T.Mesh(new RoundedBoxGeometry(7.47,2.47,.13,4,.07),new T.MeshPhysicalMaterial({color:0x49433b,roughness:.46,metalness:.35,clearcoat:.1}));bezel.position.z=.17;panel.add(bezel);
- const screen=new T.Mesh(new RoundedBoxGeometry(7.22,2.22,.075,4,.045),new T.MeshStandardMaterial({color:0x142022,roughness:.78,metalness:.03}));screen.position.z=.247;panel.add(screen);
- // Actual flush display texture: chronological 20-ms window, shared amplitude scale.
- const scope=createPrecisionScope(T);panel.add(scope.screen);
- const glass=new T.Mesh(new RoundedBoxGeometry(7.17,2.20,.025,4,.032),new T.MeshPhysicalMaterial({color:0x263d42,transparent:true,opacity:.040,metalness:.12,roughness:.19,clearcoat:.3,depthWrite:false}));
- glass.position.z=.319;panel.add(glass);
- // Support rail gives the display believable floor contact.
- const support=new T.Mesh(new RoundedBoxGeometry(7.33,.18,.49,4,.055),new T.MeshStandardMaterial({color:0x37342e,roughness:.78,metalness:.08}));support.position.set(0,-1.44,-.04);support.castShadow=true;support.receiveShadow=true;panel.add(support);
- for(const xx of [-2.8,2.8]){const foot=new T.Mesh(new RoundedBoxGeometry(.38,.15,.74,4,.045),new T.MeshStandardMaterial({color:0x252420,roughness:.85}));foot.position.set(xx,-1.45,-.1);foot.castShadow=true;panel.add(foot);}
+ const scopeHardware=mountScopeHardware(T,RoundedBoxGeometry,panel);
+ const scope=createPrecisionScope(T);panel.add(scope.screen);const sampleBridge=mountSampleBridge(T,scene,object,panel,()=>rig.group);
+ const volumeControl=document.getElementById('volume');const refreshVolume=()=>wake();volumeControl?.addEventListener('input',refreshVolume);
  function error(){if(dead)return;dead=true;cancelAnimationFrame(frame);renderer.domElement.remove();onStatus('fallback');}
  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();error();});
  const rig=mountRiggedMonitor({T,onError:error,scannedMaps:scans.rig});object.add(rig.group);
@@ -91,14 +128,14 @@ export function mountPressWorld(container,{onStatus=()=>{}}={}){
   if(playing&&!instant&&typeof window.VanishAudio?.readIndex==='function')index=window.VanishAudio.readIndex();
   rig.update(clip,index,mode,playing,dt,instant);
   const damping=1-Math.exp(-Math.min(.06,Math.max(.002,dt))*10.8);p=instant||scripted?target:p+(target-p)*damping;fold=instant?Number(mode):fold+(Number(mode)-fold)*damping;
-  if(Math.abs(target-p)<.0005)p=target;
+  if(Math.abs(target-p)<.0005)p=target;if(Math.abs(Number(mode)-fold)<.001)fold=Number(mode);
   const enter=ease(150,3150,(window.OpeningClock.elapsed(t)-entry)), mood=.52*ease(.32,.65,p);
   const intro=instant||p>.025?0:1-enter;
   scene.background.copy(ivory).lerp(slate,mood).lerp(entryColor,intro*.22);
   if(Math.abs(intro-lastIntro)>.025||lastIntro<0||intro===0&&lastIntro!==0){renderer.shadowMap.needsUpdate=true;lastIntro=intro;}
   scene.fog.color.copy(scene.background);
   architecture.update(p);
-  detailLight.intensity=3.0*(1-ease(.38,.61,p));key.intensity=lerp(2.15,.86,mood)*(1-intro*.10);fill.intensity=lerp(.65,.40,mood)*(1-intro*.12);key.position.set(-3.4-intro*.55,6-intro*.45,4.4+intro*.48);
+  const bench=1-ease(.36,.63,p);detailLight.intensity=26*bench;coneFill.intensity=19*bench;key.intensity=140*(.25+.75*bench)*(1-intro*.10);fill.intensity=lerp(.21,.16,mood);key.position.set(-3.3-intro*.55,4.2-intro*.45,5+intro*.48);
   const pose=continuityPose(p);
   if(intro>0){
    const q=1-intro, arc=Math.sin(Math.PI*q);
@@ -115,24 +152,29 @@ export function mountPressWorld(container,{onStatus=()=>{}}={}){
   pose.camera[2]+=(narrow?1.15:1.45)*ease(.40,.66,p);const ratio=w/h,fov=narrow?47:39;if(cam.aspect!==ratio||cam.fov!==fov){cam.aspect=ratio;cam.fov=fov;cam.updateProjectionMatrix();}
   cam.position.set(...pose.camera);cam.lookAt(...pose.aim);
   object.rotation.y=-.055;
+  frameScope(w,h,p,dt);
   if(shadow)shadow.material.opacity=.68;
   const reveal=ease(.40,.60,p);
   panel.visible=p>.21;
-  railKey.intensity=.23+.91*reveal;rim.intensity=.13+.46*reveal;
+  const lightScale=plots.scale.x/.83;railKey.intensity=110*reveal*lightScale*lightScale;rim.intensity=34*reveal*lightScale*lightScale;railKey.distance=11*lightScale;rim.distance=7*lightScale;
   if(panel.visible&&clip?.L?.length){
-   scope.update(clip,index,mode,t);
+   scope.update(clip,index,mode,t,false,w<=760,fold,heldIndex);
+   scopeHardware.update(clip,scope.inspect().index??index,mode,playing,Number(volumeControl?.value??45)/100,dt);
   }
+  // A single rendered sample index across the moving paths and texture, so the
+  // newest markers cannot jump to a different waveform at the physical handoff.
+  sampleBridge.update(clip,panel.visible?(scope.inspect().index??index):index,p,{reduced:instant,compact:w<=760});
   try{
    renderer.autoClear=true;renderer.render(scene,cam);
-   if(glb&&!ready){onStatus('webgl');ready=true;}
+   if(glb&&architecture.isReady()&&!ready){ready=true;onStatus('webgl');}
   }catch{error();return;}
-  if((playing&&!instant)||Math.abs(target-p)>.00051||Math.abs(Number(mode)-fold)>.001||(!instant&&p<.025&&!window.OpeningClock.isPaused()&&(window.OpeningClock.elapsed(t)-entry)<3350)||(!instant&&!playing&&Math.abs(rig.inspect().axialMeters)>1e-7))wake();
+  if(safeAnimating||(playing&&!instant)||Math.abs(target-p)>.00051||Math.abs(Number(mode)-fold)>.001||(!instant&&Number.isFinite(entry)&&p<.025&&!window.OpeningClock.isPaused()&&(window.OpeningClock.elapsed(t)-entry)<3350)||(!instant&&!playing&&Math.abs(rig.inspect().axialMeters)>1e-7))wake();
  }
- function resize(){viewW=Math.max(1,Math.round(container.clientWidth));viewH=Math.max(1,Math.round(container.clientHeight));wake();}
- if(typeof ResizeObserver!=='undefined'){observer=new ResizeObserver(resize);observer.observe(container);}
+ function resize(){viewW=Math.max(1,Math.round(container.clientWidth));viewH=Math.max(1,Math.round(container.clientHeight));measureScopeFrame();wake();}
+ if(typeof ResizeObserver!=='undefined'){observer=new ResizeObserver(resize);observer.observe(container);scopeLayoutObserver=new ResizeObserver(()=>{measureScopeFrame();wake();});for(const element of [chapterCopy,dock,mast])if(element)scopeLayoutObserver.observe(element);}
  else window.addEventListener('resize',resize);
  reduced.addEventListener('change',wake);
- wake();
- return {update(c,i,m,a){clip=c;index=Math.trunc(i)||0;mode=!!m;playing=!!a;wake();},journey(x,drive=false){target=Math.max(0,Math.min(1,Number(x)||0));scripted=drive;wake();},replay(){entrySkipped=false;entryRequested=true;entry=window.OpeningClock.elapsed(performance.now());target=0;wake();},skip(){entrySkipped=true;entry=-Infinity;wake();},inspect(){return {progress:p,target,fold,playing,status:dead?'fallback':ready?'webgl':'loading',width,height};},dispose(){dead=true;unsubscribe();observer?.disconnect();window.removeEventListener('resize',resize);reduced.removeEventListener('change',wake);cancelAnimationFrame(frame);architecture.dispose();scope.dispose();scans.dispose();scene.traverse(o=>{o.geometry?.dispose();const ms=Array.isArray(o.material)?o.material:[o.material];for(const m of ms)if(m){for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose();}});env?.dispose();rig.dispose();renderer.dispose();renderer.domElement.remove();}};
+ measureScopeFrame();wake();
+ return {update(c,i,m,a,h=null){clip=c;index=Math.trunc(i)||0;heldIndex=Number.isInteger(h)?h:null;mode=!!m;playing=!!a;wake();},journey(x,drive=false){target=Math.max(0,Math.min(1,Number(x)||0));scripted=drive;wake();},prepareEntry(){entrySkipped=false;entryRequested=true;entry=Infinity;target=0;wake();},replay(){entrySkipped=false;entryRequested=true;entry=window.OpeningClock.elapsed(performance.now());target=0;wake();},skip(){entrySkipped=true;entry=-Infinity;wake();},inspect(){return {progress:p,target,fold,playing,status:dead?'fallback':ready?'webgl':'loading',width,height,scopeBounds,safeFrame,currentSafeFrame,scope:scope.inspect(),hardware:scopeHardware.inspect()};},dispose(){dead=true;unsubscribe();observer?.disconnect();scopeLayoutObserver?.disconnect();window.removeEventListener('resize',resize);reduced.removeEventListener('change',wake);cancelAnimationFrame(frame);architecture.dispose();sampleBridge.dispose();scope.dispose();scopeHardware.dispose();volumeControl?.removeEventListener('input',refreshVolume);scans.dispose();scene.traverse(o=>{o.geometry?.dispose();const ms=Array.isArray(o.material)?o.material:[o.material];for(const m of ms)if(m){for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose();}});env?.dispose();rig.dispose();renderer.dispose();renderer.domElement.remove();}};
 }
 

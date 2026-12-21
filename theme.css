@@ -1,0 +1,119 @@
+/* Material-led design systems. The live instrument keeps its own channel colors. */
+:root,[data-theme="analog"]{--room:#191A17;--panel:#292B25;--secondary:#DFD6C2;--accent:#F0B965;--text:#F8F4EA;--muted:#C4BDB0;--border:#858478;--ambient:#383A35}
+[data-theme="mineral"]{--room:#111D22;--panel:#26373B;--secondary:#BACFD2;--accent:#FF987D;--text:#F3F8F7;--muted:#B0C1C2;--border:#819596;--ambient:#354044}
+[data-theme="archive"]{--room:#22251F;--panel:#363B33;--secondary:#E5D7C1;--accent:#98C5B1;--text:#F8F4EC;--muted:#C6C2B6;--border:#92978C;--ambient:#464741}
+html[data-theme]{--paper:var(--room);--ink:var(--text);--orange:var(--secondary);--light:var(--text);--line:var(--border);--channel-left:#e4b997;--channel-right:#a9d0fa;--channel-output:#c4f5d8;background:var(--room);color:var(--text);color-scheme:dark;font-family:Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased}
+html[data-theme][data-admission="booting"],html[data-theme][data-admission="booting"] body::before{background:var(--room);color:var(--text)}
+html[data-theme] .mast{background:color-mix(in srgb,var(--room) 96%,transparent);color:var(--text);border-color:var(--border)}
+html[data-theme] .mast .brand-small,html[data-theme] .mast nav a,html[data-theme] .mast .replay-admission,html[data-theme] .mast .edition{color:var(--text)}
+html[data-theme] .mast nav a[aria-current]{border-color:var(--secondary);text-decoration:underline;text-underline-offset:.35em}
+html[data-theme] .mark span{color:var(--secondary)}
+html[data-theme] .mast .replay-admission{background:transparent;border-color:var(--border)}
+html[data-theme] .journey{--stage-fill:var(--ambient);--stage-ink:var(--text)}
+html[data-theme] .journey .stage{background:color-mix(in srgb,var(--ambient) calc((1 - var(--dark,0))*100%),var(--room));color:var(--text)}
+html[data-theme] .journey[data-phase="0"] .stage::after,html[data-theme] .journey[data-phase="0"]:not([data-renderer="webgl"]) .stage::after{background:linear-gradient(90deg,color-mix(in srgb,var(--room) 90%,transparent) 0%,color-mix(in srgb,var(--room) 42%,transparent) 30%,transparent 55%)}
+html[data-theme] .journey:not([data-phase="0"]) .stage::after{background:linear-gradient(90deg,color-mix(in srgb,var(--room) 90%,transparent),color-mix(in srgb,var(--room) 34%,transparent) 26%,transparent 46%)}
+html[data-theme] .hero-lettering{color:color-mix(in srgb,var(--text) 12%,transparent)}
+html[data-theme] .hero-lettering small{color:var(--muted)}
+html[data-theme] .journey .chapter-copy,html[data-theme] .journey .chapter-copy h1,html[data-theme] .journey .chapter-copy>p:not(.eyebrow),html[data-theme] .journey .start-listen{color:var(--text)!important;text-shadow:0 2px 12px var(--room)}
+html[data-theme] .journey .chapter-copy .eyebrow,html[data-theme] .journey[data-phase="0"]:not([data-renderer="webgl"]) .chapter-copy .eyebrow{color:var(--secondary)!important}
+html[data-theme] .chapter-copy h1{font-weight:800;letter-spacing:-.055em;line-height:.95}
+html[data-theme] .chapter-copy>p:not(.eyebrow){line-height:1.45}
+html[data-theme] .chapter-copy .eyebrow{font-size:12px;letter-spacing:.09em}
+html[data-theme] .journey .hero-action,html[data-theme] .journey .hero-action:hover,html[data-theme] .journey .hero-action:focus-visible,html[data-theme] .paper .return{background:var(--accent)!important;color:var(--room)!important;border-color:var(--accent)}
+html[data-theme] .journey .hero-action:hover,html[data-theme] .paper .return:hover{box-shadow:0 0 0 1px var(--room),0 0 0 3px var(--secondary)}
+html[data-theme] .start-listen,html[data-theme] .skip-intro{background:var(--room)!important;border-color:var(--border)!important;color:var(--text)!important}
+html[data-theme] .journey .object-tag,html[data-theme] .journey .object-tag span:last-child,html[data-theme] .stage-index{color:var(--muted)}
+html[data-theme] .stage-index{border-color:var(--border)}
+html[data-theme] .meter-track{background:var(--panel)}
+html[data-theme] .meter-track b{background:var(--secondary)}
+html[data-theme] .journey .poster-credit{background:var(--room);color:var(--muted)}
+html[data-theme] .poster{mix-blend-mode:normal}
+html[data-theme] .fallback img{mask-image:linear-gradient(90deg,transparent 0%,#000 20%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 20%)}
+html[data-theme] .journey .console{background:var(--panel);color:var(--text);border-color:var(--border);box-shadow:0 18px 36px #0007}
+html[data-theme] .console-top{border-color:var(--border)}
+html[data-theme] .console-caption small,html[data-theme] .rms small,html[data-theme] .read-row,html[data-theme] .preset-label,html[data-theme] .volume-label{color:var(--muted)}
+html[data-theme] .stage-key .left{background:var(--channel-left)}
+html[data-theme] .stage-key .right{background:var(--channel-right)}
+html[data-theme] .stage-key .output,html[data-theme] .rms strong,html[data-theme] .read-row #held-pair{color:var(--channel-output)}
+html[data-theme] .stage-key .output{background:var(--channel-output)}
+html[data-theme] .dock button,html[data-theme] .dock .play,html[data-theme] .preset-label select{background:var(--room);color:var(--text);border-color:var(--border)}
+html[data-theme] .console .switch button[aria-pressed="true"]{background:var(--room);color:var(--secondary);border-color:var(--secondary);box-shadow:inset 0 -2px var(--secondary);text-decoration:underline;text-underline-offset:.23em}
+html[data-theme] input[type="range"]{accent-color:var(--secondary)}
+html[data-theme] .paper{background:var(--room);color:var(--text)}
+html[data-theme] .paper .eyebrow,html[data-theme] .paper h2 em,html[data-theme] .studio-context figcaption>span{color:var(--secondary)}
+html[data-theme] .paper h2{font-weight:800;letter-spacing:-.075em}
+html[data-theme] .paper .small,html[data-theme] .studio-context small,html[data-theme] footer{color:var(--muted)}
+html[data-theme] .proof-index,html[data-theme] .proof-grid,html[data-theme] .math-details article,html[data-theme] .paper details,html[data-theme] .null-family,html[data-theme] .equation,html[data-theme] .fixtures button{border-color:var(--border)}
+html[data-theme] .diagram,html[data-theme] .studio-context,html[data-theme] .paper pre{background:var(--panel);color:var(--text)}
+html[data-theme] .studio-context figcaption p{color:var(--text)}
+html[data-theme] .equation strong{color:var(--channel-output)}
+html[data-theme] .diagram svg path[stroke="#c8c2b7"]{stroke:var(--border)}
+html[data-theme] .diagram svg path[stroke="#658378"]{stroke:var(--channel-output)}
+html[data-theme] .diagram svg path[stroke="#a46a47"]{stroke:var(--channel-left)}
+html[data-theme] #projection{stroke:var(--muted)}
+html[data-theme] #inputDot{fill:var(--channel-left);stroke:var(--room);stroke-width:1.5}
+html[data-theme] #outputDot{fill:var(--channel-output);stroke:var(--room);stroke-width:1.5}
+html[data-theme] .diagram svg text{fill:var(--text)}
+html[data-theme] .diagram svg text[fill="#2d6f60"]{fill:var(--channel-output)}
+html[data-theme] .diagram svg text[fill="#8d4e38"]{fill:var(--channel-left)}
+html[data-theme] .fixtures button{background:var(--panel);color:var(--text)}
+html[data-theme] footer{background:var(--panel);border-top:1px solid var(--border)}
+html[data-theme] .admission{--a-dark:var(--room);--a-ivory:var(--text);--a-rule:var(--border)}
+html[data-theme] .admission .admission__panel{background:linear-gradient(100deg,color-mix(in srgb,var(--room) 80%,transparent),color-mix(in srgb,var(--room) 50%,transparent) 58%,color-mix(in srgb,var(--room) 24%,transparent));}
+html[data-theme] .admission__title{color:var(--text)}
+html[data-theme] .admission__title em{color:var(--secondary)}
+html[data-theme] .admission__beats{color:var(--muted)}
+html[data-theme] .admission__beats span:nth-child(3){color:var(--channel-output)}
+html[data-theme] .admission__trace--0{stroke:var(--channel-left)}
+html[data-theme] .admission__trace--1{stroke:var(--channel-right)}
+html[data-theme] .admission__trace--2{stroke:var(--channel-output)}
+html[data-theme] .admission__actions .admission__skip,html[data-theme] .admission__actions .admission__cue,html[data-theme] .admission-toggle{background:var(--room)!important;color:var(--text)!important;border-color:var(--border)!important}
+html[data-theme] .admission .admission__legend{color:var(--muted)}
+html[data-theme] button:focus-visible,html[data-theme] a:focus-visible,html[data-theme] input:focus-visible,html[data-theme] select:focus-visible{outline:3px solid var(--secondary);outline-offset:4px;box-shadow:0 0 0 3px var(--room)}
+/* Keep essential compact UI readable without filling the studio with oversized chrome. */
+html[data-theme] .console-caption small,html[data-theme] .rms small,html[data-theme] .stage-key,html[data-theme] .read-row{font-size:12px}
+html[data-theme] .console-caption span{font-size:13px}
+html[data-theme] .dock button,html[data-theme] .preset-label select,html[data-theme] .hero-action{font-size:13px}
+html[data-theme] .dock button,html[data-theme] .preset-label select{min-height:44px}
+html[data-theme] .rms strong,html[data-theme] .read-row #held-pair,html[data-theme] .equation{font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+ html[data-theme] .journey[data-phase="0"] .stage::after,html[data-theme] .journey[data-phase="0"]:not([data-renderer="webgl"]) .stage::after{background:linear-gradient(0deg,color-mix(in srgb,var(--room) 96%,transparent) 0%,color-mix(in srgb,var(--room) 55%,transparent) 28%,transparent 57%)}
+ html[data-theme] .journey:not([data-phase="0"]) .stage::after{background:linear-gradient(0deg,color-mix(in srgb,var(--room) 92%,transparent),color-mix(in srgb,var(--room) 44%,transparent) 37%,transparent 58%)}
+ html[data-theme] .console-caption small,html[data-theme] .rms small,html[data-theme] .console-caption span,html[data-theme] .stage-key,html[data-theme] .read-row{font-size:11px}
+ html[data-theme] .chapter-copy .eyebrow{font-size:10px}
+ html[data-theme] .dock button,html[data-theme] .preset-label select{font-size:12px}
+ html[data-theme] .mast nav a{font-size:12px}
+ html[data-theme] .chapter-copy h1{line-height:.98}
+ html[data-theme] .fallback img{mask-image:none;-webkit-mask-image:none}
+}
+@media(max-width:360px){html[data-theme] .mast nav a{font-size:10px}}
+
+/* Archive's proof chapter is a deliberate departure from the dark listening room:
+   a printed page in warm limestone, preserving meaning and exact sample data. */
+html[data-theme="archive"] .paper{
+ --room:#E9E3D6;--panel:#E0DACB;--text:#242C29;--secondary:#07594D;--accent:#0D6257;--proof-on-accent:#F5F3E9;--muted:#596159;--border:#686D64;
+ --channel-left:#754725;--channel-right:#355D87;--channel-output:#1D6A55;
+ color-scheme:light;
+}
+html[data-theme="archive"] .paper .return{color:var(--proof-on-accent)!important}
+html[data-theme="archive"] .paper .return:hover,html[data-theme="archive"] .paper .return:focus-visible{color:var(--proof-on-accent)!important}
+html[data-theme="archive"] .paper .equation strong{color:var(--channel-output)}
+html[data-theme="archive"] .paper .studio-context small a{color:var(--secondary)}
+html[data-theme="archive"] .paper .diagram svg path[stroke="#658378"]{stroke-width:2.4}
+html[data-theme="archive"] .paper .diagram svg path[stroke="#a46a47"]{stroke-width:2.4}
+html[data-theme="archive"] .paper .diagram{border:1px solid color-mix(in srgb,var(--border) 40%,var(--panel))}
+html[data-theme="archive"] .paper .fixtures button:disabled{opacity:.65}
+html[data-theme="archive"] .paper .proof-index{color:var(--muted)}
+/* Restrained hierarchy. Let the display accent guide the eye, not recolor the product.
+   Support controls remain neutral even at hover and focus. */
+html[data-theme] .journey .hero-action:hover span,html[data-theme] .journey .hero-action:focus-visible span{color:var(--room)!important}
+html[data-theme] .mast nav a[aria-current]{border-color:var(--secondary);text-decoration-thickness:1px}
+html[data-theme] .journey .console{border-color:color-mix(in srgb,var(--border) 75%,var(--panel))}
+html[data-theme] .console .switch button[aria-pressed="true"]{box-shadow:inset 0 -2px var(--secondary)}
+/* Native scroll reveals a brief exposure ramp before the first printed label.
+   This is confined to unused top padding; content never crosses a low-contrast gradient. */
+html[data-theme="archive"] .paper{
+ background:linear-gradient(180deg,#22251F 0%,#8E9185 37%,var(--room) 100%) top/100% 58px no-repeat,var(--room);
+}
+@media(max-width:760px){html[data-theme="archive"] .paper{background-size:100% 34px,auto}}

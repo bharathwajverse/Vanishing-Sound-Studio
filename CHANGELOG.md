@@ -1,3 +1,40 @@
+## 6.7.0 — user-selected studio and signal instrument
+
+A design-focused studio update based on the three images supplied on December 21: a dark wood/linen-cone studio monitor, a professional recording-room background and an industrial multi-channel oscilloscope. The oscilloscope is guided by an ImageGen-customized Archive-theme design and the integrated room concept. Preserve real 3D movement, audio samples, sample bridge and mathematical engine, new entry ribbons and silent/skip/replay behavior. The public build replaces the privately supplied studio photograph with an original generated background inspired by the reference. Original source photo is not redistributed.
+
+## 6.6.2 — cold entrance readiness correction
+
+The recorded 6.6.1 cold load exposed a stale still playing before GPU readiness. Gate the title timeline and moving macro on a rendered WebGL frame; provide immediate Skip and explicit limited compatibility at timeout or failure. Replace old fallback assets with actual matte-scene captures. Preserve audio, proof, all three independent palette designs and warm replay.
+
+## 6.6.1 — matte studio review
+
+Native reviewer rejected the 6.6.0 over-reflective cabinet, wall seams and desk. Retains the geometry but restores restrained Studio Small 08 lighting, matte wood/fabric, smoother shell seam and non-crossing sample routing.
+
+## 6.6.0 — private material-led creative review
+
+- Independently researched, distinct Analog, Mineral and Archive palettes; semantic signal colors and accessible type remain consistent, Archive has a light proof chapter.
+- Original live speaker refit: recessed baffle, realistic fasteners, shaped waveguide, subtle surface, grounded contact and physically aligned power cable; improved studio structures and verified CC0 Studio Small 04 environment light.
+- Tracked live diaphragm point, shared sample cursor and true PCM scope convergence rail; matching centered full-width Mono composition on larger screens.
+- New registered opening typography and a carried frozen-sample proof ribbon. Previous live 3D entry, audio engine and independent math remain.
+- No public release or artistic final approval implied.
+
+## 6.5.0 — private cinematic art-direction candidate
+
+Localized cinematic studio lighting, neutral materials and dark room depth; Barlow Condensed and Space Grotesk licensed and locally hosted. Retains 6.4.1 compact instrument and exact proof continuity. Private visual review required.
+
+## 6.4.1 — private compact instrument candidate
+
+Simplify mobile scope markings, use thicker actual PCM traces, maintain shared scale, align bridge to responsive screen coordinates, and preserve paused redraw. Pending native visual approval.
+
+## 6.4.0 — private creative review (not production)
+
+- Three alternative color directions with matched camera, physical speaker geometry, and controls.
+- Restore exact held sample into proof; separate Restore and Capture now; mode-dependent narrative and explicit prediction.
+- Responsive projected instrument framing, larger scope strokes and semantic legend, resize progress preservation.
+- Original procedural monitor micro-surface detail and palette-coordinated 3D lighting.
+- Reversible sample-driven cone-to-analyzer bridge and real studio context after discovery.
+- Existing 6.3 public release retained. Evidence must distinguish unit/projection assertions, browser render checks, physical hardware listening, and artistic approval.
+
 ## 6.3.0 restoration candidate — private review only
 
 Restores the actual 6.0.0 live three-dimensional macro-to-studio admission and connected physical scope journey, rather than the rejected photographic 6.2 creative direction. No prior source snapshot is overwritten. The photographic 6.1.0 (private d3b58b9) and rejected 6.2.0 (private 61759ae, archive SHA-256 b4965dce478664a90adf6dc459f04f175135713947bf92568d37eca28879e2cb) remain recoverable. They replaced the previously accepted admission animation and were not chosen as the creative foundation. Removes per-chapter forced layout, updates scroll-linked camera in the owning scroll frame, uses one live WebGL playback loop with actual audio output timestamps when available, calibrates exact PCM traces, caches shadow maps and uses adaptive capped pixel ratio. Reuses existing verified graphitic monitor refinement and narrow viewport scope framing. No artistic final approval, native sustained performance or device audio certification implied.

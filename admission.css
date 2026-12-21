@@ -79,3 +79,63 @@ html:has(.journey[data-renderer="webgl"]) .admission__macro{display:none}
 .admission__paper{background:linear-gradient(0deg,#34464a 0%,#34464a 52%,#5e7476 56%,#b0c7c7 63%,#42575a 66%,#1b2528 100%)}
 .admission__cue{background:#d7e0df;border-color:#d7e0df;color:#162326}
 @media(max-width:760px){.admission__macro{background-image:linear-gradient(90deg,#172123b9,#1521232e),url('assets/control-room-portrait.webp')}}
+
+/* The static preparation art borrows the thin oscilloscope filaments, not
+   the physics of the live instrument. No GL, filters, or looping animation. */
+#boot-preparation,.admission{--ribbon-copper:#e4b997;--ribbon-blue:#a9d0fa;--ribbon-mint:#c4f5d8}
+.ambient-study{margin:0;pointer-events:none;position:absolute;right:6vw;top:50%;transform:translateY(-50%);width:min(43vw,680px);color:var(--muted,#C4BDB0)}
+.ambient-study__svg{display:block;width:100%;height:auto;overflow:visible;mask-image:linear-gradient(90deg,transparent 0%,#000 13%,#000 87%,transparent 100%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 13%,#000 87%,transparent 100%)}
+.ambient-study__lane--0{color:var(--ribbon-copper)}
+.ambient-study__lane--1{color:var(--ribbon-blue)}
+.ambient-study__lane--2{color:var(--ribbon-mint)}
+.ambient-study path{stroke:currentColor;fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+.ambient-study figcaption{font:500 11px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.075em;text-align:center;margin-top:20px}
+#boot-preparation>strong,#boot-preparation>small{max-width:50vw}
+.admission[data-preparing="true"] .admission__preparation{width:88vw}
+.admission .admission__preparation>strong,.admission .admission__preparation>small{max-width:49vw}
+.admission .admission__preparation .ambient-study{right:0;max-width:44vw}
+@media(max-width:760px){
+ #boot-preparation>strong,#boot-preparation>small,.admission .admission__preparation>strong,.admission .admission__preparation>small{max-width:100%}
+ #boot-preparation .ambient-study,.admission .admission__preparation .ambient-study{position:static;transform:none;width:100%;max-width:100%;margin-top:10px}
+ .ambient-study__svg{max-height:22vh}
+ .ambient-study figcaption{margin-top:8px;font-size:10px}
+}
+@media(max-height:560px) and (max-width:760px){
+ .ambient-study__svg{max-height:15vh}
+ .ambient-study figcaption{margin-top:3px}
+}
+
+/* Real opposite-channel idea, editorial filaments rather than live PCM.
+   Both input groups move together on the existing 4.08s OpeningClock;
+   no path geometry is recalculated during playback, pause, or resize. */
+html[data-theme] .admission .admission__figure{filter:none}
+.admission__signal{
+ mask-image:linear-gradient(90deg,transparent 0%,#000 11%,#000 89%,transparent 100%);
+ -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 11%,#000 89%,transparent 100%)
+}
+.admission__ribbon{transform-box:view-box;transform-origin:center}
+.admission__ribbon--0{color:var(--ribbon-copper);animation:studio-ribbon-upper 4.08s cubic-bezier(.22,.78,.25,1) both}
+.admission__ribbon--1{color:var(--ribbon-blue);animation:studio-ribbon-lower 4.08s cubic-bezier(.22,.78,.25,1) both}
+.admission__ribbon-path{fill:none;stroke:currentColor;stroke-width:.7;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.admission__ribbon-path--leader{stroke-width:1.45}
+.admission__mono-trace{fill:none;stroke:var(--ribbon-mint);stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-linecap:round;animation:studio-ribbon-output 4.08s ease both}
+@keyframes studio-ribbon-upper{
+ 0%{opacity:0;transform:translateY(-44px)}
+ 11%,19%{opacity:1;transform:translateY(-44px)}
+ 37%{opacity:1;transform:translateY(0)}
+ 50%,100%{opacity:0;transform:translateY(0)}
+}
+@keyframes studio-ribbon-lower{
+ 0%{opacity:0;transform:translateY(44px)}
+ 11%,19%{opacity:1;transform:translateY(44px)}
+ 37%{opacity:1;transform:translateY(0)}
+ 50%,100%{opacity:0;transform:translateY(0)}
+}
+@keyframes studio-ribbon-output{
+ 0%,36%{opacity:0}
+ 43%,57%{opacity:1}
+ 66%,100%{opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+ .ambient-study,.admission__ribbon,.admission__mono-trace{animation:none!important}
+}

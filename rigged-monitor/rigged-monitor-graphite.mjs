@@ -11,60 +11,87 @@ export function readMonitorMotion(clip,index,mono=false){
  }
  const rms=Math.sqrt(sq/n);return {rms,pulse:rms>1e-8?clamp(weighted/sum*3.1,-1,1):0};
 }
+// Original procedural micro-surfaces. No downloaded or manufacturer textures.
+// Periodic value noise avoids repeating visible sine stripes and speckled "plastic".
+// UV tile density is handled per physical component; detail is chiefly in roughness
+// and normals rather than contrasting color flecks.
 function packTextures(T,spec){
  const n=256, size=n*n, f=new Float32Array(size);
- const rng=(x,y)=>(((Math.imul(x+37,1836311903)^Math.imul(y+13,2971215073))>>>0)%2048)/2047-.5;
- const isFibre=spec.kind==='fibre', isGrain=spec.kind==='grain', isFabric=spec.kind==='fabric';
+ const hash=(x,y)=>{let h=Math.imul(x+193,0x45d9f3b)^Math.imul(y+71,0x27d4eb2d);h=Math.imul(h^(h>>>16),0x45d9f3b);return ((h^(h>>>16))>>>0)/4294967295-.5;};
+ const smooth=t=>t*t*(3-2*t);
+ const noise=(u,v,sx,sy)=>{const px=u*sx,py=v*sy,x=Math.floor(px),y=Math.floor(py),tx=smooth(px-x),ty=smooth(py-y);
+  const at=(a,b)=>hash((a%sx+sx)%sx,(b%sy+sy)%sy),a=at(x,y)*(1-tx)+at(x+1,y)*tx,b=at(x,y+1)*(1-tx)+at(x+1,y+1)*tx;
+  return a*(1-ty)+b*ty;
+ };
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
-  const u=x/n*2*Math.PI,v=y/n*2*Math.PI;
-  const warped=u+.17*Math.sin(v*2)+.07*Math.sin(v*5+u*3)+.033*Math.sin(v*11-u*2);
-  const shape=isFibre?(.32*rng(x,Math.floor(y/2))+.19*rng(Math.floor(x/2),y)):
-        isGrain?(Math.sin(5*warped+.48*Math.sin(warped*3))*.27+Math.sin(13*warped+.65*Math.sin(v*4))*.10+Math.sin(31*warped)*.025):
-        isFabric?(.24*Math.sin(89*u)*Math.sin(89*v)):.08*Math.sin(71*u+7*v);
-  f[y*n+x]=shape+rng(x,y)*.46;
+  const u=x/n,v=y/n, fine=noise(u,v,96,96);
+  const nx=u*52+.10*noise(u,v,13,17),ny=v*52+.10*noise(v,u,17,13),ix=Math.floor(nx),iy=Math.floor(ny);
+  const warp=Math.pow(.5+.5*Math.cos(2*Math.PI*(nx-.5)),1.8),weft=Math.pow(.5+.5*Math.cos(2*Math.PI*(ny-.5)),1.8);
+  const woven=(ix+iy)%2===0?.25*warp+.75*weft:.75*warp+.25*weft;
+  const surface=spec.kind==='flax'? .54*(woven-.5)+.26*noise(u,v,47,11)+.20*fine:
+   spec.kind==='fibre'? .40*noise(u,v,76,29)+.36*noise(u,v,29,81)+.24*fine :
+   spec.kind==='fabric'? .18*Math.sin(2*Math.PI*64*u)*Math.sin(2*Math.PI*64*v)+.65*fine :
+   spec.kind==='rubber'? .72*noise(u,v,70,70)+.28*fine :
+   spec.kind==='metal'? .8*noise(u,v,116,17)+.2*fine :
+   .78*noise(u,v,53,53)+.22*fine;
+  f[y*n+x]=surface;
  }
  const bytes=()=>new Uint8Array(size*4), col=bytes(), rough=bytes(), normal=bytes();
  const val=(x,y)=>f[((y+n)%n)*n+(x+n)%n], pix=x=>Math.round(clamp(x,0,255));
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
   const i=(y*n+x)*4,h=val(x,y), dx=(val(x+1,y)-val(x-1,y))*spec.grit, dy=(val(x,y+1)-val(x,y-1))*spec.grit, reciprocal=1/Math.hypot(dx,dy,1);
-  for(let c=0;c<3;c++){col[i+c]=pix(spec.tint[c]*(1+h*spec.detail));rough[i+c]=pix(255*(spec.rough+h*.06));}
+  for(let c=0;c<3;c++){col[i+c]=pix(spec.tint[c]*(1+h*spec.detail));rough[i+c]=pix(255*(spec.rough+h*spec.roughVariation));}
   normal[i]=pix(127.5*(1-dx*reciprocal));normal[i+1]=pix(127.5*(1-dy*reciprocal));normal[i+2]=pix(127.5*(1+reciprocal));col[i+3]=rough[i+3]=normal[i+3]=255;
  }
  return [col,rough,normal].map((arr,i)=>{
   const t=new T.DataTexture(arr,n,n);
   t.colorSpace=i===0?T.SRGBColorSpace:T.NoColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;
+  t.repeat.set(spec.repeat??1,spec.repeat??1);t.anisotropy=4;
   t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;
   return t;
  });
 }
 // Scans are optional explicit caller-owned Three textures. No reference product assets.
 export function mountRiggedMonitor({T,loader=new GLTFLoader(),onError=()=>{},scannedMaps={}}){
- const group=new T.Group();group.name='Unbranded graphite cast monitor (180 mm)';
+ const group=new T.Group();group.name='Original walnut-veneer nearfield monitor (180 mm driver)';
  const textures=[], geometries=[], materials=[];
- const make=(spec, metalness=0, mapKey='')=>{const [map,roughnessMap,normalMap]=packTextures(T,spec);textures.push(map,roughnessMap,normalMap);const m=new T.MeshPhysicalMaterial({map,roughnessMap,normalMap,roughness:1,metalness,specularIntensity:metalness?.5:.25,normalScale:new T.Vector2(.25,.25)});const scan=scannedMaps[mapKey];if(scan){if(scan.albedo?.isTexture)m.map=scan.albedo;if(scan.normal?.isTexture){m.normalMap=scan.normal;m.normalScale.set(scan.normalStrength??.20,scan.normalStrength??.20);}if(scan.roughness?.isTexture)m.roughnessMap=scan.roughness;m.needsUpdate=true;}materials.push(m);return m;};
- const rubber=make({kind:'grit',tint:[39,40,39],rough:.76,grit:.17,detail:.14});
- const paper=make({kind:'fibre',tint:[68,63,58],rough:.91,grit:.18,detail:.13},0,'paper');
- const cap=make({kind:'fibre',tint:[49,49,48],rough:.94,grit:.15,detail:.10});
- const coated=make({kind:'grit',tint:[41,43,42],rough:.78,grit:.18,detail:.12},0,'coating');
- const socket=make({kind:'grit',tint:[62,64,61],rough:.54,grit:.10,detail:.11},.62);
- const gasket=make({kind:'fabric',tint:[23,24,23],rough:.97,grit:.26,detail:.19},0,'cloth');
- const graphite=make({kind:'grit',tint:[53,55,56],rough:.68,grit:.12,detail:.085},.13);
- const frontCoat=make({kind:'grit',tint:[43,45,45],rough:.84,grit:.10,detail:.10});
- const seam=make({kind:'grit',tint:[25,26,26],rough:.89,grit:.10,detail:.085});
- const waveguide=make({kind:'grit',tint:[43,45,45],rough:.80,grit:.095,detail:.085});
- const clothDome=gasket.clone();clothDome.color.setScalar(.54);materials.push(clothDome);
- const silver=new T.MeshPhysicalMaterial({color:0x3f4445,roughness:.61,metalness:.69});materials.push(silver);
+ const make=(spec, metalness=0, mapKey='')=>{const [map,roughnessMap,normalMap]=packTextures(T,spec);textures.push(map,roughnessMap,normalMap);const m=new T.MeshPhysicalMaterial({map,roughnessMap,normalMap,roughness:1,metalness,specularIntensity:spec.specular??.55,normalScale:new T.Vector2(spec.normal??.25,spec.normal??.25)});const scan=scannedMaps[mapKey];if(scan){
+  // Source albedo is typically much brighter than the dark industrial finish.
+  if(scan.albedo?.isTexture){m.map=scan.albedo;m.color.setRGB(...(spec.scanTint??[.22,.22,.22]));}if(scan.normal?.isTexture){m.normalMap=scan.normal;m.normalScale.set(scan.normalStrength??.20,scan.normalStrength??.20);}if(scan.roughness?.isTexture)m.roughnessMap=scan.roughness;m.needsUpdate=true;
+ }materials.push(m);return m;};
+ // Keep the housing charcoal and rubber neutral. Finer roughness variation and
+ // dielectric highlights reveal the cast surface without turning it into chrome.
+ const rubber=make({kind:'rubber',tint:[27,29,30],rough:.57,grit:.25,detail:.065,roughVariation:.045,normal:.16,specular:.68,repeat:2});
+ const paper=make({kind:'flax',tint:[159,136,103],rough:.77,grit:.64,detail:.30,roughVariation:.10,normal:.40,specular:.43,repeat:1});
+ const cap=make({kind:'fabric',tint:[39,39,38],rough:.91,grit:.38,detail:.11,roughVariation:.06,normal:.28,specular:.45,repeat:1});
+ const coated=make({kind:'grit',tint:[43,45,46],rough:.60,grit:.30,detail:.055,roughVariation:.10,normal:.23,specular:.72,repeat:3},0,'coating');
+ const socket=make({kind:'metal',tint:[108,113,115],rough:.43,grit:.18,detail:.065,roughVariation:.065,normal:.16,specular:.65,repeat:2},.85);
+ const gasket=make({kind:'fabric',tint:[23,24,23],rough:.95,grit:.28,detail:.08,roughVariation:.055,normal:.18,repeat:2,scanTint:[.035,.037,.038]},0,'cloth');
+ const graphite=make({kind:'grit',tint:[30,33,34],rough:.70,grit:.28,detail:.070,roughVariation:.07,normal:.18,specular:.48,repeat:4},0);
+ const frontCoat=make({kind:'grit',tint:[35,39,41],rough:.70,grit:.25,detail:.06,roughVariation:.08,normal:.21,specular:.49,repeat:3});
+ // Separate vertical-grain baffle from the matte charcoal outer cabinet.
+ // The existing locally stored CC0 wood scan is used, not pixels from the reference photograph.
+ const veneer=new T.MeshPhysicalMaterial({color:0x504740,roughness:.76,metalness:0,specularIntensity:.42});
+ const woodScan=scannedMaps.wood;
+ if(woodScan?.albedo?.isTexture){veneer.map=woodScan.albedo;veneer.color.setRGB(.145,.148,.153);}
+ if(woodScan?.normal?.isTexture){veneer.normalMap=woodScan.normal;veneer.normalScale.set(.31,.31);}
+ materials.push(veneer);veneer.name='Original dark vertical-grain walnut baffle';
+ const seam=make({kind:'rubber',tint:[22,24,24],rough:.86,grit:.15,detail:.035,roughVariation:.035,normal:.14,specular:.4,repeat:2});
+ const waveguide=make({kind:'grit',tint:[30,33,35],rough:.53,grit:.21,detail:.035,roughVariation:.065,normal:.21,specular:.72,repeat:3});
+ const clothDome=cap.clone();clothDome.color.setScalar(.65);materials.push(clothDome);
+ const silver=new T.MeshPhysicalMaterial({color:0x6a7071,roughness:.45,metalness:.88});materials.push(silver);
  for(const [name,m] of Object.entries({rubber,paper,cap,coated,socket,gasket,graphite,frontCoat,seam,waveguide,clothDome,silver}))m.name='GraphiteMonitor-'+name;
  const m=(g,mat,x,y,z)=>{geometries.push(g);const q=new T.Mesh(g,mat);q.position.set(x,y,z);q.castShadow=q.receiveShadow=true;group.add(q);return q;};
  const box=(w,h,d,r,mat,x,y,z)=>m(new RoundedBoxGeometry(w,h,d,5,r),mat,x,y,z);
- // Non-copy industrial enclosure: a broad graphite casting tapering towards a recess-mounted service back.
+ // Original industrial enclosure: convex shoulders and a distinct removable baffle.
+ // Neither the profile nor model markings replicate any reference product.
  function shellGeometry(){
   const profile=[
    [.683,1.218,.15,-.770],[.726,1.255,.167,-.748],[.762,1.294,.151,-.673],
-   [.783,1.312,.137,-.564],[.806,1.325,.134,.370],[.806,1.325,.134,.565],
-   [.799,1.318,.133,.644],[.780,1.299,.123,.697],[.753,1.278,.115,.732],
-   [.733,1.257,.109,.748],[.721,1.242,.106,.743],[.720,1.240,.100,.721],
-   [.721,1.241,.101,.670],[.670,1.205,.139,-.752],[.683,1.218,.15,-.770]];
+   [.783,1.312,.157,-.564],[.807,1.325,.153,.120],[.809,1.325,.153,.420],
+   [.805,1.324,.160,.535],[.799,1.318,.164,.618],[.787,1.309,.166,.688],
+   [.777,1.302,.162,.736],[.766,1.288,.155,.748],[.754,1.276,.150,.735],
+   [.753,1.275,.150,.670],[.670,1.205,.139,-.752],[.683,1.218,.15,-.770]];
   const pos=[],uv=[],ind=[];
   function roundedRect(w,h,r){
    const pts=[],c=12;
@@ -80,27 +107,94 @@ export function mountRiggedMonitor({T,loader=new GLTFLoader(),onError=()=>{},sca
   for(let k=0;k<profile.length-1;k++)for(let i=0;i<count-1;i++){
    const a=k*count+i,b=a+1,c=b+count,d=a+count;ind.push(a,b,c,a,c,d);
   }
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ind);g.computeVertexNormals();return g;
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ind);g.computeVertexNormals();
+  // UV wrap uses duplicate seam vertices; weld their normals without changing UVs
+  // or topology. This removes the visible vertical side shading seam.
+  const ns=g.attributes.normal,v=new T.Vector3(),w=new T.Vector3();
+  for(let row=0;row<profile.length;row++){
+   const a=row*count,b=a+count-1;v.fromBufferAttribute(ns,a);w.fromBufferAttribute(ns,b);v.add(w).normalize();
+   ns.setXYZ(a,v.x,v.y,v.z);ns.setXYZ(b,v.x,v.y,v.z);
+  }
+  ns.needsUpdate=true;return g;
  }
  graphite.side=T.DoubleSide;
  const sleeve=m(shellGeometry(),graphite,0,.05,0);sleeve.name='Ribless continuous graphite casting, eased radius and rear taper';
  box(1.34,2.39,.06,.065,frontCoat,0,.05,-.745).name='Recessed amplifier back cover graphite';
  box(1.385,2.46,.22,.050,gasket,0,.05,-.544).name='Acoustically opaque internal liner';
- const face=new T.Shape(), w=.734,h=1.261,r=.112;
+ const face=new T.Shape(), w=.754,h=1.275,r=.161;
  function round(path,x,y,w,h,r){
   path.moveTo(x-w+r,y-h);path.lineTo(x+w-r,y-h);path.quadraticCurveTo(x+w,y-h,x+w,y-h+r);path.lineTo(x+w,y+h-r);path.quadraticCurveTo(x+w,y+h,x+w-r,y+h);path.lineTo(x-w+r,y+h);path.quadraticCurveTo(x-w,y+h,x-w,y+h-r);path.lineTo(x-w,y-h+r);path.quadraticCurveTo(x-w,y-h,x-w+r,y-h);
  }
  round(face,0,0,w,h,r);
- for(const [y,radius] of [[-.28,.552],[.73,.223]]){const hole=new T.Path();hole.absarc(0,y,radius,0,Math.PI*2,true);face.holes.push(hole);}
- const portSlot=new T.Path();round(portSlot,0,-1.095,.235,.046,.035);face.holes.push(portSlot);
- const front=m(new T.ExtrudeGeometry(face,{depth:.047,bevelEnabled:true,bevelThickness:.009,bevelSize:.009,bevelSegments:4,curveSegments:42}),frontCoat,0,.05,.715);front.name='Stationary integrated graphite baffle; actual woofer, waveguide and slot bores';
- // Low slot extends into a real black-lined throat; no painted black circle pasted onto the face.
- box(.467,.019,.137,.009,seam,0,-1.010,.681).name='Reflex duct roof and softened entry';
- box(.467,.019,.137,.009,seam,0,-1.080,.681).name='Reflex duct floor and softened entry';
- box(.462,.087,.013,.006,seam,0,-1.045,.602).name='Deep dark terminating port labyrinth';
+ const driverOpening=new T.Path();driverOpening.absarc(0,-.28,.552,0,Math.PI*2,true);face.holes.push(driverOpening);
+ const tweeterOpening=new T.Path();tweeterOpening.absellipse(0,.73,.276,.233,0,Math.PI*2,true);face.holes.push(tweeterOpening);
+ // Fasteners are real counterbores cut into the baffle, not painted screw dots.
+ const baffleBolts=[[-.536,-1.066],[.536,-1.066],[-.536,1.050],[.536,1.050]];
+ for(const [x,y] of baffleBolts){const bore=new T.Path();bore.absarc(x,y,.031,0,Math.PI*2,true);face.holes.push(bore);}
+ // Passive radiators replace the unrelated front reflex slit. No dummy port.
+ const faceGeom=new T.ExtrudeGeometry(face,{depth:.047,bevelEnabled:true,bevelThickness:.011,bevelSize:.011,bevelSegments:5,curveSegments:48});
+ // The source wood scan grain is horizontal. Swap UV axes so grain follows
+ // the long vertical dimension of this front panel; real color and normal maps remain paired.
+ const fpos=faceGeom.attributes.position,fuv=faceGeom.attributes.uv;
+ for(let i=0;i<fpos.count;i++)fuv.setXY(i,.10+.82*(fpos.getY(i)+h)/(2*h),.05+1.55*(fpos.getX(i)+w)/(2*w));
+ fuv.needsUpdate=true;
+ const front=m(faceGeom,veneer,0,.05,.715);front.name='Vertically grained wooden baffle with real cutouts and countersunk fasteners';
+ // Recessed sockets, chamfered inner hexalobe and black bottoms. Bolt tips
+ // remain within the front face (front bevel is z=.773), avoiding fake protrusions.
+ const oxide=new T.MeshStandardMaterial({color:0x303234,roughness:.47,metalness:.78});materials.push(oxide);
+ const screw=new T.Shape();screw.absarc(0,0,.024,0,Math.PI*2);
+ const socketHole=new T.Path();
+ for(let i=0;i<72;i++){const a=-i/72*2*Math.PI,r=.0085+.0018*Math.cos(6*a);const x=r*Math.cos(a),y=r*Math.sin(a);if(i===0)socketHole.moveTo(x,y);else socketHole.lineTo(x,y);}
+ socketHole.closePath();screw.holes.push(socketHole);
+ const screwGeom=new T.ExtrudeGeometry(screw,{depth:.006,bevelEnabled:true,bevelThickness:.001,bevelSize:.001,bevelSegments:2,curveSegments:24});
+ const recessGeom=new T.CircleGeometry(.030,32);
+ for(const [x,y] of baffleBolts){
+   // Clone geometry to preserve original disposal behavior.
+   m(recessGeom.clone(),seam,x,y+.05,.752).name='Recessed front fastener counterbore';
+   m(screwGeom.clone(),oxide,x,y+.05,.758).name='Flush black-oxide six-lobe baffle screw';
+ }
+ screwGeom.dispose();recessGeom.dispose();
+ // A small, original front product plate communicates the scale of a real monitor.
+ // This is not a third-party trademark or a made-up certification sticker.
+ if(typeof document!=='undefined'){
+   const tag=document.createElement('canvas');tag.width=384;tag.height=128;const ctx=tag.getContext('2d');
+   if(ctx){
+    ctx.fillStyle='#949899';ctx.font='600 43px Arial';ctx.fillText('VS / 04',8,54);ctx.fillStyle='#686c6d';ctx.font='18px Arial';ctx.fillText('NEARFIELD   //   ACTIVE',8,91);
+    const tx=new T.CanvasTexture(tag);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=4;textures.push(tx);
+    const plateMaterial=new T.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,opacity:.77});materials.push(plateMaterial);
+    const tagmesh=m(new T.PlaneGeometry(.31,.103),plateMaterial,-.38,-.889,.776);tagmesh.name='Subtle original VS front marking';tagmesh.castShadow=false;tagmesh.receiveShadow=false;
+   }
+ }
+ const ledSocket=m(new T.CircleGeometry(.019,32),seam,.468,-.947,.775);ledSocket.name='Inset status lens pocket';
+ const statusMat=new T.MeshStandardMaterial({color:0x8e979d,roughness:.27,metalness:.05,emissive:0xbdced3,emissiveIntensity:.11});materials.push(statusMat);
+ const statusLens=m(new T.CircleGeometry(.0105,32),statusMat,.468,-.947,.777);statusLens.name='Flush neutral status indicator';statusLens.castShadow=false;
+ // Original side-loaded passive radiator assembly. The broad dark die-cast
+ // flange seats on the curved cabinet, and three actual sculpted cross-sections
+ // create the flange, rounded elastomer roll and inset centre diaphragm.
+ // This is a physical design detail, not a DSP simulation of the radiator.
+ const passiveFrame=new T.MeshPhysicalMaterial({color:0x282a2b,roughness:.56,metalness:.18,specularIntensity:.53});materials.push(passiveFrame);
+ const passiveCone=new T.MeshPhysicalMaterial({color:0x353638,roughness:.76,metalness:0,specularIntensity:.49});materials.push(passiveCone);
+ const rad=(profile,mat,side,name)=>{const g=new T.LatheGeometry(profile.map(q=>new T.Vector2(q[0],q[1])),96);const q=m(g,mat,.814*side,-.10,-.045);q.rotation.z=-side*Math.PI/2;q.name=name;return q;};
+ passiveFrame.side=T.DoubleSide;passiveCone.side=T.DoubleSide;
+ for(const side of [-1,1]){
+  rad([[.532,-.06],[.546,-.031],[.548,.001],[.542,.020],[.529,.027],[.503,.028],[.489,.020],[.473,.009],[.465,-.002]],passiveFrame,side,'Seated passive radiator cast flange');
+  rad([[.485,.011],[.478,.021],[.469,.042],[.455,.055],[.435,.062],[.412,.058],[.392,.044],[.381,.023],[.376,.012]],rubber,side,'Rounded passive radiator elastomer surround');
+  rad([[.385,.013],[.370,.012],[.341,.020],[.298,.018],[.237,.018],[.160,.025],[.075,.032],[.00001,.034]],passiveCone,side,'Inset passive radiator diaphragm');
+  // Six small flush retention fasteners along the stationary flange.
+  for(let i=0;i<6;i++){const a=(i+.5)*Math.PI/3,yy=-.10+.517*Math.cos(a),zz=-.045+.517*Math.sin(a);
+   const screw=m(new T.CircleGeometry(.014,18),oxide,.846*side,yy,zz);screw.rotation.y=side*Math.PI/2;screw.name='Passive radiator flush flange fastener';
+  }
+ }
+ // Real local contact softening at all isolation pads. The elastomer pads
+ // reach y=-1.375, matching the existing plinth top at -1.377.
+ const aoSize=64,ao=new Uint8Array(aoSize*aoSize*4);
+ for(let y=0;y<aoSize;y++)for(let x=0;x<aoSize;x++){const i=(y*aoSize+x)*4,r=Math.hypot((x+.5-aoSize/2)/(aoSize/2),(y+.5-aoSize/2)/(aoSize/2));ao[i+3]=Math.round(102*Math.max(0,1-r)**1.6);}
+ const aoTex=new T.DataTexture(ao,aoSize,aoSize);aoTex.needsUpdate=true;aoTex.magFilter=T.LinearFilter;textures.push(aoTex);
+ const aoMat=new T.MeshBasicMaterial({map:aoTex,transparent:true,depthWrite:false,opacity:.78});materials.push(aoMat);
  for(const x of [-.55,.55])for(const z of [-.52,.48]){
   box(.17,.030,.182,.022,socket,x,-1.294,z).name='Isolation foot cast capture plate';
   box(.145,.066,.162,.023,rubber,x,-1.342,z).name='Loaded elastomer isolation pad';
+  const contact=m(new T.PlaneGeometry(.26,.27),aoMat,x,-1.376,z);contact.rotation.x=-Math.PI/2;contact.castShadow=contact.receiveShadow=false;contact.name='Foot contact occlusion on isolation plinth';
  }
  // Real construction features sit within the rear service well and do not alter the baffle opening.
  const service=box(.67,.79,.034,.024,seam,0,-.60,-.782);service.name='Subflush amplifier service well';
@@ -126,9 +220,31 @@ export function mountRiggedMonitor({T,loader=new GLTFLoader(),onError=()=>{},sca
   const p=m(g,material,0,y,z);p.rotation.x=Math.PI/2;p.name=name;return p;
  }
  waveguide.side=T.DoubleSide;
- lathe([[.233,-.010],[.233,.001],[.229,.008],[.224,.009],[.216,.007],[.201,.003],[.184,-.008],[.163,-.024],[.141,-.040],[.120,-.057],[.099,-.066],[.088,-.069],[.086,-.074]],waveguide,.78,.764,'Integrated wide paired-radius stationary tweeter waveguide');
+ // Flared elliptical acoustic waveguide: broad horizontal dispersion with
+ // progressively curved shoulder; central throat still round. Shape geometry
+ // instead of uniformly stretching the small central diaphragm.
+ const guideProfile=[[.233,-.012],[.233,.001],[.229,.008],[.224,.009],[.216,.007],[.201,.003],[.184,-.008],[.163,-.024],[.141,-.040],[.120,-.057],[.099,-.066],[.088,-.069],[.086,-.074]];
+ const guide=lathe(guideProfile,waveguide,.78,.764,'Integrated elliptical precision tweeter waveguide');
+ const gp=guide.geometry.attributes.position;
+ for(let i=0;i<gp.count;i++){const x=gp.getX(i),z=gp.getZ(i),r=Math.hypot(x,z),t=clamp((r-.095)/(.233-.095),0,1),ease=t*t*(3-2*t);gp.setX(i,x*(1+.19*ease));}
+ gp.needsUpdate=true;guide.geometry.computeVertexNormals();guide.geometry.computeBoundingSphere();
  lathe([[.095,-.072],[.091,-.065],[.088,-.063],[.087,-.071]],rubber,.78,.764,'Flush elastomer tweeter suspension');
  lathe([[.089,-.071],[.085,-.061],[.078,-.049],[.066,-.038],[.054,-.030],[.042,-.025],[.028,-.021],[.014,-.019],[.0001,-.0185]],clothDome,.78,.764,'Fine woven stationary soft dome');
+ // True punched perforations in a protective tweeter screen; dark diaphragm
+ // remains visible through it. No bitmap pattern, no fake white speaker button.
+ const grilleShape=new T.Shape();grilleShape.absarc(0,0,.111,0,2*Math.PI);
+ for(let row=-6;row<=6;row++)for(let col=-6;col<=6;col++){
+  const x=(col+(row%2)*.5)*.0175,y=row*.0155;
+  if(Math.hypot(x,y)>.099)continue;
+  const aperture=new T.Path();aperture.absarc(x,y,.0058,0,Math.PI*2,true);grilleShape.holes.push(aperture);
+ }
+ const grilleMat=new T.MeshStandardMaterial({color:0x68696a,roughness:.63,metalness:.48});materials.push(grilleMat);
+ const grill=m(new T.ExtrudeGeometry(grilleShape,{depth:.004,bevelEnabled:false,curveSegments:8}),grilleMat,0,.78,.779);
+ grill.name='Punched protective tweeter grille with genuine openings';
+ const grilleRim=m(new T.TorusGeometry(.111,.006,12,64),waveguide,0,.78,.782);grilleRim.name='Protective grille mounting ring';
+ for(const x of [-.208,.208]){
+  const head=m(new T.CircleGeometry(.013,22),socket,x,.78,.773);head.name='Flush tweeter faceplate fastener';
+ }
  let stack=null, roll=null, orientation=null, disposed=false, excursion=0, lastRms=0, rest=null;
  const rigAnchor=new T.Group();rigAnchor.position.set(0,-.23,.796);rigAnchor.scale.setScalar(6.85);group.add(rigAnchor);
  const ready=loader.loadAsync(rigFile).then(({scene})=>{
@@ -138,6 +254,13 @@ export function mountRiggedMonitor({T,loader=new GLTFLoader(),onError=()=>{},sca
    if(o.name.toLowerCase().includes('axial')&&!o.isMesh){stack=o;rest=o.position.clone();}
    if(!o.isMesh)return;
    const name=o.name.toLowerCase(), old=o.material;
+   // Cartesian weave follows the cone surface physically instead of radial
+   // lathe UVs that bunch all fibres into the dust-cap. PCM geometry is unaltered.
+   if(name.includes('paper')&&o.geometry?.attributes?.uv){
+    const uv=o.geometry.attributes.uv,pp=o.geometry.attributes.position;
+    for(let i=0;i<pp.count;i++)uv.setXY(i,.5+pp.getX(i)/.1392,.5+pp.getZ(i)/.1392);
+    uv.needsUpdate=true;
+   }
    o.material=name.includes('cellulose')?cap:name.includes('paper')?paper:name.includes('elastomer')||name.includes('butyl')||name.includes('adhesive')?rubber:name.includes('oxide')?socket:name.includes('gasket')||name.includes('recess')?gasket:coated;
    old?.dispose?.();o.castShadow=o.receiveShadow=true;if(name.includes('butyl')&&o.morphTargetInfluences?.length)roll=o;
   });
@@ -146,6 +269,7 @@ export function mountRiggedMonitor({T,loader=new GLTFLoader(),onError=()=>{},sca
  }).catch(e=>{onError(e);return false;});
  function update(clip,index,mono,playing,dt=1/60,reduced=false){
   const v=playing&&!reduced?readMonitorMotion(clip,index,mono):{rms:0,pulse:0};lastRms=v.rms;
+  statusMat.emissiveIntensity=playing?.34:.11;
   const next=.00075*v.pulse;
   excursion=reduced?0:excursion+(next-excursion)*(1-Math.exp(-clamp(Number(dt)||1/60,.003,.08)*48));
   if(Math.abs(excursion)<1e-7)excursion=0;

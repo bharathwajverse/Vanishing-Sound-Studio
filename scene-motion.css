@@ -1,0 +1,101 @@
+/* A registered title sequence over the original live 3D camera.
+   One continuous 4.08s timeline, paused by OpeningClock. No overlay-wide fade:
+   controls remain visible until admission ends. */
+html[data-theme] .admission .admission__panel{
+ background:transparent;animation:none;will-change:auto
+}
+html[data-theme] .admission .admission__curtain{
+ position:absolute;inset:0;pointer-events:none;z-index:0;
+ background:linear-gradient(112deg,color-mix(in srgb,var(--room) 96%,transparent),color-mix(in srgb,var(--room) 72%,transparent) 43%,color-mix(in srgb,var(--room) 24%,transparent) 82%);
+ animation:studio-curtain 4.08s ease both
+}
+.admission .admission__register{display:flex;z-index:2;color:var(--muted);border-color:var(--border);animation:studio-register 4.08s both}
+.admission .admission__figure{top:58%;width:min(70rem,92vw);animation:studio-signal-exit 4.08s both}
+.admission .admission__beats{
+ z-index:2;top:25%;width:min(88vw,1380px);text-align:left;
+ font-family:var(--display,Arial,sans-serif);font-size:clamp(42px,8.2vw,126px);font-weight:700;line-height:.9;letter-spacing:-.035em;text-transform:uppercase
+}
+.admission .admission__beats span{
+ width:100%;max-width:100%;left:0;transform:none;white-space:normal;animation:studio-stamp .84s cubic-bezier(.2,.75,.2,1) both;text-shadow:0 2px 25px var(--room)
+}
+.admission .admission__beats span:nth-child(2){animation-delay:.78s}
+.admission .admission__beats span:nth-child(3){animation-delay:1.55s}
+html[data-theme] .admission .admission__title{
+ top:45%;width:min(92vw,1450px);max-width:none;font-size:clamp(64px,11.5vw,180px);
+ line-height:.82;text-align:left;letter-spacing:-.04em;animation:studio-title-exit 4.08s both;
+ text-shadow:0 2px 28px var(--room);transform:translate(-50%,-50%)
+}
+.admission .admission__line{display:block;overflow:hidden;padding-bottom:.06em}
+.admission .admission__line>span,.admission .admission__line>em{display:block;font-style:normal;animation:studio-title-line 4.08s cubic-bezier(.16,1,.3,1) both}
+.admission .admission__line>em{animation-name:studio-title-line-second}
+.admission__timeline{z-index:3;position:absolute;bottom:clamp(20px,4vw,58px);left:clamp(15px,6vw,90px);width:min(24vw,280px);height:2px;background:var(--border);overflow:hidden;opacity:.85;pointer-events:none}
+.admission__timeline span{height:100%;width:100%;display:block;background:var(--secondary);transform-origin:left center;animation:studio-clock 4.08s linear both}
+@keyframes studio-curtain{0%,69%{opacity:1}100%{opacity:0}}
+@keyframes studio-register{0%{opacity:0;transform:translateY(-5px)}12%,71%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes studio-stamp{0%{opacity:0;transform:translateY(16px)}22%,79%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px)}}
+@keyframes studio-signal-exit{0%,65%{opacity:1}84%,100%{opacity:0}}
+@keyframes studio-title-exit{0%,52%{opacity:0}57%,86%{opacity:1}100%{opacity:0}}
+@keyframes studio-title-line{0%,52%{transform:translateY(105%)}67%,90%{transform:translateY(0)}100%{transform:translateY(-9%)}}
+@keyframes studio-title-line-second{0%,56%{transform:translateY(105%)}73%,90%{transform:translateY(0)}100%{transform:translateY(-9%)}}
+@keyframes studio-clock{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* Monitoring composition gives way to a broad editorial spread. The numbers
+   on this unboxed ribbon are the same captured PCM sample, not decorative graphics. */
+.proof-carry[hidden]{display:none}
+.proof-carry{display:grid;gap:16px;padding:22px 0 26px;border-bottom:1px solid var(--border)}
+.proof-carry__label,.proof-carry__track small,.proof-carry__note{font:600 11px/1.35 ui-monospace,Consolas,monospace;letter-spacing:.055em;color:var(--muted)}
+.proof-carry__track{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:clamp(5px,3vw,46px);align-items:center;text-align:center}
+.proof-carry__track>div{padding:8px 0;min-width:0;border-bottom:4px solid currentColor}
+.proof-carry__track>div:nth-child(1){color:var(--channel-left)}
+.proof-carry__track>div:nth-child(3){color:var(--channel-right)}
+.proof-carry__track>div:nth-child(5){color:var(--channel-output)}
+.proof-carry__track small,.proof-carry__track strong{display:block}
+.proof-carry__track strong{font-family:var(--reading,Arial,sans-serif);font-size:clamp(22px,4.6vw,66px);line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.proof-carry__track i{font-style:normal;color:var(--muted);font-size:clamp(16px,2.5vw,34px)}
+.proof-carry__note{font-weight:400}
+/* Act III has a different composition: one centered result above the
+   shared instrument, with controls centered under it. Narrow or short screens
+   keep the established legible fit. The world fitting uses the same gate. */
+@media(min-width:1100px) and (min-height:740px){
+ html[data-theme] .journey[data-phase="2"][data-listening-mode="mono"] .chapter-copy{
+  left:50%;top:88px;bottom:auto;transform:translateX(-50%);
+  width:min(76vw,900px);text-align:center
+ }
+ html[data-theme] .journey[data-phase="2"][data-listening-mode="mono"] .chapter-copy .eyebrow{justify-content:center;margin-bottom:6px}
+ html[data-theme] .journey[data-phase="2"][data-listening-mode="mono"] .chapter-copy h1{font-size:clamp(48px,5vw,80px);line-height:.85;margin:0 0 8px}
+ html[data-theme] .journey[data-phase="2"][data-listening-mode="mono"] .chapter-copy h1 br{display:none}
+ html[data-theme] .journey[data-phase="2"][data-listening-mode="mono"] .chapter-copy>p:not(.eyebrow){max-width:78ch;margin:0 auto 9px;font-size:14px}
+ html[data-theme] .journey[data-phase="2"][data-listening-mode="mono"] .hero-action{min-height:44px}
+ html[data-theme] .journey[data-phase="2"][data-listening-mode="mono"] .console{right:50%;width:min(78vw,940px);transform:translateX(50%)}
+ html[data-theme] .journey[data-phase="2"][data-listening-mode="mono"] .stage::after{background:linear-gradient(180deg,color-mix(in srgb,var(--room) 92%,transparent),color-mix(in srgb,var(--room) 36%,transparent) 23%,transparent 47%)}
+}
+@media(max-width:760px){
+ .admission .admission__register{font-size:9px;inset:15px 5vw auto}
+ .admission .admission__beats{top:22%;font-size:clamp(42px,11vw,76px);line-height:.95}
+ .admission .admission__figure{top:57%;width:96vw}
+ html[data-theme] .admission .admission__title{top:43%;font-size:clamp(38px,10.8vw,76px);width:90vw;line-height:.9}
+ .admission__timeline{bottom:14px;width:90vw;left:5vw}
+ .proof-carry{gap:10px;padding:17px 0 21px}
+ .proof-carry__track{gap:5px}
+ .proof-carry__track small{font-size:9px;letter-spacing:0}
+}
+@media(prefers-reduced-motion:reduce){.admission{display:none!important}}
+
+
+/* Cold load is explicitly a preparation view, not an apparent live still.
+   Display:none prevents CSS animation time from advancing before readiness. */
+.admission__preparation,.admission__compatibility{display:none}
+html[data-theme] .admission[data-preparing="true"] .admission__panel{background:var(--room)}
+.admission[data-preparing="true"] :is(.admission__curtain,.admission__macro,.admission__register,.admission__figure,.admission__beats,.admission__title,.admission__timeline,.admission__paper,.admission__compatibility,.admission__cue){display:none!important}
+.admission[data-preparing="true"] .admission__preparation{
+ display:grid;gap:20px;position:absolute;left:6vw;top:50%;transform:translateY(-50%);
+ max-width:88vw;color:var(--text);font-family:var(--reading,Arial,sans-serif)
+}
+.admission__preparation>span{font:600 12px/1.35 ui-monospace,Consolas,monospace;letter-spacing:.08em;color:var(--secondary)}
+.admission__preparation>strong{font:700 clamp(42px,10vw,120px)/.9 var(--display,Arial,sans-serif);letter-spacing:-.025em;text-transform:uppercase}
+.admission__preparation>small{font-size:clamp(13px,2vw,17px);max-width:42ch;color:var(--muted);line-height:1.5}
+.admission[data-preparing="false"][data-admission-renderer="compatible"] .admission__compatibility,
+html:has(.journey[data-renderer="compatible"]) .admission[data-preparing="false"] .admission__compatibility{
+ position:absolute;display:block;z-index:6;left:6vw;bottom:clamp(65px,10vw,140px);padding:.45em .7em;
+ background:var(--room);color:var(--text);border:1px solid var(--border);font:600 10px/1.4 ui-monospace,Consolas,monospace;max-width:85vw
+}

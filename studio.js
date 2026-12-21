@@ -37,6 +37,8 @@ function tell(){
   }
   $("reading").textContent=message;
   $("visual").setAttribute("data-listening-mode",output?"mono":"stereo");
+  // Notify the proof state synchronously so an immediate chapter jump never sees stale data.
+  window.VanishRoom?.state?.(clip,readIndex(),output,playing,$("preset").value);
 }
 function stop(){
   if(playing) offset=readIndex(true)/Vanish.SR;

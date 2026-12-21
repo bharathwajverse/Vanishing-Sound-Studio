@@ -1,0 +1,71 @@
+/* Editorial type: original, self-hosted OFL fonts; one strong display voice and a quiet technical reading voice. */
+@font-face{font-family:"Barlow Condensed";src:url("assets/fonts/barlow-condensed-bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Space Grotesk";src:url("assets/fonts/space-grotesk-regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Space Grotesk";src:url("assets/fonts/space-grotesk-bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}
+html[data-theme]{--display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--reading:"Space Grotesk",Arial,Helvetica,sans-serif}
+html[data-theme] .chapter-copy h1,html[data-theme] .paper h2,html[data-theme] .admission .admission__title{font-family:var(--display);font-weight:700;letter-spacing:-.025em;font-feature-settings:"kern"}
+html[data-theme] .journey[data-phase="0"] .chapter-copy h1{font-size:clamp(58px,6.3vw,102px);line-height:.89;letter-spacing:-.035em}
+html[data-theme] .journey:not([data-phase="0"]) .chapter-copy h1{font-size:clamp(37px,4.3vw,65px);line-height:.94}
+html[data-theme] .chapter-copy .eyebrow,html[data-theme] .proof-index,html[data-theme] .stage-index,html[data-theme] .object-tag{
+ font-family:ui-monospace,Consolas,monospace;font-weight:600;letter-spacing:.055em
+}
+html[data-theme] .chapter-copy .eyebrow{align-items:center;gap:10px;line-height:1.35}
+html[data-theme] .chapter-copy .eyebrow span:first-child{border-radius:2px;border-width:1px;font-variant-numeric:tabular-nums;flex:0 0 26px}
+html[data-theme] .chapter-copy>p:not(.eyebrow),html[data-theme] .paper{font-family:var(--reading);font-weight:400}
+html[data-theme] .chapter-copy>p:not(.eyebrow){line-height:1.52;letter-spacing:-.012em}
+html[data-theme] .paper .studio-context figcaption strong,html[data-theme] .paper .math-details h3{font-family:var(--reading);font-weight:700;letter-spacing:-.025em}
+html[data-theme] .paper h2{font-size:clamp(70px,13vw,195px);line-height:.83}
+html[data-theme] .paper .paper-head>p{letter-spacing:-.018em;line-height:1.42}
+html[data-theme] .paper .equation{font-family:var(--reading);font-weight:700;letter-spacing:-.04em}
+html[data-theme] .admission .admission__title{font-size:clamp(3.8rem,10vw,11rem);line-height:.86;letter-spacing:-.025em}
+html[data-theme] .admission__title em{font-family:var(--display);font-weight:700}
+html[data-theme] .journey .hero-action,html[data-theme] .paper .return{
+ font-family:var(--reading);font-weight:700;letter-spacing:-.015em;border-radius:3px;
+ box-shadow:0 3px 12px #0004;transition:background-color .2s,transform .2s,box-shadow .2s;
+}
+html[data-theme] .journey .hero-action{min-height:49px;gap:14px;padding-inline:16px;justify-content:space-between}
+html[data-theme] .journey .hero-action span:last-child{
+ font-family:Arial,Helvetica,sans-serif;font-weight:500;
+ display:grid;place-items:center;align-self:stretch;min-width:30px;
+ border-inline-start:1px solid color-mix(in srgb,var(--room) 35%,transparent);
+ padding-inline-start:9px;font-size:19px;
+}
+html[data-theme] .journey .hero-action:hover,html[data-theme] .paper .return:hover{
+ box-shadow:0 4px 20px #0005,0 0 0 1px var(--room),0 0 0 3px var(--secondary)
+}
+html[data-theme] .console-top{border-color:color-mix(in srgb,var(--border) 76%,var(--room))}
+html[data-theme] .console-caption span{letter-spacing:.035em;font-weight:700}
+html[data-theme] .rms strong{font-family:var(--reading);font-weight:700;letter-spacing:-.04em}
+html[data-theme] .stage-index{font-size:11px}
+@media(max-width:760px){
+ html[data-theme] .journey[data-phase="0"] .chapter-copy h1{font-size:clamp(50px,13vw,76px);line-height:.9}
+ html[data-theme] .journey:not([data-phase="0"]) .chapter-copy h1{font-size:clamp(32px,9.4vw,47px);line-height:.95}
+ html[data-theme] .chapter-copy>p:not(.eyebrow){line-height:1.38}
+ html[data-theme] .chapter-copy .eyebrow{font-size:10px;letter-spacing:.035em}
+ html[data-theme] .journey .hero-action{min-height:44px;gap:9px;padding-inline:11px}
+ html[data-theme] .journey .hero-action span:last-child{min-width:25px;font-size:18px;padding-inline-start:7px}
+ html[data-theme] .paper h2{font-size:clamp(64px,15vw,110px);line-height:.9}
+ html[data-theme] .admission .admission__title{font-size:clamp(3rem,13vw,5.3rem);line-height:.89}
+ html[data-theme] .stage-index{font-size:10px}
+}
+@media(max-width:360px){
+ html[data-theme] .journey:not([data-phase="0"]) .chapter-copy h1{font-size:29px}
+ html[data-theme] .chapter-copy>p:not(.eyebrow){font-family:Arial,Helvetica,sans-serif}
+ html[data-theme] .stage-index{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){html[data-theme] .journey .hero-action,html[data-theme] .paper .return{transition:none}html[data-theme] .journey .hero-action:hover{transform:none}}
+/* Vector glyphs avoid font-dependent arrows. Keep unfamiliar actions visibly named. */
+html[data-theme] .ui-icon{flex:none;vertical-align:-.15em;width:1em;height:1em}
+html[data-theme] .hero-action .ui-icon{width:18px;height:18px}
+html[data-theme] #replay .ui-icon{margin-right:6px}
+html[data-theme] #skip-intro .ui-icon,html[data-theme] footer .ui-icon{margin-left:4px}
+@media(max-width:1100px){html[data-theme] #replay .ui-icon{display:none}}
+
+/* The font system is shared so side-by-side palette tests change the visual identity,
+   not line breaks. A more deliberate paper proof reads like a studio notebook. */
+html[data-theme="archive"] .paper-head>p{max-width:34ch}
+html[data-theme="archive"] .paper h2 em{font-style:normal}
+html[data-theme="archive"] .math-details h3{font-weight:700}
+html[data-theme] .chapter-copy .eyebrow span:first-child{border-color:color-mix(in srgb,var(--secondary) 75%,var(--room))}
+html[data-theme] .paper .proof-controls #proof-source{font-size:clamp(13px,1.15vw,16px);line-height:1.45;letter-spacing:.005em;font-variant-numeric:tabular-nums}
+html[data-theme] .paper .math-details h3{text-wrap:balance;line-height:1.14}
