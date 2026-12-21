@@ -4,7 +4,7 @@ import {SCOPE_GEOMETRY as G} from './precision-scope.mjs';
 export function readScopeMeter(clip,index,mono,playing,volume=1){
  if(!playing||!clip?.L?.length||!clip.R?.length||!clip.M?.length)return {rms:0,peak:0};
  const n=clip.L.length,count=Math.min(480,n),gain=Math.max(0,Math.min(1,Number(volume)||0));let square=0,peak=0;
- for(let i=0;i<count;i++){const k=((Math.trunc(index)-i)%n+n)%n,l=mono?clip.M[k]:clip.L[k],r=mono?clip.M[k]:clip.R[k];square+=(l*l+r*r)*.5;peak=Math.max(peak,Math.abs(l),Math.abs(r));}
+ for(let i=0;i<count;i++){const raw=Math.trunc(index)-i;if(clip.linear&&(raw<0||raw>=n))continue;const k=((raw%n)+n)%n,l=mono?clip.M[k]:clip.L[k],r=mono?clip.M[k]:clip.R[k];square+=(l*l+r*r)*.5;peak=Math.max(peak,Math.abs(l),Math.abs(r));}
  return {rms:Math.sqrt(square/count)*gain,peak:peak*gain};
 }
 export function mountScopeHardware(T,RoundedBoxGeometry,panel){

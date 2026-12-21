@@ -6,7 +6,7 @@ import {ambientRibbonSamples,audioRibbonSamples,drawSilkRibbon} from './ribbon-m
  *  The three measured channels always share this same exact axis.
  */
 export const PHOTO_SCOPE_LAYOUT=Object.freeze({
- width:450,height:228,left:38,right:431,lanes:Object.freeze([48,114,180]),amp:50
+ width:450,height:228,left:38,right:431,lanes:Object.freeze([48,114,180]),amp:25
 });
 export const PHOTO_SCOPE_MODES=Object.freeze(['ambient','reactive','measured']);
 const KEYS=Object.freeze(['L','R','M']);
@@ -18,7 +18,7 @@ const modeOf=(mode,mono)=>mono&&mode==='ambient'?'reactive':PHOTO_SCOPE_MODES.in
 function labels(mode,playing,mono){
  if(mode==='ambient')return {heading:'AMBIENT SIGNAL STUDY · NO AUDIO',footer:'PLAY FOR AUDIO-REACTIVE ART'};
  if(mode==='reactive')return {heading:'AUDIO-REACTIVE VISUALIZER · NOT PCM',footer:(playing?'LIVE':'PAUSED')+' · 80 ms RMS ART · '+(mono?'MONO':'M PREVIEW')};
- return {heading:'ALIGNED PCM · 20 ms · ±0.5 FS',footer:(playing?'LIVE':'PAUSED')+' · '+(mono?'MONO OUTPUT':'MONO PREVIEW')+' · EXACT TRACE'};
+ return {heading:'ALIGNED PCM · 20 ms · ±1 FS',footer:(playing?'LIVE':'PAUSED')+' · '+(mono?'MONO OUTPUT':'MONO PREVIEW')+' · EXACT TRACE'};
 }
 function frameBands({clip,index,playing,mode,previousGains=[null,null,null]}){
  if(mode==='ambient')return {bands:ambientBands,gains:[null,null,null]};
@@ -27,7 +27,7 @@ function frameBands({clip,index,playing,mode,previousGains=[null,null,null]}){
   const bands=KEYS.map((_,ch)=>audioRibbonSamples(ch,clip,index,{previousGain:previousGains[ch],active:playing}));
   return {bands,gains:bands.map(b=>b.gain)};
  }
- return {bands:KEYS.map(k=>({data:sampleWindow(clip[k],index)})),gains:[null,null,null]};
+ return {bands:KEYS.map(k=>({data:sampleWindow(clip[k],index,WINDOW_SAMPLES,!!clip.linear)})),gains:[null,null,null]};
 }
 /** Exact probe vertices use the same shared scale and current sample index
  * as the measured curves. The held probe exists only while within 20 ms.
@@ -38,8 +38,8 @@ export function photoScopeProbes(clip,index,heldIndex=null,overrides={}){
  const probes=(i,x)=>KEYS.map((channel,ch)=>({channel,index:i,x,y:lanes[ch]-amp*clip[channel][i],value:clip[channel][i]}));
  let held=null;
  if(Number.isInteger(heldIndex)){
-  const h=norm(heldIndex,n),delta=((k-h)%n+n)%n;
-  if(delta<WINDOW_SAMPLES)held=probes(h,left+(right-left)*(WINDOW_SAMPLES-1-delta)/(WINDOW_SAMPLES-1));
+  const h=norm(heldIndex,n),delta=clip.linear?k-heldIndex:((k-h)%n+n)%n;
+  if(delta>=0&&delta<WINDOW_SAMPLES&&(!clip.linear||heldIndex>=0&&heldIndex<n))held=probes(h,left+(right-left)*(WINDOW_SAMPLES-1-delta)/(WINDOW_SAMPLES-1));
  }
  return {live:probes(k,right),held};
 }
@@ -58,7 +58,7 @@ function drawCanvasFrame(ctx,bands,mode,layout,{clip,index,heldIndex,mono,playin
   const y=lanes[ch],band=bands[ch],color=CHANNEL_COLORS[ch];
   ctx.strokeStyle='#93a89c3c';ctx.lineWidth=.75;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke();
   if(measured){
-   for(const k of [-1,1]){const yy=y+k*.5*amp;ctx.strokeStyle='#70867e28';ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(left,yy);ctx.lineTo(right,yy);ctx.stroke();}
+   for(const k of [-1,1]){const yy=y+k*amp;ctx.strokeStyle='#70867e28';ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(left,yy);ctx.lineTo(right,yy);ctx.stroke();}
   }
   ctx.fillStyle=color;ctx.font='700 12px monospace';ctx.fillText(KEYS[ch],12,y-14);
   drawSilkRibbon(ctx,{...band,left,right,y,amp:measured?amp:mode==='reactive'?94:82,color,

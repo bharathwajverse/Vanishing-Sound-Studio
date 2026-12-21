@@ -1,97 +1,49 @@
-const assert = require('node:assert/strict');
-const vm = require('node:vm');
-const fs = require('node:fs');
-const Vanish = require('./core.js');
-const elements = new Map(), scheduled = new Map(), rendered = [], sources = [], gains = [];
-let clock, rafID = 0;
-function element(id) {
-  if (!elements.has(id)) elements.set(id, {
-    callbacks: {}, attributes: {}, disabled: false,
-    value: id === 'preset' ? 'opposite' : id === 'volume' ? '30' : '',
-    addEventListener(type, cb) { this.callbacks[type] = cb; },
-    setAttribute(name, value) { this.attributes[name] = value; },
-    getContext() { return null; }
-  });
-  return elements.get(id);
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const Vanish=require('./core.js'),elements=new Map(),frames=new Map(),sources=[],fetched=[],decoded=[],buffers=[];
+let counter=0,clock,fail=false,holdDecode=null;
+function el(id){if(!elements.has(id))elements.set(id,{attrs:{},callbacks:{},value:id==='preset'?'opposite':id==='volume'?'45':'',addEventListener(k,f){this.callbacks[k]=f},setAttribute(k,v){this.attrs[k]=v}});return elements.get(id);}
+function buffer(ch,n,rate=48000){
+ const arr=Array.from({length:ch},()=>new Float32Array(n));return {numberOfChannels:ch,length:n,sampleRate:rate,getChannelData:i=>arr[i],copyToChannel:(data,ch)=>arr[ch].set(data),arr};
 }
 class AudioContext {
-  constructor(){clock=this;this.currentTime=10;this.destination={};}
-  createGain(){
-    const g={gain:{value:0,setTargetAtTime(v){this.value=v;}},connect(dest){this.dest=dest;return dest;},disconnect(){}};
-    gains.push(g);return g;
-  }
-  async resume(){}
-  createBuffer(channels,n,rate){
-    const data=[];
-    return {channels,n,rate,data,copyToChannel(array,ch){data[ch]=array;}};
-  }
-  createBufferSource(){
-    const s={connect(dest){this.dest=dest;return dest;},start(t,offset){this.time=t;this.offset=offset;},stop(){this.stopped=true;},disconnect(){}};
-    sources.push(s);return s;
-  }
+ constructor(o){clock=this;this.currentTime=10;this.sampleRate=o.sampleRate;this.destination={};}
+ async resume(){}
+ createGain(){return{gain:{value:0,setTargetAtTime(v){this.value=v}},connect(){},disconnect(){}};}
+ createBuffer(ch,n,r){const b=buffer(ch,n,r);buffers.push(b);return b}
+ async decodeAudioData(data){
+  decoded.push(data.file);
+  if(holdDecode)await holdDecode;
+  const b=buffer(2,600000),v=decoded.length===1?1.14:.1+decoded.length*.02;b.arr[0].fill(v);b.arr[1].fill(-v/2);return b;
+ }
+ createBufferSource(){const s={connect(dest){this.dest=dest},start(t,o){this.t=t;this.offset=o},stop(){this.stopped=true},disconnect(){this.disconnected=true}};sources.push(s);return s}
 }
-const motion = {matches:false,addEventListener(){}};
-const window = {AudioContext,VanishRoom:{update(clip,index,mode,playing){rendered.push({index,mode,playing,clip});}}};
-const sandbox = {
-  window,Vanish,document:{getElementById:element},matchMedia:()=>motion,
-  requestAnimationFrame(cb){scheduled.set(++rafID,cb);return rafID;},
-  ResizeObserver:class{observe(){}}
-};
-const tick = () => {const batch=[...scheduled.values()];scheduled.clear();batch.forEach(f=>f());return rendered.at(-1);};
-const hit=(id,action='click')=>element(id).callbacks[action]({target:element(id)});
-(async ()=>{
-  window.VanishMusic=await import('./original-music.mjs');
-  vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,'studio.js'),'utf8'),sandbox);
-  assert.equal(tick().playing,false);
-  assert.match(element("reading").textContent,/^Paper Lanterns · Start in stereo/);
-  await hit('play');
-  assert.equal(element('play').textContent,'Pause clip');
-  assert.match(element('reading').textContent,/Switch to Mono/);
-  assert.equal(sources.length,2);
-  assert.equal(sources[0].time,sources[1].time);
-  assert.deepEqual(sources.map(s=>s.offset),[0,0]);
-  assert.equal(sources[0].buffer.data[0].length,window.VanishMusic.N);
-  assert.ok(sources[0].buffer.data[0].some(v=>v!==0));
-  assert.equal(sources[0].buffer.data[0][4800],-sources[0].buffer.data[1][4800]);
-  assert.equal(Vanish.rms(sources[1].buffer.data[0]),0);
-  assert.equal(Vanish.rms(sources[1].buffer.data[1]),0);
-  assert.deepEqual(gains.map(g=>g.gain.value),[.30,1,0]);
-  assert.equal(tick().index,0);
-  assert.deepEqual(sources[0].buffer.data,[window.VanishMusic.getOriginalClip('opposite').L,window.VanishMusic.getOriginalClip('opposite').R]);
-  clock.currentTime=sources[0].time+5.25;assert.ok(Math.abs(tick().index-252000)<=1);hit("mono");assert.ok(Math.abs(tick().index-252000)<=1);assert.equal(sources.length,2);hit("stereo");assert.ok(Math.abs(tick().index-252000)<=1);assert.equal(sources.length,2);
-  clock.currentTime=sources[0].time+12.25;assert.ok(Math.abs(tick().index-12000)<=1);
-  clock.currentTime=sources[0].time;
-  clock.currentTime=sources[0].time+.25;
-  assert.ok(Math.abs(tick().index-12000)<=1);
-  hit('mono');
-  assert.deepEqual(gains.map(g=>g.gain.value),[.30,0,1]);
-  assert.equal(tick().mode,1);
-  assert.equal(element('mono').attributes['aria-pressed'],'true');
-  await hit('play');
-  const paused=tick();
-  assert.equal(paused.playing,false);
-  assert.ok(Math.abs(paused.index-12000)<=1);
-  assert.ok(sources.every(s=>s.stopped));
-  await hit('play');
-  assert.equal(sources[2].offset,sources[3].offset);
-  assert.ok(Math.abs(sources[2].offset-.25)<1/Vanish.SR+.0000000001);
-  assert.equal(sources[2].dest.gain.value,0);
-  assert.equal(sources[3].dest.gain.value,1);
-  await hit('play');
-  element('preset').value='layered';hit('preset','change');
-  const next=tick();
-  assert.equal(next.mode,1);
-  assert.ok(Vanish.rms(next.clip.M)>.08);
-  assert.match(element('reading').textContent,/^Under Current · .*shared bass/);
-  motion.matches=true;
-  await hit('play');
-  assert.equal(tick().playing,true);
-  assert.equal(scheduled.size,0,'no recurring animation in reduced-motion mode');
-  const latest=sources.at(-1);clock.currentTime=latest.time+.37;
-  await hit('play');assert.ok(Math.abs(tick().index-Math.floor(.37*Vanish.SR))<=1,'reduced motion freezes visual updates but pauses at the actual audio position');
-  await hit('play');assert.ok(Math.abs(sources.at(-1).offset-.37)<2/Vanish.SR,'reduced motion resumes the actual paused audio position');
-  await hit('play');
-  assert.ok(Math.abs(tick().index-Math.floor(.37*Vanish.SR))<=1,'pausing before the scheduled resume must preserve the prior cursor');
-  console.log('PASS: original 12-second music buffers start together, retain >4s index and 12s wrap, route Mono/Stereo, follow sample clock, pauses/resumes, preserves mode, and stops animation in reduced-motion mode.');
-})().catch(e=>{console.error(e);process.exitCode=1;});
-
+const window={AudioContext,VanishRoom:{state(c,i,m,p,k){window.state={c,i,m,p,k}},update(){return false}}};
+const motion={matches:false,addEventListener(){}};
+const sandbox={window,Vanish,document:{getElementById:el},matchMedia:()=>motion,AbortController,fetch:async(file)=>{fetched.push(file);if(fail)throw Error("fail");return {ok:true,arrayBuffer:async()=>({file})}},requestAnimationFrame:f=>{frames.set(++counter,f);return counter},cancelAnimationFrame:k=>frames.delete(k)};
+vm.runInNewContext(fs.readFileSync('studio.js','utf8'),sandbox);
+const hit=(id,action='click')=>el(id).callbacks[action]({target:el(id)});
+const settle=async()=>{for(let i=0;i<20;i++)await Promise.resolve();await new Promise(r=>setImmediate(r))};
+(async()=>{
+ assert.equal(fetched.length,0);assert.equal(sources.length,0);assert.equal(window.VanishAudio.inspect().title,'Perfect');
+ hit('play');await settle();assert.equal(window.VanishAudio.inspect().playing,true);assert.equal(fetched.at(-1),'tracks/01-perfect.mp3');assert.equal(sources.at(-1).offset,0);
+ assert.equal(sources.at(-1).buffer.numberOfChannels,2);assert.ok(window.VanishAudio.inspect().rawPeak>1);assert.ok(window.VanishAudio.inspect().normalization<1);assert.ok(sources.at(-1).buffer.arr[0][0]<.981);assert.equal(window.state.c.M[0],Math.fround((window.state.c.L[0]+window.state.c.R[0])*.5));
+ clock.currentTime=sources.at(-1).t+5.25;assert.ok(Math.abs(window.VanishAudio.readIndex()-252000)<=1);
+ const old=sources.at(-1);hit('mono');await settle();assert(old.stopped&&old.disconnected);
+ assert.equal(fetched.at(-1),'tracks/02-night-changes.mp3');assert.equal(sources.at(-1).offset,0);assert.equal(sources.at(-1).buffer.numberOfChannels,1);
+ assert.equal(sources.at(-1).dest.channelInterpretation,'speakers');assert.equal(sources.at(-1).dest.channelCount,2);
+ const c=window.state.c;for(let j=0;j<c.M.length;j++)assert.equal(sources.at(-1).buffer.arr[0][j],Math.fround((c.L[j]+c.R[j])*.5));
+ el('preset').value='layered';hit('preset','change');await settle();assert.equal(fetched.at(-1),'tracks/04-heat-waves.mp3');
+ hit('stereo');await settle();assert.equal(fetched.at(-1),'tracks/03-starboy.mp3');
+ el('preset').value='same';hit('preset','change');await settle();assert.equal(fetched.at(-1),'tracks/05-believer.mp3');
+ hit('mono');await settle();assert.equal(fetched.at(-1),'tracks/06-shape-of-you.mp3');
+ assert.equal(new Set(fetched).size,6);
+ clock.currentTime=sources.at(-1).t+.5;hit('play');assert.equal(window.VanishAudio.inspect().playing,false);
+ hit('play');await settle();assert.ok(Math.abs(sources.at(-1).offset-.5)<1/48000+.000000001);
+ sources.at(-1).onended();assert.equal(window.VanishAudio.inspect().playing,false);assert.equal(window.VanishAudio.inspect().index,0);
+ hit('stereo');assert.equal(window.VanishAudio.inspect().title,'Believer');assert.equal(window.VanishAudio.inspect().index,0);assert.equal(fetched.length,6,'paused selection does not fetch until Play');
+ fail=true;hit('play');await settle();assert.equal(window.VanishAudio.inspect().playing,false);assert.ok(window.VanishAudio.inspect().error);
+ fail=false;let release;holdDecode=new Promise(r=>release=r);hit('play');await settle();
+ const before=sources.length;hit('mono');hit('stereo');release();holdDecode=null;await settle();assert.equal(sources.length,before+1,'only latest request starts audio');assert.equal(window.VanishAudio.inspect().title,'Believer');
+ assert.equal(sources.at(-1).offset,0);assert.equal(sources.at(-1).loop,false);const previous=sources.at(-1);window.VanishAudio.replay();await settle();assert(previous.stopped);assert.equal(sources.at(-1).offset,0);assert.equal(window.VanishAudio.inspect().playing,true);
+ console.log('PASS six exact song mappings, no autoplay, lazy one-at-a-time decode, stale switch cancellation, selected track PCM, actual mono speaker upmix, pause/resume, EOF, failed fetch, changed recording restarts.');
+})().catch(e=>{console.error(e);process.exitCode=1});

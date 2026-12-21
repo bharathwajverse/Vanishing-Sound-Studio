@@ -93,6 +93,7 @@ export function mountApprovedHero({world,visual,status}){
  const observer=new MutationObserver(refresh);observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-admission']});
  const resize=()=>{refresh();draw(true);};window.addEventListener('resize',resize,{passive:true});refresh();
  return {ready,place(p){progress=clamp(p);draw();refresh();},update(c,i,m,p,h){current=[c,i,m,p,h];draw();refresh();},setEntryProgress(t){entry=clamp(t);refresh();},setExact(next){exact=!!next;draw(true);refresh();},refresh,
+ clearRecording(){meter.reset();scope?.reset();played=false;playing=false;mode='ambient';current=null;fallbackGains=[null,null,null];lastFallback=null;measured.setAttribute('visibility','hidden');refresh();},
  reset(){meter.reset();scope?.reset();route.reset();played=false;playing=false;mode=exact?'measured':'ambient';current=null;entry=0;fallbackGains=[null,null,null];lastFallback=null;measured.setAttribute('visibility','hidden');refresh();},
  inspect:()=>({loaded,failed,progress,entry,mode,frame:artwork.getAttribute('viewBox'),scope:scope?.inspect(),exact,route:route.inspect()}),
  dispose(){observer.disconnect();window.removeEventListener('resize',resize);route.dispose();plate.remove();}};

@@ -1,6 +1,5 @@
 import {mountExperienceInteraction} from './experience-interaction.mjs';
 import {mountAdmission,createAdmissionGate} from './admission.js';
-import {createEntryCue} from './entry-cue.mjs';
 import {pickHeldPair} from './held-pair.mjs';
 import {mountApprovedHero} from './hero-plate.mjs';
 const $=id=>document.getElementById(id);
@@ -47,21 +46,17 @@ let exactScope=false;
 const scopeView=$('scope-view');
 scopeView?.addEventListener('click',()=>{
  exactScope=!exactScope;scopeView.setAttribute('aria-pressed',String(exactScope));$('scope-view-action').textContent=exactScope?'Show silk waves':'Show exact PCM';
- $('scope-view-label').textContent=exactScope?'20 ms · ±0.5 FS':'VISUALIZER · NOT PCM';
+ $('scope-view-label').textContent=exactScope?'20 ms · ±1 FS':'VISUALIZER · NOT PCM';
  photoStage.setExact?.(exactScope);
 });
-const openingText={kicker:'A studio transmission. An invisible phenomenon.',title:'Sound can disappear.',story:'Walk into the signal. Hear two channels, then discover what is lost when they become one.',button:'Enter the listening bench',stage:'THE OBJECT'};
-const results={
- opposite:{kicker:'The opposite components cancelled',title:'Silence.',story:'The two inputs remain visible. Their average is zero, so nothing survives in this Mono mix.'},
- layered:{kicker:'The shared component survives',title:'Only the bass<br> remains.',story:'The melody cancels. The bass is common to both channels and survives their average.'},
- same:{kicker:'The channels are identical',title:'The sound<br> stays.',story:'The two inputs agree at every sample. Their average is unchanged.'}
-};
+const openingText={kicker:'A studio transmission. An invisible phenomenon.',title:'Sound can disappear.',story:"Hear the selected Stereo recording or a different Mono recording. Inspect each recording's actual channel samples to understand averaging.",button:'Enter the listening bench',stage:'THE OBJECT'};
 function chapterText(c){
  if(c===0)return openingText;
- if(!mono)return {kicker:'Two channels / one recording',title:'Two independent<br> voices.',story:(playing?'Listen to the two channels. ':'Press play to hear the recording. ')+'The ribbons visualize signal energy; before playback they illustrate the idea. Show exact PCM to inspect the same 20 ms. Mono is a prediction until you switch.',button:'Try Mono',stage:'THE SOUND'};
- if(c===1)return {...results[presetKind],story:(!playing?'Press play to hear the result. ':'')+results[presetKind].story+' Compare the audio-reactive ribbons or show exact PCM, then continue.',button:'Follow the result',stage:'THE SOUND'};
- return {...results[presetKind],story:(!playing?'Press play to hear the result. ':'')+results[presetKind].story+' Follow your frozen sample into the mathematics.',button:'Discover the mathematics',stage:'THE PROOF'};
+ const info=window.VanishAudio?.inspect?.(),title=info?.title||'Selected recording';
+ if(!mono)return {kicker:'Stereo recording / two channels',title:'Two channels.<br> One song.',story:title+' plays in Stereo. The mint ribbon shows its own computed average. Selecting Mono loads a different song, not a downmix of this track.',button:'Try Mono recording',stage:'THE SOUND'};
+ return {kicker:'Mono recording / selected song',title:'One shared<br> output.',story:title+' is a different recording. Its own left and right samples are averaged. This is not a downmix of the preceding Stereo song. Show exact PCM or capture a sample to inspect the transform.',button:c===1?'Follow the result':'Discover the mathematics',stage:c===1?'THE SOUND':'THE PROOF'};
 }
+
 const clamp=x=>Math.max(0,Math.min(1,x));
 function renderChapter(){
  const a=chapterText(current);$('chapter-kicker').textContent=a.kicker;$('chapter-title').innerHTML=a.title;$('chapter-story').textContent=a.story;$('advance').querySelector('span').textContent=a.button;$('stage-label').textContent=a.stage;
@@ -126,21 +121,18 @@ $('advance').addEventListener('click',()=>{
  $('proof').scrollIntoView({behavior:reduce.matches?'instant':'smooth'});$('proof-title').focus({preventScroll:true});
 });
 $('start-listen').addEventListener('click',()=>{finishOpening();$('play').click();});
-$('replay').addEventListener('click',()=>{if(playing)$('play').click();scrollTo({top:0,behavior:'instant'});onScroll();admit(true);});
+$('replay').addEventListener('click',()=>{window.VanishAudio?.replay?.();});
 $('return').addEventListener('click',()=>{$('stereo').click();go(.59);});
 $('play').addEventListener('click',()=>{/* Play stays at the speaker first; Enter or scrolling moves into the signal. */});
 $('mono').addEventListener('click',()=>clearTimeout(monoTimer));
 $('stereo').addEventListener('click',()=>clearTimeout(monoTimer));
 for(const name of ['wheel','touchstart','pointerdown'])addEventListener(name,()=>clearTimeout(monoTimer),{passive:true});
-const cue=createEntryCue({canPlay:()=>!playing&&!mono&&!reduce.matches&&document.visibilityState==='visible'&&document.documentElement.dataset.admission==='active',getVolume:()=>Number($('volume').value)/100});
-for(const id of ['play','start-listen','mono'])$(id).addEventListener('click',cue.cancel,{capture:true});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)cue.cancel()});reduce.addEventListener('change',()=>{if(reduce.matches)cue.cancel()});
 let heldPair=null,presetKind='opposite';
-const presetNames={opposite:'Paper Lanterns / Opposite channels',layered:'Under Current / Bass + melody',same:'Golden Hour Circuit / Identical channels'};
+const presetNames={opposite:'Opposite channels',layered:'Bass + melody',same:'Identical channels'};
 const examples={opposite:[.6,-.6],layered:[.5,-.1],same:[.6,.6]};
 const fmtSample=v=>(Math.abs(v)<.0005?0:v).toFixed(3);
 function showPair(pair){
- const carry=$('proof-carry');if(carry){carry.hidden=!pair;if(pair){$('carry-label').textContent=presetNames[pair.preset]+' / SAMPLE #'+pair.index;for(const [id,value] of [['carry-l',pair.l],['carry-r',pair.r],['carry-m',pair.average]])$(id).textContent=fmtSample(value);}}
+ const carry=$('proof-carry');if(carry){carry.hidden=!pair;if(pair){$('carry-label').textContent=pair.title+' / SAMPLE #'+pair.index;for(const [id,value] of [['carry-l',pair.l],['carry-r',pair.r],['carry-m',pair.average]])$(id).textContent=fmtSample(value);}}
  const el=$('held-pair');
  el.hidden=!pair;
  if(pair)el.textContent='Frozen sample #'+pair.index+' · L '+fmtSample(pair.l)+' · R '+fmtSample(pair.r)+' · Mean '+fmtSample(pair.average)+' (rounded)';
@@ -152,38 +144,38 @@ function setProofValues(l,r){
 }
 function restorePair(){
  if(!heldPair)return;
- $('proof-source').textContent=presetNames[heldPair.preset]+' · Frozen sample #'+heldPair.index+(heldPair.source==='nearby'?' · Nearby aligned pair within ±2 ms of the playhead.':' · Captured at the playhead.');
+ $('proof-source').textContent=heldPair.title+' · Frozen sample #'+heldPair.index+(heldPair.source==='nearby'?' · Nearby aligned pair within ±2 ms of the playhead.':' · Captured at the playhead.');
  setProofValues(heldPair.l,heldPair.r);
 }
 function capturePair(c,i,kind,halfWindow,source){
  const pair=pickHeldPair(c,i,halfWindow);
  if(!pair)return;
- heldPair={...pair,preset:kind,source};
+ heldPair={...pair,preset:kind,title:c.title||presetNames[kind],source};
  showPair(heldPair);restorePair();
 }
 function resetProof(){
  heldPair=null;showPair(null);
- $('proof-source').textContent=presetNames[presetKind]+' · Illustrative example; no recording sample captured.';
+ $('proof-source').textContent='Mathematical example; no recording sample captured.';
  setProofValues(...examples[presetKind]);
 }
 function manualExample(){
  $('proof-source').textContent='Your example · Independent of the playing recording.'+(heldPair?' Restore sample #'+heldPair.index+' to return to your capture.':' Capture now to use the recording.');
 }
 function syncState(c,i,m,p,kind){
- const changed=clip!==c, changedMode=!!mono!==!!m, changedPlaying=playing!==p;
+ const changed=clip!==c, changedMode=!!mono!==!!m, changedPlaying=playing!==p, changedKind=!!kind&&kind!==presetKind;
  if(kind&&presetNames[kind])presetKind=kind;
- if(changed){$('rms').textContent=Vanish.rms(c.M).toFixed(3);resetProof();}
+ if(changed||changedKind||changedMode){$('rms').textContent=c?(c.rms??Vanish.rms(c.M)).toFixed(3):'--';resetProof();if(!c)photoStage.clearRecording?.();}
  clip=c;index=i;mono=m;playing=p;
- if(m&&(changed||changedMode))capturePair(c,i,presetKind,96,'nearby');
- $('rms-label').textContent=mono?'MONO OUTPUT RMS':'MONO PREVIEW RMS';
+ if(c&&m&&(changed||changedMode))capturePair(c,i,presetKind,96,'nearby');
+ $('rms-label').textContent=mono?'SELECTED MONO RMS':'THIS SONG AVERAGE RMS';$('capture-now').disabled=!c;
  const heroPlay=$('start-listen');if(heroPlay.dataset.playing!==String(p)){heroPlay.innerHTML=p?'Pause recording <span aria-hidden="true">Ⅱ</span>':'Play recording <span aria-hidden="true">▷</span>';heroPlay.dataset.playing=String(p);}
- if(current>=0&&(changed||changedMode||changedPlaying)){renderChapter();if(current>0&&(changed||changedMode))animateChapter(m?1:-1);}
+ if(current>=0&&(changed||changedKind||changedMode||changedPlaying)){renderChapter();if(current>0&&(changed||changedKind||changedMode))animateChapter(m?1:-1);}
 }
 window.VanishRoom={inspect:()=>({...photoStage.inspect?.(),status:photoStatus,renderer:'photo',progress,playing,mono:!!mono}),state:syncState,update(c,i,m,p){
  // The existing actual audio clock drives the single photo-screen renderer.
  // Returning false keeps studio.js as the sole playback RAF owner.
  if(clip!==c||mono!==m||playing!==p)syncState(c,i,m,p,$('preset').value);
- index=i;photoStage.update(c,i,m,p,heldPair?.index??null);return false;
+ index=i;if(c)photoStage.update(c,i,m,p,heldPair?.index??null);return false;
 }};
 let fixedM=0;
 function sample(keepM=false){
@@ -209,14 +201,14 @@ function admit(force=false){
  cancelAnimationFrame(entryFrame);entryFrame=0;entryOrigin=null;
  if(force)photoStage.reset?.();
  photoStage.setEntryProgress?.(0);
- const done=()=>{cue.cancel();finishOpening();document.documentElement.removeAttribute('data-admission');};
+ const done=()=>{finishOpening();document.documentElement.removeAttribute('data-admission');};
  document.documentElement.dataset.admission='active';
- try{mountAdmission({clip:window.VanishMusic?.getOriginalClip('opposite')??Vanish.clip('opposite'),root:document.querySelector('main'),onDone:done,onCueEnter:e=>cue.play(e),force,
+ try{mountAdmission({clip:{L:new Float32Array(2),R:new Float32Array(2),M:new Float32Array(2)},root:document.querySelector('main'),onDone:done,force,
  waitForReady:begin=>openingGate.wait(begin,()=>reportPhoto(false)),
  onStart:mode=>{if(mode==='photo'&&!reduce.matches)startPhotoEntry();}
  });}catch(e){console.warn('Optional opening unavailable',e);done();}
 }
-$('replay-admission').addEventListener('click',()=>{if(playing)$('play').click();cancelAnimationFrame(scrollFrame);scrollTo({top:0,behavior:'instant'});onScroll();admit(true);});
+$('replay-admission').addEventListener('click',()=>{if(playing||window.VanishAudio?.inspect?.().loading)$('play').click();cancelAnimationFrame(scrollFrame);scrollTo({top:0,behavior:'instant'});onScroll();admit(true);});
 admit();
 if(typeof mountExperienceInteraction==='function')mountExperienceInteraction();
 

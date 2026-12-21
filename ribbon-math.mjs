@@ -103,10 +103,10 @@ export function drawSilkRibbon(ctx,{data,left,right,y,amp,color,compact=false,de
 /** 80 ms trailing energy at the existing 48 kHz sample clock. This drives the
  * qualitative artwork only; do not interpret lobe height as a time-domain axis. */
 export const VISUALIZER_RMS_SAMPLES=3840;
-export function rollingRibbonRms(data,index,window=VISUALIZER_RMS_SAMPLES){
+export function rollingRibbonRms(data,index,window=VISUALIZER_RMS_SAMPLES,linear=false){
  const n=data?.length||0,w=Math.max(1,Math.min(48000,Math.trunc(window)||VISUALIZER_RMS_SAMPLES));if(!n)return 0;
- let j=((Math.trunc(index)||0)-w+1)%n;j=(j+n)%n;let sum=0;
- for(let i=0;i<w;i++,j=(j+1)%n){const v=data[j];sum+=v*v;}
+ let j=(Math.trunc(index)||0)-w+1,sum=0;
+ for(let i=0;i<w;i++,j++){const v=linear?(j<0||j>=n?0:data[j]):data[((j%n)+n)%n];sum+=v*v;}
  return Math.sqrt(sum/w);
 }
 const reactiveTemplates=Array.from({length:3},(_,ch)=>{
@@ -122,7 +122,7 @@ const reactiveTemplates=Array.from({length:3},(_,ch)=>{
 export function audioRibbonSamples(channel,clip,index,{previousGain=null,active=true}={}){
  const ch=Math.max(0,Math.min(2,Math.trunc(channel)||0)),source=clip?.[['L','R','M'][ch]];
  const template=reactiveTemplates[ch],n=template.data.length,data=new Float32Array(n),widths=new Float32Array(n);
- const rms=rollingRibbonRms(source,index);
+ const rms=rollingRibbonRms(source,index,VISUALIZER_RMS_SAMPLES,!!clip?.linear);
  if(rms===0||!Number.isFinite(rms))return {data,widths,rms:0,gain:0,silent:true};
  const target=Math.pow(clamp(rms/.125),.23);
  // Short attack/release smoothing only while active; pausing holds the last band.

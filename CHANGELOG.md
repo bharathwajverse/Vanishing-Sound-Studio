@@ -1,3 +1,11 @@
+## 6.14.0 — Six supplied recordings
+
+- Exact owner-supplied MP3 mappings, no other playable audio or entrance cue.
+- Decode one selected recording on demand at 48 kHz; cancel stale switches and preserve full duration. Mono averages its own file and upmixes the one resulting channel to both speakers.
+- Distinct recordings start at zero; no misleading cross-song cancellation claim.
+- Nonloop boundary zero padding, true exact 20 ms PCM, and captured proof remain coherent.
+- Existing approved image, motion, colors and silk rendering retained.
+
 ## 6.13.0 — Original recordings
 
 - Three twelve-second compositions with synchronized Stereo and exact averaged Mono buffers.

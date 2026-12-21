@@ -5,6 +5,7 @@ export function pickHeldPair(clip, index, halfWindow=96){
  const center=Math.trunc(Number.isFinite(index)?index:0);
  let result=null, score=-1, w=Math.min(n-1,Math.max(0,Math.trunc(halfWindow)||0));
  const tryOffset=d=>{
+  if(clip.linear&&(center+d<0||center+d>=n))return;
   const i=((center+d)%n+n)%n,l=clip.L[i],r=clip.R[i],s=Math.abs(l-r);
   if(Number.isFinite(s)&&s>score){score=s;result={index:i,l,r,average:(l+r)/2};}
  };

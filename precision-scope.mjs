@@ -32,10 +32,10 @@ export function routeProbe(start,end,progress){
  const reach=Math.min(144,Math.abs(y1-y0)*(start.channel==='R'?.27:.50));
  return [x0+(x1-x0)*u+Math.sin(Math.PI*u)*reach,y0+(y1-y0)*u];
 }
-export function sampleWindow(data,end,window=WINDOW_SAMPLES){
+export function sampleWindow(data,end,window=WINDOW_SAMPLES,linear=false){
  const n=data?.length||0;if(!n)return new Float32Array(window);
  const start=(Number.isFinite(end)?Math.trunc(end):0)-window+1,arr=new Float32Array(window);
- for(let i=0;i<window;i++)arr[i]=data[((start+i)%n+n)%n];
+ for(let i=0;i<window;i++){const k=start+i;arr[i]=linear?(k<0||k>=n?0:data[k]):data[((k%n)+n)%n];}
  return arr;
 }
 export function svgTrace(data,end,{x=88,width=849,y=173,amp=84}={}){

@@ -1,21 +1,21 @@
 # The Vanishing Sound · Control Room
 An interactive audio experiment for Module 4, Linear Transformations and Rank–Nullity.
 
-## 6.13 — Three original recordings, six listening versions
+## 6.14 — Six supplied recordings
 
-The menu contains three original twelve-second instrumental compositions (48 kHz), not commercial song recordings. Each is available in synchronized Stereo and Mono; these are three compositions and six listening versions, not six independent performances. At every sample the actual mono signal is (L + R)/2. Switching mode crossfades synchronized audio buffers without restarting, and the visualizer, exact PCM, frozen sample and proof follow the same sample index.
+The site uses only the six MP3 files supplied and explicitly approved by the project owner for this website. This project does not independently establish the recording-rights documentation. The intro is silent; playback starts on user input.
 
-| Recording | Stereo construction | Mono outcome |
+| Category | Stereo selection | Mono selection |
 | --- | --- | --- |
-| 01 Paper Lanterns | Opposite channels | Exact zero |
-| 02 Under Current | Shared bass + opposing melody | Shared bass remains |
-| 03 Golden Hour Circuit | Identical channels | The full recording remains |
+| Opposite channels | Perfect | Night Changes |
+| Bass + melody | Starboy | Heat Waves |
+| Identical channels | Believer | Shape of You |
 
-Synthesized for this project using original musical patterns and instrument synthesis; no sampled commercial recording or copied song melody. Musical/physical playback preference is subject to listening-device review. Original music parity is independently tested across 1,728,000 paired samples; the older 576,000 synthetic fixture suite is retained separately for regression.
+**These are six different songs.** A mode change resets playback to the beginning of the newly selected recording, continuing only if the previous song was playing. Stereo preserves that file's two decoded channels with a single shared headroom gain if decoded peaks exceed 0.98 FS; Mono averages the selected second file's own equally normalized channels and sends the same result to both speakers. The same normalized PCM drives playback, scope and proof, and the original MP3 bytes are unchanged. This does not demonstrate cancellation, bass isolation, or unchanged sound across the two different songs. The exact PCM view and captured sample still demonstrate T(L,R) = (L+R)/2 within the chosen file. The mathematical examples remain independent.
 
+For local playback, run `START-LOCAL.cmd`, then open http://127.0.0.1:8765/ in your browser. Direct file URLs may prohibit audio fetch. Hosted deployment works by relative same-origin URLs. The decoder loads one recording at a time, preserving full duration, and ends naturally without looping. The dock Replay restarts the selected recording; mast Replay opening is silent.
 
-
-Open index.html after extraction. The 6.10 experience keeps one approved photographic speaker and scope as a single animated studio composition from opening through the listening bench. Scroll controls the illustrative signal route; playback drives the real audio and instrument readings. No alternate model or WebGL renderer is mounted. The original art is not presented as a live 3D render. Native sustained performance and physical device audio are checked separately. Press the pause bars to hold the opening, the triangle to resume, or Skip to enter immediately. Start the recording at low volume with stereo headphones. Compare the same passage in Stereo and Mono. Try all three presets. The proof lets you move along the null-space direction while preserving the average.
+Open the hosted website or use the local server command above. The 6.10 experience keeps one approved photographic speaker and scope as a single animated studio composition from opening through the listening bench. Scroll controls the illustrative signal route; playback drives the real audio and instrument readings. No alternate model or WebGL renderer is mounted. The original art is not presented as a live 3D render. Native sustained performance and physical device audio are checked separately. Press the pause bars to hold the opening, the triangle to resume, or Skip to enter immediately. Start the recording at low volume with stereo headphones. Compare the same passage in Stereo and Mono. Try all three presets. The proof lets you move along the null-space direction while preserving the average.
 
 For each pair, T(L,R)=(L+R)/2. Equal and opposite inputs vanish. Shared bass survives. Identical inputs stay unchanged. The range is all real numbers and the kernel is spanned by (1,-1), giving rank 1 plus nullity 1 equals 2.
 
