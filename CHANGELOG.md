@@ -1,3 +1,10 @@
+## 7.0.0 - Private Commander candidate
+
+- Registered introductory wave to the original speaker and instrument, reduced fog and moved title away from equipment. Native scroll and explicit playback retained.
+- Calibrated real perspective-relief mesh for silent approach, same original photograph and exact photo/PCM fallback. No claim of complete 360-degree reconstruction.
+- Matched silk/depth/hybrid wave experiments and responsive signal art. Explicit same-recording prepared examples; bass labelled low-pass approximation, no new recordings.
+- Three private palette directions and streamlined one-minute story; public 6.18 untouched pending owner approval.
+
 ## 6.18.0 - Cinematic WebGL admission
 
 - Refined real-readiness preloader, automatic cinematic prologue, GPU-rendered spatial signal and shader-driven hero transition with a compatible fallback.

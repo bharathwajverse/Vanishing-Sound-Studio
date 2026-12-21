@@ -49,12 +49,17 @@ scopeView?.addEventListener('click',()=>{
  $('scope-view-label').textContent=exactScope?'20 ms · ±1 FS':'VISUALIZER · NOT PCM';
  photoStage.setExact?.(exactScope);
 });
-const openingText={kicker:'A studio transmission. An invisible phenomenon.',title:'Sound can disappear.',story:"Hear the selected Stereo recording or a different Mono recording. Inspect each recording's actual channel samples to understand averaging.",button:'Enter & play music',stage:'THE OBJECT'};
+const openingText={kicker:'A studio transmission. An invisible phenomenon.',title:'Can two sounds make silence?',story:"Play the selected recording. Follow its wave from the speaker to the instrument, then compare the same recording in Mono to discover what survives.",button:'Enter & play music',stage:'THE OBJECT'};
 function chapterText(c){
  if(c===0)return openingText;
  const info=window.VanishAudio?.inspect?.(),title=info?.title||'Selected recording',comparison=!!info?.comparison;
- if(!mono)return {kicker:comparison?'Same-recording analysis / Stereo':'Stereo recording / two channels',title:'Two channels.<br> One song.',story:comparison?title+' is heard in Stereo. Switch to Mono to average these exact channels at the same listening position. The mint ribbon previews their average.':title+' plays in Stereo. The mint ribbon shows its own computed average. Selecting Mono loads a different song, not a downmix of this track.',button:comparison?'Try same-recording Mono':'Try Mono recording',stage:'THE SOUND'};
- return {kicker:comparison?'Same-recording analysis / Mono':'Mono recording / selected song',title:'One shared<br> output.',story:comparison?title+' is the same recording. Its left and right samples are averaged at the same time position. Show exact PCM or capture a sample to see what is retained or lost.':title+' is a different recording. Its own left and right samples are averaged. This is not a downmix of the preceding Stereo song. Show exact PCM or capture a sample to inspect the transform.',button:c===1?'Follow the result':'Discover the mathematics',stage:c===1?'THE SOUND':'THE PROOF'};
+ if(info?.prepared){
+  const copy={opposite:{name:'Opposite channels',stereo:'One source x and its exact inverse −x.',mono:'The two input channels cancel exactly. The complete prepared Mono recording is silent.',heading:'The sound <br>vanishes.'},layered:{name:'Filtered bass approximation',stereo:'The source is separated into a low-pass bass approximation b and the remaining content m. The prepared inputs are b+m and b−m.',mono:'The opposing remainder cancels, leaving the low-pass bass approximation. This is not an isolated original bass stem.',heading:'Only the filtered <br>bass remains.'},same:{name:'Identical channels',stereo:'Both channels carry the exact same source x.',mono:'The average equals x throughout the prepared recording.',heading:'The sound <br>survives.'}}[info.example];
+  if(copy)return {kicker:'Prepared example / '+copy.name,title:mono?copy.heading:'One source. <br>Two channels.',story:title+': '+(mono?copy.mono:copy.stereo)+' '+(mono?'Follow the frozen sample into the mathematics.':'Switch to Mono at the same listening position.'),button:mono?(c===1?'Follow the result':'Discover the mathematics'):'Try same-recording Mono',stage:c===2&&mono?'THE PROOF':'THE SOUND'};
+ }
+ if(info&&!info.samples)return {kicker:'01 / LISTEN FIRST',title:'Follow the signal.',story:'Play the selected recording. Then compare this recording to keep the same song and position.',button:'Play recording',stage:'THE SOUND'};
+ if(!mono)return {kicker:comparison?'Same-recording analysis / Stereo':'Stereo recording / two channels',title:'Two channels.<br> One song.',story:comparison?title+' is heard in Stereo. Choose Prepare exact example for a controlled test. The raw Mono button still averages this recording.':title+' plays in Stereo. Playlist Mono selects a different song. Choose Compare this recording to keep the same song and position.',button:comparison?'Prepare exact example':'Compare this recording',stage:'THE SOUND'};
+ return {kicker:comparison?'Same-recording analysis / Mono':'Mono recording / selected song',title:'One shared <br> output.',story:comparison?title+' is the same recording. Its raw channels are averaged. Prepare an exact example to isolate what the transformation does.':title+' is a different recording, not a downmix of the preceding Stereo song. Compare this recording to keep the same source.',button:comparison?'Prepare exact example':'Compare this recording',stage:c===1?'THE SOUND':'THE PROOF'};
 }
 
 const clamp=x=>Math.max(0,Math.min(1,x));
@@ -88,7 +93,7 @@ function place(p,scripted=false){
  const smooth=(a,b)=>{const t=clamp((progress-a)/(b-a));return t*t*(3-2*t);};
  const move=smooth(.35,.53), dark=smooth(.19,.40);
  visual.style.setProperty('--move',move.toFixed(4));visual.style.setProperty('--dark',dark.toFixed(4));
- const iris=0;visual.dataset.iris='idle';visual.style.setProperty('--iris','0');visual.dataset.travel=(!reduce.matches&&progress>.225&&progress<.48)?'active':'idle';
+ const iris=0;visual.dataset.iris='idle';visual.style.setProperty('--iris','0');visual.dataset.travel=(!reduce.matches&&progress>.29&&progress<.42)?'active':'idle';
  visual.style.setProperty('--iris-size',(iris*120).toFixed(1)+'vmax');
  $('meter').style.width=(progress*100)+'%';setChapter(progress);
  photoStage.place(progress);
@@ -107,7 +112,7 @@ addEventListener('scroll',()=>{if(!pending&&!scrollFrame)pending=requestAnimatio
 function go(p){
  cancelAnimationFrame(scrollFrame);if(pending){cancelAnimationFrame(pending);pending=0;}measureScroll();const end=originY+extent*p,start=scrollY;
  if(reduce.matches){scrollTo({top:end,behavior:'instant'});return;}
- const duration=p===0?1900:p===.59?2950:1650,origin=performance.now();
+ const duration=p===0?1150:p===.59?1500:1250,origin=performance.now();
  function frame(t){const x=clamp((t-origin)/duration),e=x*x*(3-2*x);scrollTo({top:start+(end-start)*e,behavior:'instant'});onScroll();if(x<1)scrollFrame=requestAnimationFrame(frame);else scrollFrame=0;}
  scrollFrame=requestAnimationFrame(frame);
 }
@@ -116,6 +121,10 @@ addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','PageUp','PageDown','Ho
 
 $('advance').addEventListener('click',()=>{
  if(current===0){window.VanishAudio?.playSelected?.();finishOpening();go(.59);return;}
+ const info=window.VanishAudio?.inspect?.();
+ if(info&&!info.samples){window.VanishAudio.playSelected();return;}
+ if(!info?.comparison){$('same-recording').click();return;}
+ if(!info?.prepared){$('prepare-pair').click();return;}
  if(!mono){$('mono').click();clearTimeout(monoTimer);if(reduce.matches)go(1);else monoTimer=setTimeout(()=>{if($('mono').getAttribute('aria-pressed')==='true')go(1);},650);return;}
  if(current===1){go(1);return;}
  $('proof').scrollIntoView({behavior:reduce.matches?'instant':'smooth'});$('proof-title').focus({preventScroll:true});
@@ -127,7 +136,8 @@ $('play').addEventListener('click',()=>{/* Play stays at the speaker first; Ente
 $('mono').addEventListener('click',()=>clearTimeout(monoTimer));
 $('stereo').addEventListener('click',()=>clearTimeout(monoTimer));
 for(const name of ['wheel','touchstart','pointerdown'])addEventListener(name,()=>clearTimeout(monoTimer),{passive:true});
-let heldPair=null,presetKind='opposite',lastComparison=false;
+let heldPair=null,presetKind='opposite',lastComparison=false,lastPrepared=false,pendingAutoCapture=false;
+const hasMeaningfulInput=(c,i)=>c&&Math.max(Math.abs(c.L[Math.trunc(i)]||0),Math.abs(c.R[Math.trunc(i)]||0))>=.0005;
 const presetNames={opposite:'Opposite channels',layered:'Bass + melody',same:'Identical channels'};
 const examples={opposite:[.6,-.6],layered:[.5,-.1],same:[.6,.6]};
 const fmtSample=v=>(Math.abs(v)<.0005?0:v).toFixed(3);
@@ -144,39 +154,46 @@ function setProofValues(l,r){
 }
 function restorePair(){
  if(!heldPair)return;
- $('proof-source').textContent=heldPair.title+' · Frozen sample #'+heldPair.index+(heldPair.source==='nearby'?' · Nearby aligned pair within ±2 ms of the playhead.':' · Captured at the playhead.');
+ $('proof-source').textContent=heldPair.title+' / '+(heldPair.prepared?'Prepared':'Raw')+' '+heldPair.mode.toUpperCase()+' / Frozen sample #'+heldPair.index+' at '+heldPair.timestamp.toFixed(4)+' s'+(heldPair.source==='nearby'?' / Nearby aligned pair within 2 ms of the playhead.':' / Captured at the playhead.');
  setProofValues(heldPair.l,heldPair.r);
 }
 function capturePair(c,i,kind,halfWindow,source){
+ pendingAutoCapture=false;
  const pair=pickHeldPair(c,i,halfWindow);
  if(!pair)return;
- heldPair={...pair,preset:kind,title:c.title||presetNames[kind],source};
+ heldPair={...pair,preset:kind,title:c.title||presetNames[kind],recordingId:c.recordingId||c.title||kind,mode:mono?'mono':'stereo',prepared:!!c.prepared,sampleRate:c.sampleRate||Vanish.SR,timestamp:pair.index/(c.sampleRate||Vanish.SR),source};
  showPair(heldPair);restorePair();
 }
 function resetProof(){
- heldPair=null;showPair(null);
+ heldPair=null;pendingAutoCapture=false;showPair(null);
  $('proof-source').textContent='Mathematical example; no recording sample captured.';
  setProofValues(...examples[presetKind]);
 }
 function manualExample(){
+ pendingAutoCapture=false;
  $('proof-source').textContent='Your example · Independent of the playing recording.'+(heldPair?' Restore sample #'+heldPair.index+' to return to your capture.':' Capture now to use the recording.');
 }
 function syncState(c,i,m,p,kind){
- const comparison=!!window.VanishAudio?.inspect?.().comparison,changedComparison=comparison!==lastComparison;lastComparison=comparison;
+ const info=window.VanishAudio?.inspect?.(),comparison=!!info?.comparison,prepared=!!info?.prepared,changedComparison=comparison!==lastComparison,changedPrepared=prepared!==lastPrepared;lastComparison=comparison;lastPrepared=prepared;
  const changed=clip!==c, changedMode=!!mono!==!!m, changedPlaying=playing!==p, changedKind=!!kind&&kind!==presetKind;
  if(kind&&presetNames[kind])presetKind=kind;
- if(changed||changedKind||changedMode){$('rms').textContent=c?(c.rms??Vanish.rms(c.M)).toFixed(3):'--';resetProof();if(!c)photoStage.clearRecording?.();}
+ if(changed||changedKind){$('rms').textContent=c?(c.rms??Vanish.rms(c.M)).toFixed(3):'--';resetProof();if(!c)photoStage.clearRecording?.();}
  clip=c;index=i;mono=m;playing=p;
- if(c&&m&&(changed||changedMode))capturePair(c,i,presetKind,96,'nearby');
+ // Same recording/representation keeps its existing frozen sample and edits.
+ // At first Mono entry freeze the precise current PCM sample (not a preset).
+ if(c&&m&&(changed||changedMode)&&!heldPair){
+  if(hasMeaningfulInput(c,i))capturePair(c,i,presetKind,0,'exact');
+  else{pendingAutoCapture=true;$('proof-source').textContent='Waiting for a nonzero input at the playhead. Capture now to use a silent sample.';}
+ }else if(!m)pendingAutoCapture=false;
  $('rms-label').textContent=mono?(comparison?'DOWNMIX RMS':'SELECTED MONO RMS'):'THIS SONG AVERAGE RMS';$('capture-now').disabled=!c;
  const heroPlay=$('start-listen');if(heroPlay.dataset.playing!==String(p)){heroPlay.innerHTML=p?'Pause recording <span aria-hidden="true">Ⅱ</span>':'Play recording <span aria-hidden="true">▷</span>';heroPlay.dataset.playing=String(p);}
- if(current>=0&&(changed||changedKind||changedMode||changedPlaying||changedComparison)){renderChapter();if(current>0&&(changed||changedKind||changedMode||changedComparison))animateChapter(m?1:-1);}
+ if(current>=0&&(changed||changedKind||changedMode||changedPlaying||changedComparison||changedPrepared)){renderChapter();if(current>0&&(changed||changedKind||changedMode||changedComparison||changedPrepared))animateChapter(m?1:-1);}
 }
 window.VanishRoom={inspect:()=>({...photoStage.inspect?.(),status:photoStatus,renderer:'photo',progress,playing,mono:!!mono}),state:syncState,update(c,i,m,p){
  // The existing actual audio clock drives the single photo-screen renderer.
  // Returning false keeps studio.js as the sole playback RAF owner.
  if(clip!==c||mono!==m||playing!==p)syncState(c,i,m,p,$('preset').value);
- index=i;if(c)photoStage.update(c,i,m,p,heldPair?.index??null);return false;
+ index=i;if(c&&m&&p&&pendingAutoCapture&&!heldPair&&hasMeaningfulInput(c,i))capturePair(c,i,presetKind,0,'exact');if(c)photoStage.update(c,i,m,p,heldPair?.index??null);return false;
 }};
 let fixedM=0;
 function sample(keepM=false){

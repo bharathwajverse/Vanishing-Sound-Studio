@@ -1,7 +1,7 @@
 /* Material-led design systems. The live instrument keeps its own channel colors. */
-[data-theme="analog"]{--room:#101014;--panel:#2A2528;--secondary:#FFC6A5;--accent:#C2F970;--text:#FFF5ED;--muted:#D3C6C1;--border:#93837D;--ambient:#363037}
-:root:not([data-theme]),[data-theme="mineral"]{--room:#081629;--panel:#1A3048;--secondary:#A6DFFF;--accent:#FF7469;--text:#F2F7FF;--muted:#B6CADC;--border:#718DAA;--ambient:#263D56}
-[data-theme="archive"]{--room:#192331;--panel:#2B394B;--secondary:#FFAA66;--accent:#73FC96;--text:#F3F6FC;--muted:#C6D0DE;--border:#8292A8;--ambient:#344457}
+[data-theme="analog"]{--room:#101014;--panel:#242126;--secondary:#FFC6A5;--accent:#C2F970;--text:#F5F7FA;--muted:#AAB8C8;--border:#93837D;--ambient:#363037}
+:root:not([data-theme]),[data-theme="mineral"]{--room:#081629;--panel:#122842;--secondary:#A6DFFF;--accent:#FF7469;--text:#F5F7FA;--muted:#AAB8C8;--border:#718DAA;--ambient:#263D56}
+[data-theme="archive"]{--room:#192331;--panel:#2B3849;--secondary:#FFAA66;--accent:#73FC96;--text:#F5F7FA;--muted:#AAB8C8;--border:#8292A8;--ambient:#344457}
 html[data-theme]{--paper:var(--room);--ink:var(--text);--orange:var(--secondary);--light:var(--text);--line:var(--border);--channel-left:#e4b997;--channel-right:#a9d0fa;--channel-output:#c4f5d8;background:var(--room);color:var(--text);color-scheme:dark;font-family:Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased}
 html[data-theme][data-admission="booting"],html[data-theme][data-admission="booting"] body::before{background:var(--room);color:var(--text)}
 html[data-theme] .mast{background:color-mix(in srgb,var(--room) 96%,transparent);color:var(--text);border-color:var(--border)}

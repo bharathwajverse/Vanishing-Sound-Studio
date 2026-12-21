@@ -10,5 +10,6 @@ assert.match(css,/transparent calc\(var\(--hero-copy-offset\) \+ 212px\)/);
 assert.match(css,/journey\[data-phase="0"\] \.world\{inset:0\}/);
 assert.match(css,/object-fit:contain;object-position:center;mask-image:none/);
 assert.match(html,/id="copy"[\s\S]*id="chapter-title"[\s\S]*id="chapter-story"[\s\S]*id="advance"[\s\S]*id="start-listen"/);
-assert.ok(html.includes('content="#221D18"')&&html.includes('aliases[requested]:"archive"'));
-console.log('PASS hero top register, mobile bottom copy, neutral object visibility policy, accessible controls and Archive default. Browser geometry verification still required.');
+// Commander V7 binds preferred A (Midnight Navy / mineral) instead of the old Archive default.
+assert.ok(html.includes('content="#081629"')&&html.includes('aliases[requested]:"mineral"'));
+console.log('PASS hero top register, mobile bottom copy, neutral object visibility policy, accessible controls and Commander A default. Browser geometry verification still required.');

@@ -6,7 +6,7 @@ const tracks=Object.freeze({
  same:[{title:"Believer",file:"05-believer.mp3",bytes:4868943},{title:"Shape of You",file:"06-shape-of-you.mp3",bytes:3774815}]
 });
 const modeButtons=[$("stereo"),$("mono")], motion=matchMedia("(prefers-reduced-motion: reduce)");
-let category="opposite", output=0, sourceOutput=0, comparison=false, clip=null, decoded=null, playable=null, monoBuffer=null, audio=null, mainGain=null, voice=null;
+let category="opposite", output=0, sourceOutput=0, comparison=false, prepared=false, clip=null, rawClip=null, decoded=null, preparedBuffer=null, playable=null, monoBuffer=null, audio=null, mainGain=null, voice=null;
 let startAt=0,scheduledAt=0,offset=0,playing=false,wantsPlay=false,frame=0,loading=false,error="",token=0,abort=null,queue=Promise.resolve();
 const selected=()=>tracks[category][sourceOutput], rate=48000;
 let diagnostic={stage:"idle",attempt:0};
@@ -52,12 +52,14 @@ function readIndex(forPlayback=false){
  }
  return sampleAt(Math.max(time,scheduledAt)-startAt);
 }
-window.VanishAudio={readIndex,playSelected,requestFrame:()=>redraw(),replay(){cancelRequest();stopVoice();wantsPlay=false;offset=0;requestPlay();},inspect:()=>({category,mode:output?"mono":"stereo",comparison,sourceMode:sourceOutput?"mono":"stereo",title:selected().title,file:"tracks/"+selected().file,index:readIndex(),samples:clip?.L.length??0,sampleRate:rate,playing,loading,token,error,diagnostic:{...diagnostic,contextState:audio?.state??"unavailable",contextRate:audio?.sampleRate??null},rms:clip?.rms??null,rawPeak:clip?.rawPeak??null,normalization:clip?.normalization??1})};
+window.VanishAudio={readIndex,playSelected,requestFrame:()=>redraw(),replay(){cancelRequest();stopVoice();wantsPlay=false;offset=0;requestPlay();},inspect:()=>({category,mode:output?"mono":"stereo",comparison,prepared,example:prepared?category:null,sourceMode:sourceOutput?"mono":"stereo",title:selected().title,file:"tracks/"+selected().file,index:readIndex(),samples:clip?.L.length??0,sampleRate:rate,playing,loading,token,error,diagnostic:{...diagnostic,contextState:audio?.state??"unavailable",contextRate:audio?.sampleRate??null},rms:clip?.rms??null,rawPeak:clip?.rawPeak??null,normalization:clip?.normalization??1})};
 function tell(){
  const title=selected().title;
  const loadingMessage={activate:"Preparing audio",fetch:"Downloading recording",retry:"Retrying an incomplete recording (one retry)",download:diagnostic.attempt===2?"Downloading recording (retry)":"Downloading recording",decode:"Decoding MP3",prepare:"Preparing measured samples"}[diagnostic.stage]||"Loading recording";
  const statusText=error?error:loading?loadingMessage:playing?(audio?.state&&audio.state!=="running"?"Audio output suspended. Pause then Play to resume.":"Playing"):offset?"Paused":"Ready";
  const monitor=$("same-recording");if(monitor)monitor.setAttribute("aria-pressed",String(comparison));
+ const prep=$("prepare-pair");if(prep){prep.disabled=!comparison;prep.setAttribute("aria-pressed",String(prepared));prep.textContent=prepared?"Return to raw comparison":"Prepare exact example";}
+ $("visual").setAttribute("data-prepared",prepared?category:"raw");
  $("visual").setAttribute("data-monitor",comparison?"same-recording":"paired");
  for(const id of ["play","start-listen"]){
   const b=$(id);if(!b)continue;
@@ -65,7 +67,7 @@ function tell(){
   b.setAttribute("aria-label",b.title);b.setAttribute("data-playing",String(playing));
  }
  $("play").textContent=loading&&wantsPlay?"Cancel load":playing?"Pause clip":"Play clip";
- $("reading").textContent=title+" · "+(output?"Mono":"Stereo")+" · "+statusText+" · "+(comparison?"Same-recording comparison: Stereo and Mono use this one source.":"Playlist mode: Stereo and Mono select different songs.")+(clip?.normalization<1?" Shared headroom normalization.":"");
+ $("reading").textContent=title+" · "+(output?"Mono":"Stereo")+" · "+statusText+" · "+(prepared?(category==="opposite"?"Prepared opposite channels: x and −x; Mono cancels exactly.":category==="same"?"Prepared identical channels: x and x; Mono is unchanged.":"Prepared low-pass bass approximation + opposite remainder. Mono preserves the filtered bass, not an isolated stem."):""+(comparison?"Same-recording comparison: Stereo and Mono use this one source.":"Playlist mode: Stereo and Mono select different songs."))+(clip?.normalization<1?" Shared headroom normalization.":"");
  $("visual").setAttribute("data-listening-mode",output?"mono":"stereo");
  window.VanishRoom?.state?.(clip,readIndex(),output,playing,category);
 }
@@ -97,15 +99,40 @@ function prepareBuffer(buffer){
  // A single shared gain for both input channels, before computing the average.
  // This preserves their mathematical relationship and prevents decoder overshoot.
  for(let i=0;i<M.length;i++){if(normalization<1){L[i]*=normalization;if(R!==L)R[i]*=normalization;}M[i]=(L[i]+R[i])*.5;sum+=M[i]*M[i];}
- return {L,R,M,rms:Math.sqrt(sum/M.length),sampleRate:rate,linear:true,rawPeak,normalization,title:selected().title};
+ return {L,R,M,rms:Math.sqrt(sum/M.length),sampleRate:rate,linear:true,rawPeak,normalization,title:selected().title,recordingId:selected().file,prepared:false};
 }
 // Reuse the one decoded source and existing computed M. At most one mono
 // AudioBuffer is retained, exactly as in ordinary Mono playlist playback.
 function choosePlayable(){
- if(!decoded||!clip){playable=null;return;}
- if(!output){playable=decoded;return;}
- if(!monoBuffer){monoBuffer=audio.createBuffer(1,clip.M.length,rate);monoBuffer.copyToChannel(clip.M,0);}
- playable=monoBuffer;
+ if(!decoded||!rawClip){playable=clip=null;return true;}
+ const route=()=>{
+  if(prepared){
+   if(!preparedBuffer){
+    const candidate=audio.createBuffer(2,rawClip.L.length,rate);
+    const result=VanishMathPair.prepare(category,rawClip.L,rate,candidate.getChannelData(0),candidate.getChannelData(1),new Float32Array(rawClip.L.length));
+    clip={...result,linear:true,sampleRate:rate,title:rawClip.title,recordingId:rawClip.recordingId,prepared:true,rawPeak:rawClip.rawPeak,normalization:rawClip.normalization*result.gain};
+    preparedBuffer=candidate;
+   }
+  }else{preparedBuffer=null;clip=rawClip;}
+  if(!output){playable=prepared?preparedBuffer:decoded;return;}
+  if(!monoBuffer){const candidate=audio.createBuffer(1,clip.M.length,rate);candidate.copyToChannel(clip.M,0);monoBuffer=candidate;}
+  playable=monoBuffer;
+ };
+ try{route();return true;}catch(e){
+  if(prepared){
+   // Prepared buffers are optional. Discard them and try the same raw
+   // recording/monitor once, retaining the exact captured listening position.
+   prepared=false;preparedBuffer=monoBuffer=null;clip=rawClip;playable=null;
+   error="Prepared example unavailable on this device. Raw same-recording comparison restored.";
+   diagnostic={...diagnostic,preparationFallback:true};
+   try{route();return true;}catch{}
+  }
+  // Never claim Mono is playing while routing unaveraged Stereo. Keep
+  // the decoded source for a later retry or explicit Stereo selection.
+  clip=rawClip;preparedBuffer=monoBuffer=playable=null;wantsPlay=false;loading=false;
+  error="Could not allocate the requested audio output. Playback paused; select Stereo or retry Play.";
+  return false;
+ }
 }
 function requestPlay(){
  const id=++token;error="";wantsPlay=true;loading=!playable;diagnostic={stage:"activate",attempt:0};
@@ -120,7 +147,8 @@ function requestPlay(){
    await resumed;
    if(!stillCurrent(id))return;
    if(audio.state&&audio.state!=="running")throw recordingError("Audio is suspended by this browser. Click Play again to activate it.");
-   if(!playable){
+   if(!playable&&decoded&&rawClip)choosePlayable();
+   else if(!playable){
     let bytes=await readRecording(track,id,controller);
     if(!bytes||!stillCurrent(id))return;
     diagnostic={...diagnostic,stage:"decode"};tell();
@@ -129,13 +157,13 @@ function requestPlay(){
     diagnostic={...diagnostic,stage:"prepare"};tell();
     const ready=prepareBuffer(buffer);
     if(id!==token)return;
-    decoded=buffer;clip=ready;monoBuffer=null;choosePlayable();
+    decoded=buffer;rawClip=ready;preparedBuffer=monoBuffer=null;choosePlayable();
    }
    if(stillCurrent(id)){diagnostic={...diagnostic,stage:"play"};startVoice(id);}
   }catch(e){if(id!==token)return;
    const messages={activate:"Audio activation failed. Click Play again to start sound.",fetch:"Could not reach the selected audio file.",retry:"Could not retry the selected recording.",download:"Could not download the selected audio file.",decode:"The audio arrived but this browser could not decode the selected MP3.",prepare:"The selected recording could not be prepared at 48 kHz.",play:"Audio decoded but playback could not start."};
    error=e.name==="AbortError"?"Loading cancelled.":e.recordingMessage||messages[diagnostic.stage]||"Could not play the selected recording.";
-   loading=wantsPlay=false;decoded=playable=clip=monoBuffer=null;tell();redraw();}
+   loading=wantsPlay=false;decoded=playable=clip=rawClip=preparedBuffer=monoBuffer=null;tell();redraw();}
 
  });
 }
@@ -147,7 +175,7 @@ function toggle(){
 }
 function reflectMode(){modeButtons.forEach((b,k)=>b.setAttribute("aria-pressed",String(k===output)));}
 function replaceTrack(nextCategory,nextOutput){
- const resume=playing||wantsPlay;cancelRequest();stopVoice();wantsPlay=false;offset=0;decoded=playable=clip=monoBuffer=null;error="";
+ const resume=playing||wantsPlay;cancelRequest();stopVoice();wantsPlay=false;offset=0;prepared=false;decoded=playable=clip=rawClip=preparedBuffer=monoBuffer=null;error="";
  category=nextCategory;output=nextOutput;sourceOutput=nextOutput;reflectMode();
  tell();redraw();if(resume)requestPlay();
 }
@@ -155,26 +183,33 @@ function switchMonitor(nextOutput){
  if(nextOutput===output)return;
  // Keep the exact stored sample offset, and do not fetch or decode the
  // same recording again. A pending decode picks the current monitor mode.
- const resume=playing;stopVoice(true);output=nextOutput;reflectMode();
- choosePlayable();tell();redraw();
+ const resume=playing;stopVoice(true);output=nextOutput;error="";reflectMode();
+ const ready=choosePlayable();tell();redraw();
  // Reuse the decoded buffer at the current scheduling instant, without
  // the initial-play 25 ms lead. The output may change at this sample.
- if(resume){wantsPlay=true;startVoice(token,true);}
+ if(resume&&ready){wantsPlay=true;startVoice(token,true);}
 }
 function select(nextCategory,nextOutput){
  if(nextCategory===category&&nextOutput===output)return;
  if(comparison&&nextCategory===category){switchMonitor(nextOutput);return;}
  replaceTrack(nextCategory,nextOutput);
 }
+function changePreparation(next){
+ if(next===prepared)return;
+ const resume=playing;stopVoice(true);prepared=next;error="";preparedBuffer=monoBuffer=null;
+ const ready=choosePlayable();tell();redraw();if(resume&&ready){wantsPlay=true;startVoice(token,true);}
+}
 function toggleComparison(){
  comparison=!comparison;
  if(!comparison&&sourceOutput!==output){replaceTrack(category,output);return;}
+ if(!comparison&&prepared){changePreparation(false);return;}
  tell();redraw();
 }
 $("play").addEventListener("click",toggle);
 modeButtons.forEach((el,i)=>el.addEventListener("click",()=>select(category,i)));
 $("preset").addEventListener("change",()=>select($("preset").value,output));
 $("same-recording")?.addEventListener("click",toggleComparison);
+$("prepare-pair")?.addEventListener("click",()=>{if(comparison)changePreparation(!prepared);});
 $("volume").addEventListener("input",e=>{if(mainGain)mainGain.gain.setTargetAtTime(e.target.value/100,audio.currentTime,.016);});
 function draw(){frame=0;const managed=window.VanishRoom?.update(clip,readIndex(),output,playing);if(!managed&&playing&&!motion.matches)frame=requestAnimationFrame(draw);}
 function redraw(){if(!frame)frame=requestAnimationFrame(draw);}

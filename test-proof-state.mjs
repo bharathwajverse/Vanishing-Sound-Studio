@@ -32,7 +32,7 @@ const reduce={matches:true,addEventListener(){}};
 const state={
  document:{getElementById:el,querySelectorAll:()=>[],querySelector:el,documentElement:el('html'),addEventListener(){},visibilityState:'visible'},
  window:win, Vanish, pickHeldPair, createAdmissionGate, mountApprovedHero:()=>({ready:Promise.resolve(true),place(){},update(){},reset(){},refresh(){},setEntryProgress(){},inspect(){return {available:true};}}),
- mountAdmission:({onDone})=>onDone(),createEntryCue:()=>({cancel(){},play(){}}),
+ mountExperienceInteraction:()=>({refresh(){}}),mountAdmission:({onDone})=>onDone(),createEntryCue:()=>({cancel(){},play(){}}),
  svgTrace:()=>'',matchMedia:()=>reduce,performance:{now:()=>0},setTimeout:()=>0,clearTimeout(){},
  addEventListener:(k,f)=>{listenerMap[k]=f},requestAnimationFrame:fn=>{frames.set(++raf,fn);return raf;},cancelAnimationFrame:id=>frames.delete(id),
  ResizeObserver:class{observe(){}},location:{search:''},URLSearchParams,innerHeight:viewport,
@@ -44,25 +44,27 @@ const set=(kind,i,m,p=false,c=Vanish.clip(kind))=>{el('preset').value=kind;if(wi
 const eq=()=>['eqL','eqR','eqOut'].map(k=>el(k).textContent).join(' ');
 const fmt=v=>(Math.abs(v)<.0005?0:v).toFixed(3);
 function pairExpected(c,i,w){let pair=pickHeldPair(c,i,w);return [pair.l,pair.r,pair.average].map(fmt).join(' ');}
-let c=set('layered',96,1,false);
-assert.equal(eq(),pairExpected(c,96,96),'regression: original default proof must not replace frozen recording sample');
-assert.match(el('proof-source').textContent,/Bass \+ melody · Frozen sample #/);
+const fixture=Vanish.clip('layered'), index157=fixture.M.findIndex(v=>v.toFixed(3)==='0.157');assert(index157>=0,'find a genuine 0.157 legacy sample');
+let c=set('layered',index157,1,false,fixture);
+assert.equal(eq(),pairExpected(c,index157,0),'regression: original default proof must not replace frozen recording sample');
+assert.match(el('proof-source').textContent,/Bass \+ melody \/ Raw MONO \/ Frozen sample #/);
 assert.equal(['carry-l','carry-r','carry-m'].map(k=>el(k).textContent).join(' '),eq(),'carryover rail matches the captured equation');
 assert.equal(el('proof-carry').hidden,false);
-const carried=el('carry-m').textContent;
+const carried=el('carry-m').textContent;assert.equal(carried,'0.157','actual 0.157 held average survives transfer');
 assert.equal(el('rms-label').textContent,'SELECTED MONO RMS');
 el('left').value='.15';el('left').handlers.input[0]();
 assert.match(el('proof-source').textContent,/Your example/);
 const edited=eq();win.VanishRoom.update(c,2000,1,false);
 assert.equal(eq(),edited,'manual edits survive drawing');assert.equal(el('carry-m').textContent,carried,'manual proof examples do not modify the recording carryover');
-el('capture-sample').click();assert.equal(eq(),pairExpected(c,96,96));
+el('capture-sample').click();assert.equal(eq(),pairExpected(c,index157,0));
 win.VanishRoom.update(c,1000,1,false);
 el('capture-now').click();assert.equal(eq(),pairExpected(c,1000,0));
 assert.match(el('proof-source').textContent,/Captured at the playhead/);
 phase=1;listenerMap.scroll();tickFrame();
 assert.match(el('chapter-title').innerHTML,/shared/);
 win.VanishRoom.state(c,1100,0,false,'layered');
-assert.equal(el('advance span').textContent,'Try Mono recording');
+assert.equal(eq(),pairExpected(c,1000,0),'same recording mode changes keep held sample');
+assert.equal(el('advance span').textContent,'Compare this recording');
 assert.equal(el('rms-label').textContent,'THIS SONG AVERAGE RMS');
 assert.match(el('chapter-story').textContent,/different song/);
 c=set('same',4100,0,false);
@@ -71,7 +73,9 @@ assert.equal(el('capture-sample').disabled,true);
 assert.equal(el('held-pair').hidden,true);assert.equal(el('proof-carry').hidden,true);
 win.VanishRoom.state(c,4100,1,true,'same');
 assert.match(el('chapter-title').innerHTML,/shared/);
-assert.equal(eq(),pairExpected(c,4100,96));
-c=set('opposite',4100,1,false);assert.equal(eq(),pairExpected(c,4100,96));assert.equal(el('eqOut').textContent,'0.000');
+assert.equal(eq(),pairExpected(c,4100,0));
+c=set('opposite',4100,1,false);assert.equal(eq(),pairExpected(c,4100,0));assert.equal(el('eqOut').textContent,'0.000');
 assert.match(el('chapter-title').innerHTML,/shared/);
+const leading={L:Float32Array.from([0,.4,.2]),R:Float32Array.from([0,-.4,-.2]),M:Float32Array.from([0,0,0]),rms:0,title:'Prepared leading silence',recordingId:'test',prepared:true,sampleRate:48000};
+win.VanishRoom.state(leading,0,1,true,'opposite');assert.equal(el('held-pair').hidden,true);assert.match(el('proof-source').textContent,/Waiting for a nonzero input/);win.VanishRoom.update(leading,1,1,true);assert.equal(el('held-pair').hidden,false);assert.equal(eq(),'0.400 -0.400 0.000');assert.match(el('proof-source').textContent,/sample #1/);
 console.log('PASS: automatic exact proof transfer; manual edit/restore; Capture now; all clip changes; distinct outcomes; stereo prediction; paused status.');

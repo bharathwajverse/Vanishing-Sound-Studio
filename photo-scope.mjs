@@ -1,5 +1,6 @@
 import {CHANNEL_COLORS,WINDOW_SAMPLES,sampleWindow} from './precision-scope.mjs';
 import {ambientRibbonSamples,audioRibbonSamples,drawSilkRibbon} from './ribbon-math.mjs';
+import {SELECTED_WAVE_VARIANT} from './wave-art-v7.mjs';
 
 /** Coordinates inside the approved photo's perspective-aligned monitor screen.
  *  Caller owns the device transform / image mask and canvas pixel ratio.
@@ -20,11 +21,11 @@ function labels(mode,playing,mono){
  if(mode==='reactive')return {heading:'AUDIO-REACTIVE VISUALIZER · NOT PCM',footer:(playing?'LIVE':'PAUSED')+' · 80 ms RMS ART · '+(mono?'MONO':'M PREVIEW')};
  return {heading:'ALIGNED PCM · 20 ms · ±1 FS',footer:(playing?'LIVE':'PAUSED')+' · '+(mono?'MONO OUTPUT':'MONO PREVIEW')+' · EXACT TRACE'};
 }
-function frameBands({clip,index,playing,mode,previousGains=[null,null,null]}){
+function frameBands({clip,index,playing,mode,previousGains=[null,null,null],variant=SELECTED_WAVE_VARIANT}){
  if(mode==='ambient')return {bands:ambientBands,gains:[null,null,null]};
  if(!validClip(clip))return null;
  if(mode==='reactive'){
-  const bands=KEYS.map((_,ch)=>audioRibbonSamples(ch,clip,index,{previousGain:previousGains[ch],active:playing}));
+  const bands=KEYS.map((_,ch)=>audioRibbonSamples(ch,clip,index,{previousGain:previousGains[ch],active:playing,variant}));
   return {bands,gains:bands.map(b=>b.gain)};
  }
  return {bands:KEYS.map(k=>({data:sampleWindow(clip[k],index,WINDOW_SAMPLES,!!clip.linear)})),gains:[null,null,null]};
@@ -43,7 +44,7 @@ export function photoScopeProbes(clip,index,heldIndex=null,overrides={}){
  }
  return {live:probes(k,right),held};
 }
-function drawCanvasFrame(ctx,bands,mode,layout,{clip,index,heldIndex,mono,playing}){
+function drawCanvasFrame(ctx,bands,mode,layout,{clip,index,heldIndex,mono,playing,variant=SELECTED_WAVE_VARIANT}){
  const {width,height,left,right,lanes,amp}=layout,label=labels(mode,playing,mono);
  const measured=mode==='measured';
  ctx.globalAlpha=1;ctx.clearRect(0,0,width,height);
@@ -62,7 +63,7 @@ function drawCanvasFrame(ctx,bands,mode,layout,{clip,index,heldIndex,mono,playin
   }
   ctx.fillStyle=color;ctx.font='700 12px monospace';ctx.fillText(KEYS[ch],12,y-14);
   drawSilkRibbon(ctx,{...band,left,right,y,amp:measured?amp:mode==='reactive'?94:82,color,
-   decorative:!measured,mainWidth:measured?(ch===2&&mono?2.1:1.55):1.15});
+   decorative:!measured,variant,mainWidth:measured?(ch===2&&mono?2.1:1.55):1.15});
  }
  if(measured){
   const p=photoScopeProbes(clip,index,heldIndex,layout);
@@ -81,7 +82,7 @@ function drawCanvasFrame(ctx,bands,mode,layout,{clip,index,heldIndex,mono,playin
  ctx.font='600 9px monospace';ctx.fillStyle='#c2ccc1';ctx.fillText(label.footer,left,height-6);
 }
 export function createPhotoScope(ctx,overrides={}){
- const layout=getLayout(overrides);
+ const layout=getLayout(overrides),variant=overrides.variant||SELECTED_WAVE_VARIANT;
  let prior=null,gains=[null,null,null],lastDraw=-Infinity,inspection=null;
  return {
   update({clip=null,index=0,mono=false,playing=false,mode='measured',heldIndex=null,force=false,now=performance.now()}={}){
@@ -89,9 +90,9 @@ export function createPhotoScope(ctx,overrides={}){
    if(!ctx||(!validClip(clip)&&mode!=='ambient'))return false;
    if(!force&&prior&&prior.clip===clip&&prior.index===index&&prior.mono===mono&&prior.playing===playing&&prior.mode===mode&&prior.heldIndex===heldIndex)return false;
    if(!force&&playing&&prior&&prior.clip===clip&&prior.mono===mono&&prior.playing===playing&&prior.mode===mode&&prior.heldIndex===heldIndex&&now-lastDraw<(mode==='reactive'?14:30))return false;
-   if(!prior||prior.clip!==clip||prior.mode!==mode)gains=[null,null,null];
-   const frame=frameBands({clip,index,playing,mode,previousGains:gains});if(!frame)return false;
-   gains=frame.gains;drawCanvasFrame(ctx,frame.bands,mode,layout,{clip,index,heldIndex,mono,playing});
+   if(!prior||prior.clip!==clip||prior.mode!==mode||(!playing&&prior.index!==index))gains=[null,null,null];
+   const frame=frameBands({clip,index,playing,mode,previousGains:gains,variant});if(!frame)return false;
+   gains=frame.gains;drawCanvasFrame(ctx,frame.bands,mode,layout,{clip,index,heldIndex,mono,playing,variant});
    inspection={mode,index:validClip(clip)?norm(index,clip.L.length):null,mono,playing,heldIndex,gains:[...gains],
     probes:mode==='measured'?photoScopeProbes(clip,index,heldIndex,layout):null};
    prior={clip,index,mono,playing,mode,heldIndex};lastDraw=now;return true;

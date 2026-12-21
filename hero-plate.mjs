@@ -1,3 +1,4 @@
+import {mountStudioDepth,depthJourney} from './v7-studio-depth.mjs';
 import {svgTrace} from './precision-scope.mjs';
 import {createPhotoScope,photoScopeSvgFrame,PHOTO_SCOPE_LAYOUT} from './photo-scope.mjs';
 import {mountPhotoMeter} from './photo-meter.mjs';
@@ -33,7 +34,7 @@ export function mountApprovedHero({world,visual,status}){
  const plate=document.createElement('figure');
  plate.className='approved-hero-plate';plate.setAttribute('aria-hidden','true');plate.dataset.visible='false';
  const artwork=svg('svg',{viewBox:FULL.join(' '),preserveAspectRatio:'xMidYMid meet',role:'presentation'});
- const photo=svg('image',{id:'approved-original-photo',href:'assets/approved-studio-hero.png',x:0,y:0,width:1672,height:941,preserveAspectRatio:'none'});artwork.append(photo);
+ const photo=svg('image',{id:'approved-original-photo',href:'assets/approved-studio-hero.png',x:0,y:0,width:1672,height:941,preserveAspectRatio:'none'});artwork.append(photo);const depthFO=svg('foreignObject',{x:0,y:0,width:1672,height:941,visibility:'hidden'}),depthCanvas=document.createElement('canvas');depthCanvas.width=1672;depthCanvas.height=941;depthCanvas.style.cssText='position:static;inset:auto;display:block;width:100%;height:100%';depthFO.append(depthCanvas);artwork.append(depthFO);let depth=null,depthActive=false,depthT=0,depthLock=false,alignStart=0,alignFrom=0,alignFrame=0;const hideDepth=()=>{depthActive=false;depthT=0;depthFO.setAttribute('visibility','hidden');photo.setAttribute('visibility','visible')};
  const defs=svg('defs'),clip=svg('clipPath',{id:'approved-screen-clip'}),poly=svg('path',{d:'M884 473 Q884 468 890 468 L1329 456 Q1336 456 1336 463 L1336 695 Q1336 701 1328 701 L889 699 Q883 699 883 692 Z'});
  clip.append(poly);defs.append(clip);
  const glass=svg('linearGradient',{id:'approved-screen-glass',x1:'0',x2:'0',y1:'0',y2:'1'});for(const [offset,col] of [['0%','#141d18'],['54%','#101714'],['100%','#101814']])glass.append(svg('stop',{offset,'stop-color':col}));defs.append(glass);artwork.append(defs);
@@ -67,11 +68,11 @@ export function mountApprovedHero({world,visual,status}){
  function refresh(){
   const isEntering=admitting(),small=mobile(),reduced=reduce();
   const z=isEntering?0:reduced?Number(progress>=.34):smooth((progress-.23)/.36);
-  const options={mobile:small,reduced,admitting:isEntering};mainMotion.update(progress,options);
+  if(!isEntering&&!reduced&&!depth&&!failed)depth=mountStudioDepth(depthCanvas,{onLost:()=>{hideDepth();refresh()}});const alignGain=depthLock?Math.max(0,1-(performance.now()-alignStart)/110):1;const t=!isEntering&&!reduced&&!played&&!playing&&!exact?(depthLock?alignFrom*alignGain:.65*depthJourney(progress)):0;depthActive=t>.001&&depth?.ready()&&depth.render(t);depthT=depthActive?t:0;if(depthActive){photo.setAttribute('visibility','hidden');depthFO.setAttribute('visibility','visible')}else hideDepth();const options={mobile:small,reduced,admitting:isEntering};mainMotion.update(progress,options);
   const view=mainCameraReframe(photoCameraFrame(progress,entry,options),progress,options).map(v=>v.toFixed(3)).join(' ');if(view!==lastView){artwork.setAttribute('viewBox',view);lastView=view;}
   plate.style.setProperty('--photo-move',z.toFixed(4));plate.dataset.entry=String(isEntering);plate.dataset.visible=String(loaded);
   plate.dataset.failed=String(failed);plate.dataset.playing=String(playing);
-  route.update({progress,reduced,admitting:isEntering,clip:current?.[0],index:current?.[1]??0,mono:!!current?.[2],playing:!!current?.[3]});
+  const scrub=Number(document.querySelector('.admission[data-scroll-scrubbing="true"]')?.dataset.scrollProgress??0);route.update({progress,reduced,admitting:isEntering,admissionScrub:Number.isFinite(scrub)?clamp(scrub):0,projectPoint:depthActive?depth.project:null,projectionKey:depthT.toFixed(4),clip:current?.[0],index:current?.[1]??0,mono:!!current?.[2],playing:!!current?.[3]});
   const text=failed?'STUDIO IMAGE UNAVAILABLE · AUDIO CONTROLS REMAIN AVAILABLE':mode==='measured'?'SIGNAL STUDIO · ALIGNED 20 ms PCM':mode==='reactive'?'SIGNAL STUDIO · AUDIO-REACTIVE VISUALIZER · NOT PCM':'SIGNAL STUDIO · AMBIENT ART · NO AUDIO';
   if(status.textContent!==text)status.textContent=text;if(attribution.textContent!==text)attribution.textContent=text;
  }
@@ -87,7 +88,7 @@ export function mountApprovedHero({world,visual,status}){
   if(scope)scope.update(opts);
   else { // Use the identical labelled chart modes if 2D canvas is unavailable.
    if(lastFallback?.clip===clipData&&lastFallback.index===index&&lastFallback.mode===mode&&lastFallback.mono===mono&&lastFallback.active===active&&lastFallback.heldIndex===heldIndex&&!force)return;
-   if(lastFallback?.clip!==clipData||lastFallback.mode!==mode)fallbackGains=[null,null,null];
+   if(lastFallback?.clip!==clipData||lastFallback.mode!==mode||(!active&&lastFallback.index!==index))fallbackGains=[null,null,null];
    const frame=photoScopeSvgFrame({...opts,previousGains:fallbackGains});if(!frame)return;fallbackGains=frame.gains;
    for(let i=0;i<3;i++){paths[i].setAttribute('d',frame.lanes[i].core);halos[i].setAttribute('d',frame.lanes[i].outline);}tags[2].textContent=mono?'M':'M / PREVIEW';
    legend.textContent=frame.heading;lastFallback={clip:clipData,index,mode,mono,active,heldIndex};
@@ -97,10 +98,10 @@ export function mountApprovedHero({world,visual,status}){
  photo.addEventListener('load',()=>complete(true),{once:true});photo.addEventListener('error',()=>complete(false),{once:true});
  const preload=new Image();preload.onload=()=>{if(preload.decode)preload.decode().catch(()=>{}).finally(()=>complete(true));else complete(true)};preload.onerror=()=>complete(false);preload.src='assets/approved-studio-hero.png';
  const observer=new MutationObserver(refresh);observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-admission']});
- const resize=()=>{refresh();draw(true);};window.addEventListener('resize',resize,{passive:true});refresh();
- return {ready,place(p){progress=clamp(p);draw();refresh();},update(c,i,m,p,h){current=[c,i,m,p,h];draw();refresh();},setEntryProgress(t){entry=clamp(t);refresh();},setExact(next){exact=!!next;draw(true);refresh();},refresh,
- clearRecording(){cone.reset();meter.reset();scope?.reset();played=false;playing=false;mode='ambient';current=null;fallbackGains=[null,null,null];lastFallback=null;measured.setAttribute('visibility','hidden');refresh();},
- reset(){cone.reset();meter.reset();scope?.reset();route.reset();played=false;playing=false;mode=exact?'measured':'ambient';current=null;entry=0;fallbackGains=[null,null,null];lastFallback=null;measured.setAttribute('visibility','hidden');refresh();},
- inspect:()=>({loaded,failed,progress,entry,mode,frame:artwork.getAttribute('viewBox'),scope:scope?.inspect(),exact,mainMotion:mainMotion.inspect(),cone:cone.inspect(),route:route.inspect()}),
- dispose(){observer.disconnect();window.removeEventListener('resize',resize);route.dispose();cone.dispose();mainMotion.dispose();plate.remove();}};
+ const resize=()=>{refresh();draw(true);};window.addEventListener('resize',resize,{passive:true});window.addEventListener('vanish-admission-scrub',refresh);const audioControl=e=>e.target?.closest?.('#play,#start-listen,#advance,#replay,#mono,#stereo,#preset,#scope-view,#same-recording,#capture-now');function alignTick(){alignFrame=0;refresh();if(depthActive&&depthLock&&!playing&&!played&&!reduce()&&performance.now()-alignStart<110)alignFrame=requestAnimationFrame(alignTick)}function alignForAudio(e){if(!audioControl(e)||!depthActive||depthLock)return;depthLock=true;alignStart=performance.now();alignFrom=depthT;alignTick()}document.addEventListener('pointerdown',alignForAudio,true);document.addEventListener('focusin',alignForAudio,true);refresh();
+ return {ready,place(p){const next=clamp(p);if(depthLock&&Math.abs(next-progress)>.015&&!playing&&!played&&!document.activeElement?.closest?.('#play,#start-listen,#advance,#replay,#mono,#stereo,#preset,#scope-view,#capture-now')){cancelAnimationFrame(alignFrame);alignFrame=0;depthLock=false}progress=next;draw();refresh();},update(c,i,m,p,h){current=[c,i,m,p,h];draw();refresh();},setEntryProgress(t){entry=clamp(t);refresh();},setExact(next){exact=!!next;draw(true);refresh();},refresh,
+ clearRecording(){cancelAnimationFrame(alignFrame);alignFrame=0;depthLock=false;cone.reset();meter.reset();scope?.reset();played=false;playing=false;mode='ambient';current=null;fallbackGains=[null,null,null];lastFallback=null;measured.setAttribute('visibility','hidden');refresh();},
+ reset(){cancelAnimationFrame(alignFrame);alignFrame=0;depthLock=false;cone.reset();meter.reset();scope?.reset();route.reset();played=false;playing=false;mode=exact?'measured':'ambient';current=null;entry=0;fallbackGains=[null,null,null];lastFallback=null;measured.setAttribute('visibility','hidden');refresh();},
+ inspect:()=>({loaded,failed,progress,entry,mode,frame:artwork.getAttribute('viewBox'),scope:scope?.inspect(),exact,mainMotion:mainMotion.inspect(),depth:{...depth?.inspect(),active:depthActive,t:depthT},cone:cone.inspect(),route:route.inspect()}),
+ dispose(){cancelAnimationFrame(alignFrame);document.removeEventListener('pointerdown',alignForAudio,true);document.removeEventListener('focusin',alignForAudio,true);observer.disconnect();window.removeEventListener('resize',resize);window.removeEventListener('vanish-admission-scrub',refresh);route.dispose();cone.dispose();mainMotion.dispose();depth?.dispose();plate.remove();}};
 }

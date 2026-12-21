@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const Vanish=require('./core.js'),elements=new Map(),frames=new Map(),sources=[],fetched=[],decoded=[],buffers=[];
-let counter=0,clock,fail=false,holdDecode=null;
+let counter=0,clock,fail=false,holdDecode=null,allocationFails=0;
 function el(id){if(!elements.has(id))elements.set(id,{attrs:{},callbacks:{},value:id==='preset'?'opposite':id==='volume'?'45':'',addEventListener(k,f){this.callbacks[k]=f},setAttribute(k,v){this.attrs[k]=v}});return elements.get(id);}
 function buffer(ch,n,rate=48000){
  const arr=Array.from({length:ch},()=>new Float32Array(n));return {numberOfChannels:ch,length:n,sampleRate:rate,getChannelData:i=>arr[i],copyToChannel:(data,ch)=>arr[ch].set(data),arr};
@@ -9,7 +9,7 @@ class AudioContext {
  constructor(o){clock=this;this.currentTime=10;this.sampleRate=o.sampleRate;this.destination={};}
  async resume(){}
  createGain(){return{gain:{value:0,setTargetAtTime(v){this.value=v}},connect(){},disconnect(){}};}
- createBuffer(ch,n,r){const b=buffer(ch,n,r);buffers.push(b);return b}
+ createBuffer(ch,n,r){if(allocationFails>0){allocationFails--;throw Error("mock allocation failure");}const b=buffer(ch,n,r);buffers.push(b);return b}
  async decodeAudioData(data){
   decoded.push(data.file);
   if(holdDecode)await holdDecode;
@@ -19,7 +19,7 @@ class AudioContext {
 }
 const window={AudioContext,VanishRoom:{state(c,i,m,p,k){window.state={c,i,m,p,k}},update(){return false}}};
 const motion={matches:false,addEventListener(){}};
-const sandbox={window,Vanish,document:{getElementById:el},matchMedia:()=>motion,AbortController,fetch:async(file)=>{fetched.push(file);if(fail)throw Error("fail");return {ok:true,status:200,headers:{get:()=>"audio/mpeg"},arrayBuffer:async()=>{const bytes=new ArrayBuffer({ "tracks/01-perfect.mp3":6324068,"tracks/02-night-changes.mp3":3371813,"tracks/03-starboy.mp3":3824757,"tracks/04-heat-waves.mp3":5734119,"tracks/05-believer.mp3":4868943,"tracks/06-shape-of-you.mp3":3774815 }[file]);bytes.file=file;return bytes;}}},requestAnimationFrame:f=>{frames.set(++counter,f);return counter},cancelAnimationFrame:k=>frames.delete(k)};
+const sandbox={window,Vanish,VanishMathPair:require("./math-pair.js"),document:{getElementById:el},matchMedia:()=>motion,AbortController,fetch:async(file)=>{fetched.push(file);if(fail)throw Error("fail");return {ok:true,status:200,headers:{get:()=>"audio/mpeg"},arrayBuffer:async()=>{const bytes=new ArrayBuffer({ "tracks/01-perfect.mp3":6324068,"tracks/02-night-changes.mp3":3371813,"tracks/03-starboy.mp3":3824757,"tracks/04-heat-waves.mp3":5734119,"tracks/05-believer.mp3":4868943,"tracks/06-shape-of-you.mp3":3774815 }[file]);bytes.file=file;return bytes;}}},requestAnimationFrame:f=>{frames.set(++counter,f);return counter},cancelAnimationFrame:k=>frames.delete(k)};
 vm.runInNewContext(fs.readFileSync('studio.js','utf8'),sandbox);
 const hit=(id,action='click')=>el(id).callbacks[action]({target:el(id)});
 const settle=async()=>{for(let i=0;i<20;i++)await Promise.resolve();await new Promise(r=>setImmediate(r))};
@@ -79,6 +79,33 @@ const settle=async()=>{for(let i=0;i<20;i++)await Promise.resolve();await new Pr
  assert.equal(sources.at(-1).buffer.numberOfChannels,2);assert.equal(window.VanishAudio.inspect().sourceMode,'mono');
  assert.equal(window.VanishAudio.inspect().mode,'stereo');
  hit('same-recording');await settle();assert.equal(window.VanishAudio.inspect().title,'Believer');assert.equal(window.VanishAudio.inspect().comparison,false);
+ // Explicit prepared example preserves the raw source selection and playhead.
+ for(const [category,name] of [['same','Believer'],['opposite','Perfect'],['layered','Starboy']]){
+  el('preset').value=category;hit('preset','change');await settle();
+  assert.equal(window.VanishAudio.inspect().title,name);assert.equal(window.VanishAudio.inspect().prepared,false);
+  hit('prepare-pair');assert.equal(window.VanishAudio.inspect().prepared,false,'not permitted in playlist mode');
+  hit('same-recording');const beforePrepare=sources.at(-1),raw=window.state.c;clock.currentTime=beforePrepare.t+.075;
+  const preparedIndex=window.VanishAudio.readIndex(),nfetch=fetched.length,ndecode=decoded.length;
+  hit('prepare-pair');assert.equal(window.VanishAudio.inspect().prepared,true);assert.equal(window.VanishAudio.inspect().title,name);
+  assert.ok(Math.abs(window.VanishAudio.readIndex()-preparedIndex)<=1);const prepared=window.state.c;
+  assert.equal(prepared.recordingId,raw.recordingId);assert.notStrictEqual(prepared,raw);
+  assert.strictEqual(sources.at(-1).buffer.arr[0],prepared.L);assert.strictEqual(sources.at(-1).buffer.arr[1],prepared.R);
+  hit('mono');assert.equal(window.VanishAudio.inspect().title,name);assert.strictEqual(window.state.c,prepared);
+  const mono=sources.at(-1).buffer.arr[0];for(let j=0;j<mono.length;j++){assert.equal(mono[j],prepared.M[j]);assert.equal(prepared.M[j],Math.fround((prepared.L[j]+prepared.R[j])*.5));if(category==='opposite')assert.equal(Math.abs(mono[j]),0);if(category==='same')assert.equal(mono[j],prepared.L[j]);}
+  assert.equal(fetched.length,nfetch);assert.equal(decoded.length,ndecode);
+  hit('play');const paused=window.VanishAudio.readIndex();hit('prepare-pair');assert.equal(window.VanishAudio.inspect().prepared,false);
+  assert.strictEqual(window.state.c,raw);assert.equal(window.VanishAudio.readIndex(),paused);assert.equal(window.VanishAudio.inspect().playing,false);
+  hit('stereo');hit('same-recording');hit('play');await settle();
+ }
+ // Simulated constrained device: no extra media fetch, preserve raw audio.
+ hit('same-recording');const beforeFailure=sources.at(-1),rawBefore=window.state.c,fetchFailure=fetched.length;clock.currentTime=beforeFailure.t+.123;
+ const failureIndex=window.VanishAudio.readIndex();allocationFails=1;hit('prepare-pair');
+ assert.equal(window.VanishAudio.inspect().prepared,false);assert.equal(window.VanishAudio.inspect().playing,true);assert.match(window.VanishAudio.inspect().error,/Raw same-recording comparison restored/);
+ assert.strictEqual(window.state.c,rawBefore);assert.equal(fetched.length,fetchFailure);assert(Math.abs(window.VanishAudio.readIndex()-failureIndex)<=1);
+ allocationFails=1;hit('mono');assert.equal(window.VanishAudio.inspect().playing,false);assert.match(window.VanishAudio.inspect().error,/Playback paused/);assert.strictEqual(window.state.c,rawBefore);
+ hit('stereo');hit('play');await settle();assert.equal(window.VanishAudio.inspect().playing,true);assert.equal(fetched.length,fetchFailure);assert.strictEqual(window.state.c,rawBefore);
+ console.log('PASS bounded preparation/allocation failure restores raw or pauses clearly without new download or false Mono.');
+ console.log('PASS prepared example control: explicit same-source only, three exact digital routes, playhead continuity, raw restoration and no new decode.');
  console.log('PASS optional same-recording monitor: exact average, pause/resume position, rapid reversals, buffer reuse, pending decode latest mode, unchanged six-song mapping, exit to paired playlist.');
  console.log('PASS six exact song mappings, no autoplay, lazy one-at-a-time decode, stale switch cancellation, selected track PCM, actual mono speaker upmix, pause/resume, EOF, failed fetch, changed recording restarts.');
 })().catch(e=>{console.error(e);process.exitCode=1});

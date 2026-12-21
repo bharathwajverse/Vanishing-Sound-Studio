@@ -1,6 +1,6 @@
 {
-  "version": "6.18.0",
-  "build_method": "Maintainable source rebuild; native scroll scrub and WebGL cinematic ribbon/displacement, bounded interactive cursor trail and shockwaves. Exact studio image and six original recordings preserved; compatible SVG/CSS fallback.",
+  "version": "7.0.0",
+  "build_method": "Private Commander candidate, approved scene with constrained WebGL depth bridge, physically registered intro and selected hybrid audio visualization, explicit mathematically prepared examples, three themes; production unchanged.",
   "media": [
     {
       "path": "tracks/01-perfect.mp3",
@@ -86,8 +86,8 @@
     },
     {
       "path": "entry-refinement.css",
-      "bytes": 11414,
-      "sha256": "9e4dc2381b26c6acc5b5c2fd2d28d50833aec0346479c3f9e07c62353233d738"
+      "bytes": 14128,
+      "sha256": "0a9026e9b789081efe5c9d894dead8c7f86fd02ad9e35248d5ae9fc6d57bd1c9"
     },
     {
       "path": "experience-interaction.css",
@@ -96,8 +96,8 @@
     },
     {
       "path": "experience-polish.css",
-      "bytes": 20734,
-      "sha256": "e993e0b1c23f5616191bdb5abf4140ce2e81c20dd68a7187432d7e051b4915a5"
+      "bytes": 33749,
+      "sha256": "b1c30f80b2d6a5b79c96fcdd34d69c17e6e8867fb940fbafe3ff93e36b8d882f"
     },
     {
       "path": "hero-plate.css",
@@ -106,13 +106,13 @@
     },
     {
       "path": "index.html",
-      "bytes": 45979,
-      "sha256": "35e32faf331065dae1214c5596f507320352b64c45a6d43dd4696dc68213a172"
+      "bytes": 46198,
+      "sha256": "7ab877755397a1d752a7f486f46b2e3d4227215b0f86e6aa3a2f247d1084edba"
     },
     {
       "path": "press.bundle.js",
-      "bytes": 67213,
-      "sha256": "4dbed4d51e9fc3269dec44e1d675ca76a1af2488e8d26f0161d8df5ec2aabfdd"
+      "bytes": 78350,
+      "sha256": "45387ef2dc8cd4949ab910e5b072921a11afd5e0fdfab98398c37ec189097d38"
     },
     {
       "path": "release.css",
@@ -126,13 +126,13 @@
     },
     {
       "path": "studio.js",
-      "bytes": 13329,
-      "sha256": "3de4b729c484b5c5b9b6123670fb6ceb2cbdb8e5ce79ffc29c0a19610001ff4f"
+      "bytes": 16079,
+      "sha256": "d14b72c880efbd3f289ba4db79fd49661ac4429343bd7709dc575c1b7766682d"
     },
     {
       "path": "theme.css",
       "bytes": 13211,
-      "sha256": "596011f627929ca27e056448cce0c9306edccb39e92e5c0768c7bc9cf319cd15"
+      "sha256": "bd857f0dfa12b8aef70df68c5968c03b4bd5153f9b3f2472f63f954c9ee91099"
     },
     {
       "path": "THIRD_PARTY_THREE_LICENSE.txt",
@@ -148,6 +148,11 @@
       "path": "cinematic-webgl.css",
       "bytes": 607,
       "sha256": "440a5daaaaad07ed202c1fc1f6c5f3d841b99ce3d2f7a30f020d2f259dc1483f"
+    },
+    {
+      "path": "math-pair.js",
+      "bytes": 1701,
+      "sha256": "9739d18c6adcc5cb109c21adf769d865e69d27c43df4934f503acc0c1423a697"
     }
   ]
 }

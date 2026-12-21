@@ -2,6 +2,7 @@
  *  Only the unshifted centerline is a measured signal. Filaments/width are ink
  *  treatment, never separate samples, gain, output, confidence or reconstruction.
  */
+import {SELECTED_WAVE_VARIANT,profileFor,waveFeatures,featureCurve} from './wave-art-v7.mjs';
 export const RIBBON_STYLE=Object.freeze({
  colors:Object.freeze(['#e4b997','#a9d0fa','#c4f5d8']),
  cores:Object.freeze(['#ffe2c8','#d9efff','#e4ffed']),
@@ -45,7 +46,7 @@ const opacityGradient=(ctx,left,right,color,alpha,edge=true)=>{
  *  amplitude. A truly zero trace receives NO fill, contour, halo or fake signal.
  *  widths is supplied only for explicitly labelled ambient artwork.
  */
-export function drawSilkRibbon(ctx,{data,left,right,y,amp,color,compact=false,decorative=false,widths=null,mainWidth=5,motionPhase=0}){
+export function drawSilkRibbon(ctx,{data,left,right,y,amp,color,compact=false,decorative=false,widths=null,mainWidth=5,motionPhase=0,variant=SELECTED_WAVE_VARIANT}){
  const n=data?.length||0;if(!ctx||n<2||!Number.isFinite(amp))return;
  const span=right-left,step=Math.max(1,Math.ceil((n-1)/240));
  let peak=0;for(let i=0;i<n;i++)peak=Math.max(peak,Math.abs(data[i]));
@@ -74,12 +75,12 @@ export function drawSilkRibbon(ctx,{data,left,right,y,amp,color,compact=false,de
    ctx.beginPath();let first=true;forward(i=>{first?(ctx.moveTo(xAt(i),center(i)),first=false):ctx.lineTo(xAt(i),center(i));});
    ctx.lineTo(right,y);ctx.lineTo(left,y);ctx.closePath();ctx.fillStyle=opacityGradient(ctx,left,right,color,.12,false);ctx.fill();
   }
-  if(decorative){for(const [fraction,alpha,drift] of [[1,.14,0],[.86,.13,.06],[.72,.16,-.09],[.60,.17,.14],[.43,.16,-.13],[.27,.15,.11],[.12,.10,0]])polygon(fraction,alpha,drift);}
+  if(decorative){const p=profileFor(variant),layers=variant==='volume'?[[1,.10,.12],[.82,.14,-.15],[.64,.16,.2],[.46,.17,-.2],[.28,.19,.12],[.12,.2,0]]:variant==='silk'?[[1,.12,0],[.72,.14,.08],[.42,.17,-.09],[.18,.12,0]]:[[1,.13,0],[.86,.10,.10],[.69,.11,-.12],[.51,.14,.17],[.32,.16,-.14],[.14,.13,0]];for(const [fraction,alpha,drift] of layers)polygon(fraction,alpha,drift*p.depth/.55);}
   else {polygon(1,.24);polygon(.60,.16);polygon(.27,.12);}
   ctx.strokeStyle=color;ctx.lineJoin='round';ctx.lineCap='round';
   // Interleaved silk-like filaments. Lower density and lower opacity than the
   // exact core avoid turning a quantitative trace into several apparent samples.
-  const lines=decorative?13:4;
+  const lines=decorative?profileFor(variant).threads:4;
   for(let k=0;k<lines;k++){
    const lane=(k-(lines-1)/2)/Math.max(1,(lines-1)/2);
    ctx.globalAlpha=(decorative?.22:.12)+.16*(1-Math.abs(lane));
@@ -109,16 +110,17 @@ export function rollingRibbonRms(data,index,window=VISUALIZER_RMS_SAMPLES,linear
  for(let i=0;i<w;i++,j++){const v=linear?(j<0||j>=n?0:data[j]):data[((j%n)+n)%n];sum+=v*v;}
  return Math.sqrt(sum/w);
 }
-export function flowingRibbonShape(channel,seconds,count=241){
+export function flowingRibbonShape(channel,seconds,count=241,features=null,variant=SELECTED_WAVE_VARIANT){
  const ch=Math.max(0,Math.min(2,Math.trunc(channel)||0)),n=Math.max(3,Math.min(481,Math.trunc(count)||241));
  const data=new Float32Array(n),widths=new Float32Array(n),phase=(Number(seconds)||0)*2*Math.PI*.34;
+ const p=profileFor(variant),brightness=features?.brightness??.25,bass=features?.bass??.5,attack=features?.attack??0;
  const shift=[.12,.43,.72][ch]*Math.PI*2;let max=0;
  for(let i=0;i<n;i++){
   const t=i/(n-1),edge=Math.pow(Math.max(0,Math.sin(Math.PI*t)),1.15);
   const lobe=.68+.32*Math.sin(Math.PI*(2.1*t)+shift*.24-phase*.31)**2;
-  const q=2*Math.PI*2.35*t+shift-phase;
-  const center=.19*Math.sin(q)+.045*Math.sin(1.67*q+.5);
-  const swell=.27*(.22+.78*Math.sin(2*Math.PI*1.32*t+shift*.4-phase*.62)**2);
+  const q=2*Math.PI*(2.08+.46*brightness+.08*p.depth)*t+shift-phase;
+  const center=(.15+.035*bass)*Math.sin(q)+.032*Math.sin(1.67*q+.5);
+  const swell=(.33+.04*bass)*p.width*featureCurve(features,1-t)*(.30+.70*Math.sin(2*Math.PI*(1.16+.12*brightness)*t+shift*.4-phase*.62)**2)*(1+.08*Math.max(0,attack));
   // Four independent crossing filaments share a moving spine but pinch and
   // bloom at different positions. Their envelope creates actual negative space.
   const a=edge*lobe*(center+swell*Math.sin(q+phase*.31+.35));
@@ -137,18 +139,18 @@ export function flowingRibbonShape(channel,seconds,count=241){
  *  No gain floor: truly zero energy immediately yields zero width/height.
  *  Same input energy -> same gain, independent of channel shape or colour.
  */
-export function audioRibbonSamples(channel,clip,index,{previousGain=null,active=true}={}){
+export function audioRibbonSamples(channel,clip,index,{previousGain=null,active=true,variant=SELECTED_WAVE_VARIANT}={}){
  const ch=Math.max(0,Math.min(2,Math.trunc(channel)||0)),source=clip?.[['L','R','M'][ch]];
- const motionSeconds=(Math.trunc(index)||0)/48000,n=241,data=new Float32Array(n),widths=new Float32Array(n);
- const rms=rollingRibbonRms(source,index,VISUALIZER_RMS_SAMPLES,!!clip?.linear);
+ const rate=clip?.sampleRate||48000,motionSeconds=(Math.trunc(index)||0)/rate,n=241,data=new Float32Array(n),widths=new Float32Array(n);
+ const features=waveFeatures(source,index,{sampleRate:rate,linear:!!clip?.linear}),rms=features.rms;
  if(rms===0||!Number.isFinite(rms))return {data,widths,rms:0,gain:0,silent:true};
  const target=Math.pow(clamp(rms/.125),.23);
  // Short attack/release smoothing only while active; pausing holds the last band.
  // When switching clips caller resets previousGain. Zero above never trails.
  const previous=Number.isFinite(previousGain)?clamp(previousGain):null;
  const gain=previous===null?target:active?previous+(target-previous)*(target>=previous?.50:.24):previous;
- const shape=flowingRibbonShape(ch,motionSeconds,n),scale=.32*gain/Math.max(.001,shape.max);
+ const shape=flowingRibbonShape(ch,motionSeconds,n,features,variant),scale=.32*gain/Math.max(.001,shape.max);
  for(let i=0;i<n;i++){data[i]=shape.data[i]*scale;widths[i]=shape.widths[i]*scale;}
  data[0]=data[n-1]=widths[0]=widths[n-1]=0;
- return {data,widths,rms,gain,silent:false,motionPhase:shape.motionPhase};
+ return {data,widths,rms,gain,silent:false,motionPhase:shape.motionPhase,variant};
 }

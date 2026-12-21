@@ -339,3 +339,214 @@ html[data-theme] .journey .world .approved-hero-plate{
   translate:0 calc((1 - var(--main-arrival,0))*10px);
  }
 }
+
+/* V7: identical spatial composition across the three requested themes. The
+   active focus is light, next action is accent, and L/R/M retain their own hues.
+   Keep readouts as one instrument strip rather than separate card stacks. */
+html[data-theme] .journey .console{
+ border-radius:8px; padding:clamp(10px,1vw,15px);
+ border-top-color:color-mix(in srgb,var(--secondary) 44%,var(--border));
+}
+html[data-theme] .console-top{
+ display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,auto);
+ align-items:center;column-gap:clamp(10px,1.1vw,20px);
+}
+html[data-theme] .console-caption #scope-view{
+ min-width:0;white-space:normal;overflow-wrap:normal;
+}
+html[data-theme] .console-caption #scope-view-action{font-size:12px;line-height:1.25}
+html[data-theme] .rms{justify-self:end}
+html[data-theme] .rms small{max-width:15ch;text-align:right;line-height:1.25}
+html[data-theme] .stage-key{margin-left:0;gap:clamp(6px,1vw,15px);font-variant-numeric:tabular-nums}
+html[data-theme] .read-row{
+ grid-template-columns:minmax(0,1fr) minmax(125px,auto) minmax(125px,auto);
+ gap:5px 8px;align-items:center;
+}
+html[data-theme] .read-row #reading{grid-column:1;min-width:0;overflow-wrap:anywhere}
+html[data-theme] .read-row #same-recording{grid-column:2;min-width:0;max-width:190px}
+html[data-theme] .read-row #prepare-pair{
+ grid-column:3;min-width:0;max-width:190px;min-height:44px;
+ padding:6px 10px;border:1px solid var(--border);border-radius:5px;
+ color:var(--text);background:var(--room);font:600 12px/1.25 var(--reading,Arial,sans-serif);
+ white-space:normal;overflow-wrap:normal;text-align:center;
+}
+html[data-theme] #prepare-pair:not(:disabled):hover{border-color:var(--secondary)}
+html[data-theme] #prepare-pair[aria-pressed="true"]{background:var(--secondary);color:var(--room);border-color:var(--secondary)}
+html[data-theme] #prepare-pair:disabled{background:var(--panel);color:var(--muted);border-color:var(--border);opacity:.7;cursor:not-allowed}
+html[data-theme] #prepare-pair:focus-visible{outline:2px solid var(--secondary);outline-offset:3px}
+html[data-theme] .paper .proof-carry__track>div:nth-of-type(1){color:var(--channel-left)}
+html[data-theme] .paper .proof-carry__track>div:nth-of-type(2){color:var(--channel-right)}
+html[data-theme] .paper .proof-carry__track>div:nth-of-type(3){color:var(--channel-output)}
+html[data-theme] .paper .proof-carry__track>div small{color:var(--muted)}
+html[data-theme] .paper .proof-controls output{font-weight:700}
+html[data-theme] .paper .fixtures button:focus-visible,
+html[data-theme] .paper .proof-controls input:focus-visible{outline-offset:3px}
+@media(min-width:761px) and (max-width:1100px){
+ html[data-theme] .read-row{grid-template-columns:minmax(0,1fr) minmax(108px,auto) minmax(108px,auto)}
+ html[data-theme] .read-row #same-recording,html[data-theme] .read-row #prepare-pair{max-width:145px;font-size:11px;padding:5px 7px}
+ html[data-theme] .console-caption #scope-view-action{font-size:11px}
+}
+@media(max-width:760px){
+ html[data-theme] .console-top{column-gap:7px;grid-template-columns:minmax(0,1fr) auto auto}
+ html[data-theme] .console-caption #scope-view-label{font-size:9px;line-height:1.15}
+ html[data-theme] .console-caption #scope-view-action{font-size:10px}
+ html[data-theme] .rms small{font-size:9px;max-width:9ch}
+ html[data-theme] .rms strong{font-size:19px}
+ html[data-theme] .stage-key{gap:5px;font-size:10px}
+ html[data-theme] .read-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 6px}
+ html[data-theme] .read-row #reading{grid-column:1/-1;font-size:11px;line-height:1.32}
+ html[data-theme] .read-row #same-recording{grid-column:1}
+ html[data-theme] .read-row #prepare-pair{grid-column:2}
+ html[data-theme] .read-row #same-recording,html[data-theme] .read-row #prepare-pair{max-width:none;width:100%;font-size:11px;padding:5px 8px}
+ html[data-theme] .read-row #held-pair{grid-column:1/-1}
+ html[data-theme] .paper .proof-controls label{font-size:15px}
+ html[data-theme] .paper .fixtures button{font-size:13px}
+ html[data-theme] .paper .proof-carry__track strong{font-variant-numeric:tabular-nums}
+}
+@media(max-width:360px){
+ html[data-theme] .console-top{column-gap:5px}
+ html[data-theme] .stage-key{gap:4px;font-size:9px}
+ html[data-theme] .rms small{max-width:7ch;font-size:8px}
+ html[data-theme] .read-row #same-recording,html[data-theme] .read-row #prepare-pair{font-size:10px;padding:5px}
+}
+
+/* V7 native QA correction: preserve the entire approved speaker silhouette.
+   The main hero's editorial block uses the negative space ABOVE the instrument,
+   while portrait retains a separate text rail. No hardware geometry is modified. */
+@media(min-width:761px){
+ html[data-theme] .journey[data-phase="0"] .chapter-copy{
+  left:44%;right:5%;top:89px;width:51%;max-width:none;
+  grid-template-columns:minmax(0,1fr) max-content 46px;
+  grid-template-areas:"eyebrow eyebrow eyebrow" "title title title" "story action play";
+  align-items:center;column-gap:12px;row-gap:8px;
+ }
+ html[data-theme] .journey[data-phase="0"] .chapter-copy h1{
+  font-size:clamp(35px,4.0vw,59px);line-height:.94;max-width:none;
+  text-wrap:balance;margin:0
+ }
+ html[data-theme] .journey[data-phase="0"] .chapter-copy>p:not(.eyebrow){
+  font-size:clamp(13px,1.04vw,16px);line-height:1.4;max-width:49ch
+ }
+ html[data-theme] .journey[data-phase="0"] .hero-action{min-height:46px;gap:10px}
+}
+@media(min-width:761px) and (max-width:1100px){
+ html[data-theme] .journey[data-phase="0"] .chapter-copy{
+  left:43%;right:4%;width:53%;top:84px;
+  grid-template-areas:"eyebrow eyebrow eyebrow" "title title title" "story story story" "action play ." ;
+  grid-template-columns:max-content 46px minmax(0,1fr);row-gap:7px;
+ }
+ html[data-theme] .journey[data-phase="0"] .chapter-copy h1{font-size:clamp(33px,3.95vw,44px);text-wrap:nowrap}
+ html[data-theme] .journey[data-phase="0"] .chapter-copy>p:not(.eyebrow){max-width:54ch;font-size:13px}
+ html[data-theme] .journey[data-phase="0"] .hero-action{justify-self:start}
+}
+@media(max-width:760px){
+ /* The footer repeats the exact scope state. A second photo caption overlaps
+    the eyebrow at 320, so retain a single accessible status instead. */
+ html[data-theme] .world .approved-hero-plate>figcaption{display:none!important}
+ html[data-theme] .journey[data-phase="0"] .chapter-copy{
+  top:calc(clamp(76px,12svh,110px) + 56.28vw + 17px);bottom:auto!important
+ }
+ html[data-theme] .journey:not([data-phase="0"]) .chapter-copy{padding-bottom:0}
+ html[data-theme] .journey .console{padding:8px 10px}
+ html[data-theme] .console-top{padding-bottom:5px}
+ html[data-theme] .dock{padding-top:6px}
+ html[data-theme] .read-row{margin-top:6px}
+ html[data-theme] .journey:not([data-phase="0"]) .chapter-copy .eyebrow{margin-bottom:3px}
+ html[data-theme] .journey:not([data-phase="0"]) .chapter-copy>p:not(.eyebrow){margin-bottom:7px}
+}
+@media(max-width:360px){
+ html[data-theme] .journey .console{padding:7px 9px}
+ html[data-theme] .read-row{gap:3px 5px;margin-top:4px}
+ html[data-theme] .journey:not([data-phase="0"]) .chapter-copy .eyebrow{font-size:9px;letter-spacing:.015em}
+}
+
+/* V7 short-landscape: no sticky-stage height greater than the screen.
+   Keep the approved scene in the left visual field; controls become an
+   independently reachable native scroll pane on the right. Wheel chaining
+   remains native at pane boundaries; there is no forced scroll lock. */
+@media(orientation:landscape) and (max-height:540px){
+ html[data-theme] .mast{height:52px;padding-inline:3vw}
+ html[data-theme] .mast nav{gap:clamp(8px,1.45vw,18px)}
+ html[data-theme] .mast .replay-admission{min-height:44px}
+ html[data-theme] .journey .stage{top:0;height:100svh;min-height:0;overflow:clip}
+ html[data-theme] .journey .stage-index{
+  height:29px;left:3vw;right:3vw;bottom:0;font-size:9px;
+  grid-template-columns:auto minmax(0,1fr) minmax(70px,25%);
+  grid-template-rows:auto;gap:8px;align-content:center
+ }
+ html[data-theme] .stage-index #stage-label{grid-column:1;grid-row:1}
+ html[data-theme] .stage-index #world-status{grid-column:2;grid-row:1;text-align:center}
+ html[data-theme] .stage-index .meter-track{grid-column:3;grid-row:1}
+ html[data-theme] .journey .stage::after{background:none!important}
+ html[data-theme] .world .approved-hero-plate>figcaption{display:none!important}
+ html[data-theme] .journey[data-phase="0"] .chapter-copy,
+ html[data-theme] .journey:not([data-phase="0"]) .chapter-copy{
+  display:block;position:absolute;left:3vw;right:auto;width:43vw;
+  top:calc(52px + (100svh - 85px)*.47);bottom:34px!important;max-width:none;
+  max-height:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:auto;
+  scrollbar-width:thin;touch-action:pan-y;transform:none;translate:none;
+  padding:7px 7px 10px 0;background:transparent;text-align:left;
+ }
+ html[data-theme] .journey[data-phase="0"] .chapter-copy{
+  left:53%;right:3vw;width:44%;top:64px;bottom:34px!important;
+ }
+ html[data-theme] .journey .chapter-copy .eyebrow{font-size:9px;line-height:1.12;gap:6px;margin:0 0 5px}
+ html[data-theme] .journey .chapter-copy .eyebrow span:first-child{width:21px;height:21px;flex-basis:21px;font-size:9px;line-height:19px}
+ html[data-theme] .journey .chapter-copy h1{font-size:clamp(23px,3.85vw,42px);line-height:.95;margin:0 0 6px;max-width:none;text-wrap:balance}
+ html[data-theme] .journey .chapter-copy>p:not(.eyebrow){
+  font-size:12px;line-height:1.32;margin:0 0 7px;max-width:none;
+ }
+ html[data-theme] .journey .chapter-copy .hero-action{min-height:44px;padding:0 10px;font-size:11px;gap:8px}
+ html[data-theme] .journey[data-phase="0"] #start-listen{margin:0 0 0 6px}
+ html[data-theme] .journey:not([data-phase="0"]) .console{
+  top:61px;bottom:34px;left:48%;right:3vw;width:49%;max-width:none;
+  height:auto;max-height:calc(100svh - 95px);overflow:auto;overscroll-behavior-y:auto;
+  scrollbar-width:thin;touch-action:pan-y;transform:none;translate:none;
+  padding:7px 9px;border-radius:7px;display:block;
+ }
+ html[data-theme] .journey .console-top{gap:5px;padding-bottom:4px;grid-template-columns:minmax(0,1fr) auto auto}
+ html[data-theme] .console-caption #scope-view{padding:4px 5px;font-size:11px;min-height:44px}
+ html[data-theme] .console-caption #scope-view-label,html[data-theme] .rms small{font-size:9px;line-height:1.2}
+ html[data-theme] .console-caption #scope-view-action{font-size:10px}
+ html[data-theme] .stage-key{font-size:10px;gap:4px}
+ html[data-theme] .rms strong{font-size:20px}
+ html[data-theme] .journey .dock{display:grid;grid-template-columns:auto 1fr auto;gap:5px;padding-top:5px}
+ html[data-theme] .journey .dock button{font-size:11px;min-height:44px;padding-inline:6px}
+ html[data-theme] .journey .dock .replay{grid-column:3;grid-row:1}
+ html[data-theme] .journey .dock .preset-label{grid-column:1/3;grid-row:2;min-width:0;font-size:10px}
+ html[data-theme] .journey .dock .preset-label select{width:100%;max-width:none;min-width:0;min-height:44px;font-size:11px}
+ html[data-theme] .journey .dock .volume-label{grid-column:3;grid-row:2;font-size:9px;display:grid}
+ html[data-theme] .journey .read-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 5px;margin-top:5px}
+ html[data-theme] .journey .read-row #reading{grid-column:1/-1;font-size:11px;line-height:1.3}
+ html[data-theme] .journey .read-row #same-recording{grid-column:1}
+ html[data-theme] .journey .read-row #prepare-pair{grid-column:2}
+ html[data-theme] .journey .read-row #same-recording,html[data-theme] .journey .read-row #prepare-pair{
+  width:100%;max-width:none;padding:5px;min-height:44px;font-size:11px
+ }
+ html[data-theme] .journey .read-row #held-pair{grid-column:1/-1;font-size:11px}
+}
+/* Keep the story action readable in the brief travel interval. The content is
+   not turned into a whole overlay: use a narrow surface in available space.
+   Root controls the shortened travel interval and chapter wording. */
+@media(min-width:761px) and (min-height:541px){
+ html[data-theme] .journey[data-travel="active"] .chapter-copy{
+  opacity:1!important;transition:opacity .15s linear!important;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--room) 92%,transparent),color-mix(in srgb,var(--room) 78%,transparent));
+  padding:12px;border-radius:5px;
+ }
+}
+@media(max-width:760px),(orientation:landscape) and (max-height:540px){
+ html[data-theme] .journey[data-travel="active"] .chapter-copy{opacity:1!important;transition:opacity .15s linear!important}
+}
+
+/* Fit the original viewBox into the landscape pane. SVG still uses
+   xMidYMid meet (no crop, no replacement image, no camera-path adjustment).
+   Entry artwork retains its own full-screen presentation. */
+@media(orientation:landscape) and (max-height:540px){
+ html[data-theme] .journey[data-phase="0"] .world .approved-hero-plate:not([data-entry="true"]) > svg{
+  width:50%;height:calc(100svh - 83px);inset:52px auto auto 0;aspect-ratio:auto;
+ }
+ html[data-theme] .journey:not([data-phase="0"]) .world .approved-hero-plate:not([data-entry="true"]) > svg{
+  width:46%;height:calc((100svh - 85px)*.47);inset:52px auto auto 0;aspect-ratio:auto;
+ }
+}
