@@ -1,3 +1,7 @@
+## 6.10.0 — single approved studio, scroll transmission
+
+Owner rejected the mid-scroll replacement of the approved photo equipment with an alternate CG monitor. Remove the replacement and keep the original approved art as the sole photographic stage; all scroll and signal motion occurs on the same speaker and monitor. Use a reversible scroll-triggered single ribbon and three internal lanes, preserve true audio mixing, exact PCM, playback and proof. Keep the prior release in repository history; no alternate equipment mounted.
+
 ## 6.9.1 — native visual corrections
 
 Native 6.9 review caught double exposures at the photo-to-3D handoff and empty portrait margins. Replace the broad crossfade with an opaque, narrowly feathered directional wipe and reframe the portrait art. The live hero's broad ribbon visualizer uses actual audio energy, visibly distinguished from the exact PCM scope in the listening bench. Keep zero output flat. Preserve the verified original art and 3D opening.

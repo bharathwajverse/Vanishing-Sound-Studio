@@ -29,11 +29,11 @@ export function admissionRibbonGeometry(branch=null,strands=9){
 export function admissionRibbonPaths(channel=null,strands=9){return admissionRibbonGeometry(channel,strands).lines;}
 // A renderer may be slow on a cold load. Never start cinematic time until a
 // genuine rendered frame is confirmed, or the known-compatible view is chosen.
-export function createAdmissionGate({limit=16000,schedule=setTimeout,unschedule=clearTimeout}={}){
+export function createAdmissionGate({limit=16000,schedule=setTimeout,unschedule=clearTimeout,timeoutStatus='compatible'}={}){
  let status='loading',pending=null;
  function cancel(){if(!pending)return;unschedule(pending.timer);pending=null;}
  function report(next){
-  if(next!=='webgl'&&next!=='compatible')return;
+  if(!['photo','unavailable','webgl','compatible'].includes(next))return;
   status=next;
   if(pending){const {begin}=pending;cancel();begin(status);}
  }
@@ -42,7 +42,7 @@ export function createAdmissionGate({limit=16000,schedule=setTimeout,unschedule=
   if(status!=='loading'){begin(status);return ()=>{};}
   const request={begin,timer:null};
   pending=request;
-  request.timer=schedule(()=>{if(pending!==request)return;onTimeout();if(pending===request)report('compatible');},limit);
+  request.timer=schedule(()=>{if(pending!==request)return;onTimeout();if(pending===request)report(timeoutStatus);},limit);
   return ()=>{if(pending===request)cancel();};
  }
  return {report,wait,status:()=>status};
@@ -54,7 +54,7 @@ export function mountAdmission({clip,root,onDone=()=>{},onCueEnter,onStart=()=>{
  const overlay=document.createElement('section');
  overlay.className='admission';overlay.dataset.preparing='true';
  overlay.setAttribute('aria-label','Opening sequence');overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
- overlay.innerHTML='<div class="admission__panel"><div class="admission__preparation" role="status" aria-live="polite"><span>01 / LIVE STUDIO</span><strong>Preparing the<br>listening room.</strong><small>Loading the first rendered 3D frame. No audio is playing. You can skip the opening.</small></div><div class="admission__compatibility" role="status">COMPATIBLE VISUAL PREVIEW · AUDIO UNCHANGED</div><div class="admission__curtain" aria-hidden="true"></div><div class="admission__macro" aria-hidden="true"></div><div class="admission__register"><span>A SOUND STUDY / 001</span><span>VISUAL PROLOGUE</span></div><div class="admission__figure"><svg viewBox="0 0 720 212" aria-hidden="true"><defs><linearGradient id="admissionRouteGradient" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#e4b997"/><stop offset=".54" stop-color="#f0dfc9"/><stop offset="1" stop-color="#a9d0fa"/></linearGradient></defs><g class="admission__signal"></g></svg><div class="admission__legend" aria-hidden="true"><span>STYLIZED SIGNAL STUDY</span><span>LIVE PCM IN STUDIO</span></div></div><div class="admission__beats" aria-hidden="true"><span>Sound begins.</span><span>Follow the signal.</span><span class="admission__result"></span></div><p class="admission__title" aria-hidden="true"><span class="admission__line"><span>THE VANISHING</span></span><span class="admission__line"><em>SOUND.</em></span></p><div class="admission__timeline" aria-hidden="true"><span></span></div><div class="admission__actions"><button type="button" class="admission__cue">Enter with sound</button><button type="button" class="admission__skip">Skip opening</button></div><span class="admission__paper" aria-hidden="true"></span></div>';
+ overlay.innerHTML='<div class="admission__panel"><div class="admission__preparation" role="status" aria-live="polite"><span>01 / STUDIO STUDY</span><strong>Preparing the<br>listening room.</strong><small>Loading the approved studio photograph. No audio is playing. You can skip the opening.</small></div><div class="admission__compatibility" role="status">STUDIO IMAGE UNAVAILABLE · AUDIO EXPERIMENT STILL WORKS</div><div class="admission__curtain" aria-hidden="true"></div><div class="admission__register"><span>A SOUND STUDY / 001</span><span>VISUAL PROLOGUE</span></div><div class="admission__figure"><svg viewBox="0 0 720 212" aria-hidden="true"><defs><linearGradient id="admissionRouteGradient" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#e4b997"/><stop offset=".54" stop-color="#f0dfc9"/><stop offset="1" stop-color="#a9d0fa"/></linearGradient></defs><g class="admission__signal"></g></svg><div class="admission__legend" aria-hidden="true"><span>STYLIZED SIGNAL STUDY</span><span>REAL AUDIO IN STUDIO</span></div></div><div class="admission__beats" aria-hidden="true"><span>Sound begins.</span><span>Follow the signal.</span><span class="admission__result"></span></div><p class="admission__title" aria-hidden="true"><span class="admission__line"><span>THE VANISHING</span></span><span class="admission__line"><em>SOUND.</em></span></p><div class="admission__timeline" aria-hidden="true"><span></span></div><div class="admission__actions"><button type="button" class="admission__cue">Enter with sound</button><button type="button" class="admission__skip">Skip opening</button></div><span class="admission__paper" aria-hidden="true"></span></div>';
  overlay.querySelector('.admission__result').textContent=clip.M.every(v=>Math.abs(v)<1e-8)?'Sound disappears.':'What remains?';
  const loadingArt=document.getElementById('boot-ribbons');
  if(loadingArt){const copy=loadingArt.cloneNode(true);copy.removeAttribute('id');overlay.querySelector('.admission__preparation').append(copy);}
@@ -80,7 +80,8 @@ export function mountAdmission({clip,root,onDone=()=>{},onCueEnter,onStart=()=>{
  function begin(mode){
   if(ended||timeout)return;
   overlay.dataset.preparing='false';
-  overlay.dataset.admissionRenderer=mode==='webgl'?'webgl':'compatible';
+  overlay.dataset.admissionRenderer=mode;
+  if(mode==='unavailable'){onStart(mode);end();return;}
   cue.hidden=!onCueEnter;
   timeout=window.OpeningClock.mount(overlay,end);
   onStart(mode);
@@ -103,6 +104,6 @@ export function mountAdmission({clip,root,onDone=()=>{},onCueEnter,onStart=()=>{
   onDone();
  }
  cue.addEventListener('click',async e=>{cue.disabled=true;try{await onCueEnter?.(e);}finally{end();}});skip.addEventListener('click',end);document.addEventListener('keydown',key);media.addEventListener('change',reduced);
- if(waitForReady)cancelReady=waitForReady(begin)||(()=>{});else begin('webgl');
+ if(waitForReady)cancelReady=waitForReady(begin)||(()=>{});else begin('photo');
  return end;
 }

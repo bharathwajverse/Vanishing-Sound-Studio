@@ -36,7 +36,7 @@
 @keyframes admission-beat{0%{opacity:0;clip-path:inset(0 0 100%)}26%,78%{opacity:1;clip-path:inset(0)}100%{opacity:0;clip-path:inset(100% 0 0)}}
 /* Product-film backdrop: crop of original artist's study, not a live/photographic scan. */
 .admission__panel{background:radial-gradient(ellipse at 74% 34%,#303c3b 0%,#161e21 42%,#0e1416 83%);animation:film-wipe 3.85s cubic-bezier(.6,0,.2,1) both}
-.admission__macro{position:absolute;inset:0;z-index:0;background-image:linear-gradient(90deg,#11191b 3%,#11191bce 33%,#11191b42 78%,#11191b75),url('assets/control-room-wide.webp');background-size:cover,210% auto;background-position:center,77% 65%;filter:saturate(.62) brightness(.73);animation:macro-glimpse 2.35s cubic-bezier(.16,.8,.22,1) both;pointer-events:none}
+
 .admission__register,.admission__figure,.admission__beats,.admission__title{z-index:1}
 .admission__register{border-color:#b5bcb355;color:#dedfd5}
 .admission__figure{filter:drop-shadow(0 3px 10px #02050766)}
@@ -49,22 +49,22 @@
 @keyframes macro-glimpse{0%{opacity:.92;transform:scale(1.09) translateX(1%)}38%{opacity:.62}100%{opacity:0;transform:scale(1.02) translateX(-2%)}}
 @keyframes film-wipe{0%,76%{clip-path:inset(0)}100%{clip-path:inset(0 0 100% 0)}}
 @keyframes paper-edge{0%,74%{transform:translateY(105%)}100%{transform:translateY(-100vh)}}
-@media(max-width:760px){.admission__macro{background-size:cover,auto 155%;background-position:center,73% 60%}.admission__figure{width:110vw}.admission__title{font-size:clamp(2.7rem,11vw,4.7rem)}.admission__legend{font-size:.59rem}.admission__beats{top:64%}.admission__skip{bottom:24px}}
+@media(max-width:760px){.admission__figure{width:110vw}.admission__title{font-size:clamp(2.7rem,11vw,4.7rem)}.admission__legend{font-size:.59rem}.admission__beats{top:64%}.admission__skip{bottom:24px}}
 /* Admission is the same live environment where supported, not a different photograph. */
 .admission__panel{background:linear-gradient(90deg,#1e1d1ad9 0%,#211f1bc2 24%,#211f1b38 70%,#1d1c194d 100%);animation:film-wipe 3.85s cubic-bezier(.6,0,.2,1) both}
-.admission__macro{background-image:linear-gradient(90deg,#211f1bc9,#211f1b52),url('assets/control-room-wide.webp');background-size:cover,cover;background-position:center;filter:brightness(.83) saturate(.83);animation:macro-glimpse 2.35s cubic-bezier(.16,.8,.22,1) both}
-html:has(.journey[data-renderer="webgl"]) .admission__macro{display:none}
+
+
 .admission__paper{background:linear-gradient(0deg,#a79f90 0%,#a79f90 78%,#877f71 79%,#877f71 82%,#a79f90 83%)}
-@media(max-width:760px){.admission__macro{background-image:linear-gradient(90deg,#201e1bbc,#201e1b25),url('assets/control-room-portrait.webp');background-size:cover;background-position:center}}
+@media(max-width:760px){}
 /* Previous standalone opening restored: hold the title, then one decisive diagonal cut to the same live cabinet. */
 .admission__panel{background:linear-gradient(90deg,#201c18e8 0%,#211d18ca 26%,#211d1840 71%,#201e1a78 100%);animation:registered-cut 4.02s cubic-bezier(.66,0,.21,1) both}
-.admission__macro{background-image:linear-gradient(90deg,#211d18b8,#211d183d),url('assets/control-room-wide.webp')}
+
 .admission__title{animation:registered-title 4.02s both}
 .admission__paper{height:9vh;background:linear-gradient(0deg,#998770 0%,#998770 52%,#b9a48a 56%,#e0cbb0 63%,#625141 66%,#29251f 100%);animation:registered-edge 4.02s both}
 @keyframes registered-cut{0%,75%{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}100%{clip-path:polygon(0 0,100% 0,100% 0,0 0)}}
 @keyframes registered-title{0%,48%{opacity:0;transform:translate(-50%,-34%);clip-path:inset(100% 0 0)}61%,94%{opacity:1;transform:translate(-50%,-50%);clip-path:inset(0)}100%{opacity:1;transform:translate(-50%,-50%);clip-path:inset(0)}}
 @keyframes registered-edge{0%,75%{transform:translateY(130%) skewY(-3deg)}100%{transform:translateY(-100vh) skewY(0)}}
-@media(max-width:760px){.admission__macro{background-image:linear-gradient(90deg,#201d18b9,#201d182e),url('assets/control-room-portrait.webp')}}
+@media(max-width:760px){}
 .admission__actions{position:absolute;z-index:5;right:clamp(1rem,6vw,6rem);bottom:clamp(1rem,5vw,4rem);display:flex;gap:8px;align-items:center}
 .admission__actions .admission__skip,.admission__cue{position:static;margin:0;min-height:46px;padding:0 14px;background:#1f211e;color:#f1e6d3;border:1px solid #9e9b8e;font:600 12px/1.2 ui-monospace,monospace;cursor:pointer}
 .admission__cue{background:#e1d1b8;color:#27211d;border-color:#e1d1b8}
@@ -75,10 +75,10 @@ html:has(.journey[data-renderer="webgl"]) .admission__macro{display:none}
 
 /* Original registered cut preserved; cool graphite room replaces the sepia palette. */
 .admission__panel{background:linear-gradient(90deg,#111a1de8 0%,#142125d4 26%,#18252843 71%,#121a1b78 100%)}
-.admission__macro{background-image:linear-gradient(90deg,#131e20b8,#1521243d),url('assets/control-room-wide.webp')}
+
 .admission__paper{background:linear-gradient(0deg,#34464a 0%,#34464a 52%,#5e7476 56%,#b0c7c7 63%,#42575a 66%,#1b2528 100%)}
 .admission__cue{background:#d7e0df;border-color:#d7e0df;color:#162326}
-@media(max-width:760px){.admission__macro{background-image:linear-gradient(90deg,#172123b9,#1521232e),url('assets/control-room-portrait.webp')}}
+@media(max-width:760px){}
 
 /* The static preparation art borrows the thin oscilloscope filaments, not
    the physics of the live instrument. No GL, filters, or looping animation. */
@@ -132,3 +132,6 @@ html[data-theme] .admission .admission__figure{filter:none}
 .ambient-study__single{animation:boot-single-route 1.25s cubic-bezier(.2,.72,.22,1) both;transform-box:view-box;transform-origin:center}
 @keyframes boot-single-route{0%{opacity:0;clip-path:inset(0 100% 0 0);transform:scaleY(.65)}100%{opacity:1;clip-path:inset(0 0 0 0);transform:scaleY(1)}}
 @media(prefers-reduced-motion:reduce){.ambient-study__single{animation:none!important}}
+
+/* Photo-only opening: never render a second cabinet, even on load failure. */
+.admission__macro{display:none!important;background:none!important;animation:none!important}

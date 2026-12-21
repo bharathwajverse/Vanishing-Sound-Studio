@@ -31,7 +31,7 @@ const listenerMap = {};
 const reduce={matches:true,addEventListener(){}};
 const state={
  document:{getElementById:el,querySelectorAll:()=>[],querySelector:el,documentElement:el('html'),addEventListener(){},visibilityState:'visible'},
- window:win, Vanish, pickHeldPair, createAdmissionGate, mountPressWorld:()=>({update(){},journey(){},skip(){}}),
+ window:win, Vanish, pickHeldPair, createAdmissionGate, mountApprovedHero:()=>({ready:Promise.resolve(true),place(){},update(){},reset(){},refresh(){},setEntryProgress(){},inspect(){return {available:true};}}),
  mountAdmission:({onDone})=>onDone(),createEntryCue:()=>({cancel(){},play(){}}),
  svgTrace:()=>'',matchMedia:()=>reduce,performance:{now:()=>0},setTimeout:()=>0,clearTimeout(){},
  addEventListener:(k,f)=>{listenerMap[k]=f},requestAnimationFrame:fn=>{frames.set(++raf,fn);return raf;},cancelAnimationFrame:id=>frames.delete(id),

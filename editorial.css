@@ -130,3 +130,6 @@ html[data-theme] .journey[data-phase="0"] .hero-action:hover{box-shadow:0 3px 14
    transparent calc(var(--hero-copy-offset) + 212px))
  }
 }
+/* The approved studio remains the only equipment artwork. The real-world
+   explanation is text, not a second photograph of different speakers. */
+.studio-context{grid-template-columns:minmax(0,1fr)}
