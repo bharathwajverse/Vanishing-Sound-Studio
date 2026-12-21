@@ -929,3 +929,253 @@ html[data-theme] .journey #advance>span:last-child{align-self:center;translate:n
   mask-image:linear-gradient(180deg,#000 0%,#000 89%,transparent 100%);
  }
 }
+
+/* V7.2 premium spectrum exploration — a composed banner, not a recoloured
+   speaker or another dashboard. The physical wave and semantic lanes stay
+   independent of these editorial colours. */
+html[data-theme="mineral"]{
+ --banner-electric:#2537D8;--banner-violet:#6C43DE;--banner-cool:#A6DFFF;
+ --banner-warm:#FF7469;--banner-mint:#8FE4BB;--banner-paper:#EAF6FF;--banner-ink:#101A2F
+}
+html[data-theme="analog"]{
+ --banner-electric:#3436B9;--banner-violet:#7658D8;--banner-cool:#FFC6A5;
+ --banner-warm:#FF9B71;--banner-mint:#C2F970;--banner-paper:#FFF3EB;--banner-ink:#171823
+}
+html[data-theme="archive"]{
+ --banner-electric:#2845C5;--banner-violet:#7352DD;--banner-cool:#A6DFFF;
+ --banner-warm:#FFAA66;--banner-mint:#73FC96;--banner-paper:#EAF4FA;--banner-ink:#13243A
+}
+html[data-theme] .mast .mark{letter-spacing:-.12em}
+html[data-theme] .mast .mark span{color:var(--banner-warm)}
+html[data-theme] .mast nav a[aria-current]::after{
+ background:linear-gradient(90deg,var(--banner-warm) 0 33%,var(--banner-cool) 33% 66%,var(--banner-mint) 66%)
+}
+html[data-theme] .chapter-copy h1{font-family:var(--reading);font-weight:700;letter-spacing:-.06em}
+html[data-theme] .chapter-copy .eyebrow{font-family:var(--reading);font-weight:700;letter-spacing:.055em}
+html[data-theme] .journey #advance{
+ background:var(--banner-ink)!important;color:#fff!important;border:1px solid var(--banner-ink)!important;border-radius:5px;
+ box-shadow:none!important;padding:0 10px 0 15px
+}
+html[data-theme] .journey #advance span{color:#fff!important}
+html[data-theme] .journey #advance>span:last-child{
+ background:var(--banner-warm);color:var(--banner-ink)!important;border-radius:3px;width:30px;height:30px;min-width:30px
+}
+html[data-theme] .journey #advance .ui-icon{color:var(--banner-ink)!important}
+html[data-theme] .journey #advance:hover{background:#26365A!important;box-shadow:0 0 0 2px var(--banner-cool)!important}
+html[data-theme] .journey #advance:focus-visible{outline:3px solid var(--banner-cool)!important;outline-offset:3px}
+html[data-theme] .journey:not([data-phase="0"]) .console{
+ border-top:3px solid transparent;border-image:linear-gradient(90deg,var(--banner-electric) 0 34%,var(--banner-cool) 34% 55%,var(--banner-warm) 55% 76%,var(--banner-mint) 76%) 1;
+}
+html[data-theme] .journey .stage-index{
+ border-top-color:color-mix(in srgb,var(--banner-cool) 35%,var(--quiet-line));
+}
+html[data-theme] .paper .proof-index{
+ border-top:4px solid transparent;
+ border-image:linear-gradient(90deg,var(--banner-electric) 0 52%,var(--banner-warm) 52% 73%,var(--banner-cool) 73% 86%,var(--banner-mint) 86%) 1;
+ padding-top:14px;
+}
+@media(min-width:761px) and (min-height:541px){
+ html[data-theme] .journey[data-phase="0"] .stage::after{background:none!important}
+ html[data-theme] .journey[data-phase="0"] .chapter-copy{
+  left:43%;right:3.5%;width:53.5%;top:88px;
+  padding:18px 22px 20px;display:grid;isolation:isolate;overflow:hidden;
+  grid-template-columns:minmax(0,1fr) max-content 46px;
+  grid-template-areas:"eyebrow eyebrow eyebrow" "title title title" "story action play";
+  gap:9px 12px;align-items:center;box-sizing:border-box;
+ }
+ html[data-theme] .journey[data-phase="0"] .chapter-copy h1{
+  font-size:clamp(39px,4.1vw,61px);max-width:16ch;line-height:1.02;text-align:left;margin:0
+ }
+ html[data-theme] .journey[data-phase="0"] .chapter-copy>p:not(.eyebrow){
+  font-size:clamp(13px,1.05vw,15px);line-height:1.42;margin:0;max-width:44ch;
+ }
+ html[data-theme] .journey[data-phase="0"] .chapter-copy .eyebrow{margin:0;font-size:11px}
+ html[data-theme] .journey[data-phase="0"] #start-listen{border-color:var(--banner-ink)!important;background:var(--banner-ink)!important;color:#fff!important}
+ html[data-theme] .journey[data-phase="0"] .chapter-copy::before{
+  position:absolute;inset:0;content:"";z-index:-1;mask-image:none;pointer-events:none;
+ }
+ html[data-theme] .journey[data-phase="0"] .chapter-copy::after{
+  position:absolute;content:"";height:5px;left:0;right:0;bottom:0;pointer-events:none;
+  background:linear-gradient(90deg,var(--banner-electric) 0 38%,var(--banner-violet) 38% 55%,var(--banner-cool) 55% 75%,var(--banner-warm) 75% 88%,var(--banner-mint) 88%);
+ }
+ html[data-theme] .journey[data-travel="active"] .chapter-copy{
+  border-left:5px solid var(--banner-electric);padding-left:14px;
+ }
+ html[data-theme] .journey:not([data-phase="0"]):not([data-travel="active"]) .chapter-copy{
+  border-top:5px solid transparent;border-image:linear-gradient(90deg,var(--banner-electric) 0 42%,var(--banner-warm) 42% 70%,var(--banner-cool) 70% 87%,var(--banner-mint) 87%) 1;
+  padding-top:14px;
+ }
+}
+@media(min-width:761px) and (max-width:1100px) and (min-height:541px){
+ html[data-theme] .journey[data-phase="0"] .chapter-copy{
+  left:42%;right:3%;width:55%;top:82px;padding:13px 15px 15px;
+  grid-template-columns:max-content 46px 1fr;grid-template-areas:"eyebrow eyebrow eyebrow" "title title title" "story story story" "action play .";gap:5px 10px
+ }
+ html[data-theme] .journey[data-phase="0"] .chapter-copy h1{font-size:clamp(31px,3.5vw,41px);max-width:20ch;line-height:1.02;text-wrap:balance}
+ html[data-theme] .journey[data-phase="0"] .chapter-copy>p:not(.eyebrow){font-size:12px;line-height:1.38;max-width:56ch}
+}
+@media(max-width:760px) and (orientation:portrait) and (min-height:541px){
+ html[data-theme] .journey[data-phase="0"] .chapter-copy{
+  top:calc(var(--portrait-photo-top,58px) + var(--portrait-photo-height,56.28vw));
+  bottom:46px!important;left:0;right:0;width:100%;max-width:none;
+  box-sizing:border-box;padding:20px 5vw 20px;isolation:isolate;overflow-y:auto;
+  display:block;
+ }
+ html[data-theme] .journey[data-phase="0"] .chapter-copy::before{
+  position:absolute;inset:0;content:"";z-index:-1;mask-image:none;pointer-events:none;
+ }
+ html[data-theme] .journey[data-phase="0"] .chapter-copy::after{
+  position:absolute;content:"";height:7px;left:0;right:0;top:0;pointer-events:none;
+  background:linear-gradient(90deg,var(--banner-electric) 0 35%,var(--banner-violet) 35% 52%,var(--banner-cool) 52% 72%,var(--banner-warm) 72% 86%,var(--banner-mint) 86%);
+ }
+ html[data-theme] .journey[data-phase="0"] .chapter-copy h1{font-size:clamp(37px,11vw,54px);max-width:12ch;line-height:1.02;margin:0 0 14px}
+ html[data-theme] .journey[data-phase="0"] .chapter-copy>p:not(.eyebrow){font-size:14px;line-height:1.46;max-width:36ch;margin:0 0 18px}
+ html[data-theme] .journey[data-phase="0"] .chapter-copy .eyebrow{font-size:10px;line-height:1.2;margin:0 0 14px}
+ html[data-theme] .journey[data-phase="0"] #start-listen{background:var(--banner-ink)!important;color:#fff!important;border-color:var(--banner-ink)!important}
+ html[data-theme] .journey:not([data-phase="0"]) .chapter-copy .eyebrow{border-left:4px solid var(--banner-electric);padding-left:7px}
+ html[data-theme] .journey #advance>span:last-child{width:26px;height:26px;min-width:26px}
+}
+@media(max-width:360px) and (orientation:portrait) and (min-height:541px){
+ html[data-theme] .journey[data-phase="0"] .chapter-copy{padding:17px 5vw 11px}
+ html[data-theme] .journey[data-phase="0"] .chapter-copy h1{font-size:36px;margin-bottom:11px;max-width:13ch}
+ html[data-theme] .journey[data-phase="0"] .chapter-copy>p:not(.eyebrow){font-size:13px;line-height:1.35;margin-bottom:14px}
+}
+
+/* Signal Frame: saturated broadcast field with shaped chromatic edge. */
+html[data-theme] .journey[data-phase="0"] .chapter-copy{background:var(--banner-electric);color:white!important}
+html[data-theme] .journey[data-phase="0"] .chapter-copy::before{
+ background:
+ radial-gradient(ellipse at 100% 15%,var(--banner-warm) 0 10%,transparent 10.3%),
+ radial-gradient(ellipse at 99% 28%,var(--banner-mint) 0 14%,transparent 14.3%),
+ radial-gradient(ellipse at 97% 74%,var(--banner-cool) 0 17%,transparent 17.3%),
+ linear-gradient(130deg,var(--banner-electric) 0 65%,var(--banner-violet) 65% 88%,var(--banner-electric) 88%);
+}
+html[data-theme] .journey[data-phase="0"] .chapter-copy h1,
+html[data-theme] .journey[data-phase="0"] .chapter-copy>p:not(.eyebrow),
+html[data-theme] .journey[data-phase="0"] .chapter-copy .eyebrow{
+ color:#fff!important;text-shadow:none!important
+}
+html[data-theme] .journey[data-phase="0"] .chapter-copy .eyebrow span:first-child{color:#fff;border-color:#fff}
+@media(max-width:760px) and (orientation:portrait) and (min-height:541px){
+ html[data-theme] .journey[data-phase="0"] .chapter-copy::before{
+  background:
+   radial-gradient(ellipse at 97% 99%,var(--banner-warm) 0 10%,transparent 10.3%),
+   radial-gradient(ellipse at 98% 93%,var(--banner-mint) 0 13%,transparent 13.3%),
+   radial-gradient(ellipse at 95% 88%,var(--banner-cool) 0 18%,transparent 18.3%),
+   linear-gradient(151deg,var(--banner-electric) 0 73%,var(--banner-violet) 73% 96%,var(--banner-electric) 96%);
+ }
+}
+
+/* Continuous Broadcast Lab composition. The lead publishes a deterministic
+   --spectrum-progress from the same scroll timeline, 0 at the banner and 1
+   at the bench. Hardware remains in one right field. Photo and model share
+   viewport bounds; the camera itself remains component-owned. */
+html[data-theme] .journey{--spectrum-progress:0}
+@media(min-width:761px) and (min-height:541px){
+ html[data-theme] .journey .world .approved-hero-plate{
+  background:
+   radial-gradient(ellipse at 32% 52%,#403A34,transparent 66%),
+   linear-gradient(145deg,color-mix(in srgb,var(--room) 42%,#252423),var(--room));
+ }
+ html[data-theme] .journey .world .approved-hero-plate::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  opacity:calc(1 - var(--spectrum-progress,0));
+  background:
+   radial-gradient(ellipse 39% 60% at -10% 118%,
+    var(--banner-warm) 0 20%,var(--banner-mint) 20% 35%,var(--banner-cool) 35% 52%,var(--banner-violet) 52% 68%,transparent 68.3%),
+   radial-gradient(ellipse 79% 130% at 107% 50%,
+    var(--banner-warm) 0 20%,var(--banner-mint) 20% 34%,var(--banner-cool) 34% 51%,var(--banner-violet) 51% 68%,transparent 68.3%),
+   var(--banner-electric);
+ }
+ html[data-theme] .journey .world .approved-hero-plate:not([data-entry="true"]) > :is(svg,.real-model-box){
+  width:calc(65% + 2% * var(--spectrum-progress,0));
+  height:calc(100svh - 128px - var(--spectrum-progress,0)*(var(--console-height,170px) + 10px));
+  inset:calc(76px - 11px * var(--spectrum-progress,0)) calc(3% * (1 - var(--spectrum-progress,0))) auto auto;
+  aspect-ratio:auto;transform:none;
+ }
+ html[data-theme] .journey .stage::after{background:none!important}
+ html[data-theme] .journey .chapter-copy,
+ html[data-theme] .journey[data-phase="0"] .chapter-copy,
+ html[data-theme] .journey[data-travel="active"] .chapter-copy,
+ html[data-theme] .journey[data-phase="2"][data-listening-mode="mono"] .chapter-copy{
+  left:4.5%;right:auto;width:27.5%;max-width:none;top:clamp(125px,18svh,170px);bottom:auto!important;
+  display:block;text-align:left;padding:0;background:transparent;border:0;
+  transform:none;translate:none;overflow:visible;color:#fff!important;opacity:1!important;
+ }
+ html[data-theme] .journey .chapter-copy::before,html[data-theme] .journey .chapter-copy::after{display:none}
+ html[data-theme] .journey .chapter-copy .eyebrow,
+ html[data-theme] .journey[data-travel="active"] .chapter-copy .eyebrow,
+ html[data-theme] .journey[data-phase="0"] .chapter-copy .eyebrow{
+  color:var(--text)!important;font-size:11px;margin:0 0 19px;padding:0 0 10px;
+  border-bottom:1px solid #ffffff50;justify-content:flex-start;letter-spacing:.06em;text-shadow:none!important;
+ }
+ html[data-theme] .journey .chapter-copy .eyebrow span:first-child{color:var(--text);border-color:#ffffff65}
+ html[data-theme] .journey .chapter-copy h1,
+ html[data-theme] .journey[data-phase="0"] .chapter-copy h1,
+ html[data-theme] .journey[data-travel="active"] .chapter-copy h1,
+ html[data-theme] .journey[data-phase="2"][data-listening-mode="mono"] .chapter-copy h1{
+  font-size:clamp(39px,4.3vw,66px);max-width:10ch;line-height:1.025;
+  margin:0 0 21px;color:#fff!important;text-shadow:none!important;letter-spacing:-.055em;text-wrap:balance;
+ }
+ html[data-theme] .journey .chapter-copy h1 br{display:none}
+ html[data-theme] .journey .chapter-copy>p:not(.eyebrow),
+ html[data-theme] .journey[data-phase="0"] .chapter-copy>p:not(.eyebrow),
+ html[data-theme] .journey[data-travel="active"] .chapter-copy>p:not(.eyebrow){
+  color:#fff!important;font-size:15px;line-height:1.52;max-width:33ch;margin:0 0 22px;
+  text-align:left;text-shadow:none!important;
+ }
+ html[data-theme] .journey[data-phase="0"] #advance{display:inline-flex;width:auto}
+ html[data-theme] .journey[data-phase="0"] #start-listen{display:inline-flex;margin-left:8px}
+ html[data-theme] .journey .stage-index{
+  background:var(--banner-ink);padding:0 12px;left:4.5%;right:3%;
+ }
+}
+@media(min-width:761px) and (max-width:1100px) and (min-height:541px){
+ html[data-theme] .journey .chapter-copy,
+ html[data-theme] .journey[data-phase="0"] .chapter-copy,
+ html[data-theme] .journey[data-travel="active"] .chapter-copy{
+  width:29%;left:3.5%;top:clamp(100px,16svh,150px)
+ }
+ html[data-theme] .journey .chapter-copy h1,
+ html[data-theme] .journey[data-phase="0"] .chapter-copy h1,
+ html[data-theme] .journey[data-travel="active"] .chapter-copy h1{
+  font-size:clamp(30px,3.8vw,43px);max-width:10ch;margin-bottom:13px
+ }
+ html[data-theme] .journey .chapter-copy .eyebrow,
+ html[data-theme] .journey[data-phase="0"] .chapter-copy .eyebrow,
+ html[data-theme] .journey[data-travel="active"] .chapter-copy .eyebrow{font-size:10px;margin-bottom:14px}
+ html[data-theme] .journey .chapter-copy>p:not(.eyebrow),
+ html[data-theme] .journey[data-phase="0"] .chapter-copy>p:not(.eyebrow),
+ html[data-theme] .journey[data-travel="active"] .chapter-copy>p:not(.eyebrow){font-size:13px;line-height:1.4;margin-bottom:17px}
+ html[data-theme] .journey #advance{font-size:11px;max-width:100%;padding-inline:10px 6px}
+}
+@media(max-width:760px) and (orientation:portrait) and (min-height:541px){
+ html[data-theme] .journey[data-phase="0"] .chapter-copy{background:var(--studio-smoke-deep,#191A1C)}
+ html[data-theme] .journey[data-phase="0"] .chapter-copy::before{
+  opacity:calc(1 - var(--spectrum-progress,0));
+  background:
+   radial-gradient(ellipse 84% 74% at 113% 113%,var(--banner-warm) 0 16%,var(--banner-mint) 16% 28%,var(--banner-cool) 28% 40%,var(--banner-violet) 40% 53%,transparent 53.3%),
+   var(--banner-electric);
+ }
+ html[data-theme] .journey[data-phase="0"] .chapter-copy .eyebrow,
+ html[data-theme] .journey[data-phase="0"] .chapter-copy h1,
+ html[data-theme] .journey[data-phase="0"] .chapter-copy>p:not(.eyebrow){color:#fff!important}
+}
+
+/* Admission uses the lead's actual join progress to arrive at identical
+   viewport dimensions as the split hero. No second image or layout cut.
+   Portrait keeps the current camera-reserved full-width image throughout. */
+@media(min-width:761px) and (min-height:541px){
+ html[data-theme] .journey[data-spectrum-joining="true"] .world .approved-hero-plate[data-entry="true"] > :is(svg,.real-model-box){
+  width:calc(100% - 35% * var(--spectrum-join,0));
+  height:calc(100svh - 128px * var(--spectrum-join,0));
+  inset:calc(76px * var(--spectrum-join,0)) calc(3% * var(--spectrum-join,0)) auto auto;
+  aspect-ratio:auto;transform:none;
+ }
+}
+
+/* The small Ember kicker is not sufficiently contrasted on cobalt. Keep
+   the editorial label chalk-white; Ember remains a visible wavefront band. */
+html[data-theme="archive"] .journey[data-phase="0"] #chapter-kicker{
+ color:#fff!important;text-shadow:none!important;
+}

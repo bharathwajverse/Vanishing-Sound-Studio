@@ -1,6 +1,10 @@
 # The Vanishing Sound · Control Room
 An interactive audio experiment for Module 4, Linear Transformations and Rank–Nullity.
 
+## 7.2.0 — Private premium-spectrum dual scene candidate
+
+The owner requested both a genuinely modeled 3D direction and an exact approved-photo redesign, with multiple coordinated colors inside one premium banner. Three palette directions remain: `?theme=navy`, `?theme=ink`, `?theme=slate`. Add `&scene=3d` for actual modeled equipment, or `&scene=photo` (default) for exact approved photograph. Broadcast Relay introduction is default; `&intro=poster` is the compared alternate. Both use one native scroll timeline, same six recordings, exact scope and proof. The 3D bundle is lazily loaded only on explicit request; if startup/early scroll/context fails the approved-photo fallback is labeled. Genuine authored 3D geometry is not a photoreal measured reconstruction; rear-room crop is photographic dressing. No public release until owner approves.
+
 ## 7.1.0 - Private visual correction candidate
 
 The owner requested new visual development across all three V7 palettes. This branch preserves the exact V7 private review as rollback. The revised design follows an actual speaker macro into the same full approved studio, then travels to a substantially closer instrument. A single neutral satin signal leads from cone to scope; the three coloured lanes remain inside the screen. A more restrained gallery-style listening interface and a scope-inspired bridge carry the exact frozen L, R and Mono values into the existing proof, with no change to the underlying audio or mathematical engine. Same original six tracks, same three theme links, no public publication without explicit owner acceptance.

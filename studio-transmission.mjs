@@ -1,0 +1,72 @@
+/** World-space satin signal artwork: an original strip with a rotating cross section.
+ *  Geometry lives in the physical Three scene, with real depth testing. Audio
+ *  drivers use causal PCM energy (never synthetic sound). The illustration is
+ *  not measured acoustic pressure or an oscilloscope trace. */
+import {waveFeatures,featureCurve} from './wave-art-v7.mjs';
+const clamp=v=>Math.max(0,Math.min(1,Number(v)||0));
+const smooth=(a,b,x)=>{const p=clamp((x-a)/(b-a));return p*p*(3-2*p)};
+const TAU=2*Math.PI,STEPS=64,CROSS=12;
+export function transmissionState(progress,{reduced=false,admitting=false,admissionScrub=0}={}){
+ const p=clamp(progress),join=admitting?smooth(.40,.58,admissionScrub):1;
+ const reveal=smooth(.025,.22,p),split=smooth(.22,.38,p),opacity=join*smooth(.025,.055,p)*(1-smooth(.85,.96,p));
+ return {reveal,split,opacity,visible:!reduced&&reveal>.001&&opacity>.001};
+}
+export function transmissionSignal(clip,index=0,progress=0,mono=false){
+ if(!clip?.L?.length||clip?.R?.length!==clip.L.length||clip?.M?.length!==clip.L.length){return {sampled:false,phase:clamp(progress)*.9,gain:.72,lanes:[.72,.72,.72],features:null,index:null};}
+ const rate=clip.sampleRate||48000,k=Math.max(0,Math.floor((Number(index)||0)/1600)*1600);
+ const fs=['L','R','M'].map(c=>waveFeatures(clip[c],k,{sampleRate:rate,linear:!!clip.linear}));
+ const gains=fs.map(f=>Math.pow(clamp(f.rms/.20),.24)),selected=mono?2:gains[0]>=gains[1]?0:1;
+ return {sampled:true,phase:k/rate,gain:gains[selected],lanes:gains,features:fs[selected],index:k};
+}
+/** Unit-independent physical geometry. The external silk leaves with a fine
+ * neck, blooms only once clear of the cabinet, then narrows toward instrument.
+ * Signed cross-sectional orientation is true world Y/Z, not screen space. */
+export function transmissionPoint(source,input,u,across,signal,sheet=0){
+ u=clamp(u);if(u===0)return source.toArray();if(u===1)return input.toArray();
+ const gain=clamp(signal.gain),phase=signal.phase||0,t=clamp((u-.22)/.78);
+ const neck=Math.pow(Math.sin(Math.PI*u),1.22),free=smooth(.19,.46,u),body=free*Math.pow(Math.sin(Math.PI*t),.83);
+ const bass=signal.features?.bass??.5,bright=signal.features?.brightness??.24,attack=signal.features?.attack??0;
+ const f=featureCurve(signal.features,1-t),span=Math.max(.30,source.distanceTo(input)),scale=Math.min(1.15,span/.80);
+ const bend=TAU*((1.03+.12*bright)*t-.14-phase*.15),angle=Math.PI*(.13+1.90*t-.24*Math.sin(phase*.8));
+ const center=gain*body*f*scale*((.038+.012*bass)*Math.sin(bend)+.008*Math.sin(1.45*bend+.5));
+ const width=gain*f*scale*(.002*neck+(.044+.012*bass+.006*Math.max(0,attack))*body);
+ const fraction=[1,.71,.41][sheet]??1,o=across*fraction;
+ const depth=.25*Math.sin(Math.PI*u)+gain*body*.016*Math.sin(bend+.7);
+ const offsetY=width*(o*Math.cos(angle)+.12*(1-o*o)*Math.sin(angle+.6));
+ const offsetZ=width*(o*Math.sin(angle)*.88+.07*(1-o*o)*Math.cos(angle));
+ const skew=(sheet-1)*.0015*body*gain;
+ return [source.x+(input.x-source.x)*u,source.y+(input.y-source.y)*u+center+offsetY,source.z+(input.z-source.z)*u+depth+offsetZ+skew];
+}
+const vertex=`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
+const fragment=`varying vec2 vUv;uniform float opacity;uniform float reveal;uniform float sheet;uniform vec3 warm;uniform vec3 cool;
+void main(){float a=vUv.x,b=vUv.y;float entered=1.-smoothstep(reveal-.045,reveal+.005,a);float edge=smoothstep(0.,.20,b)*smoothstep(0.,.20,1.-b);float longitudinal=smoothstep(0.,.03,a)*smoothstep(0.,.03,1.-a);float fiber=.60+.40*cos((b-.5)*6.28318*2.);float sheen=.68+.32*pow(abs(cos((b-.48)*3.14159)),4.);vec3 pigment=mix(warm,cool,smoothstep(.48,1.,a));float intensity=(.20+.16*edge+.10*fiber)*sheen;gl_FragColor=vec4(pigment,opacity*entered*longitudinal*intensity*(1.-sheet*.15));}`;
+export function mountStudioTransmission(T,scene,{source,input,lanes=()=>[]}={}){
+ if(typeof source!=='function'||typeof input!=='function')throw new TypeError('Physical source and input getters are required');
+ const group=new T.Group();group.name='World-space satin transmission / qualitative artwork';scene.add(group);
+ const strips=[];const warm=new T.Color('#e1c4a7'),cool=new T.Color('#c0dce7');
+ for(let layer=0;layer<3;layer++){
+  const geom=new T.BufferGeometry(),vertices=new Float32Array((STEPS+1)*(CROSS+1)*3),uv=new Float32Array((STEPS+1)*(CROSS+1)*2),indices=[];
+  for(let i=0;i<=STEPS;i++)for(let j=0;j<=CROSS;j++){const id=i*(CROSS+1)+j;uv.set([i/STEPS,j/CROSS],id*2);if(i<STEPS&&j<CROSS){const b=id+CROSS+1;indices.push(id,b,id+1,id+1,b,b+1)}}
+  geom.setAttribute('position',new T.BufferAttribute(vertices,3).setUsage(T.DynamicDrawUsage));geom.setAttribute('uv',new T.BufferAttribute(uv,2));geom.setIndex(indices);
+  const mat=new T.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,uniforms:{opacity:{value:0},reveal:{value:0},sheet:{value:layer},warm:{value:warm},cool:{value:cool}},transparent:true,depthWrite:false,depthTest:true,side:T.DoubleSide});
+  const mesh=new T.Mesh(geom,mat);mesh.name='Satin fold '+layer;mesh.frustumCulled=false;mesh.renderOrder=10+layer;group.add(mesh);strips.push(mesh);
+ }
+ const spineGeom=new T.BufferGeometry();spineGeom.setAttribute('position',new T.BufferAttribute(new Float32Array((STEPS+1)*3),3).setUsage(T.DynamicDrawUsage));const spine=new T.Line(spineGeom,new T.LineBasicMaterial({color:'#e8cba8',transparent:true,opacity:0,depthWrite:false,depthTest:true}));spine.name='Single illustrative silk spine';spine.frustumCulled=false;spine.renderOrder=13;group.add(spine);
+ const stems=['#d99c79','#68c6e1','#a8d9bb'].map(color=>{const g=new T.BufferGeometry(),a=new Float32Array(19*3);g.setAttribute('position',new T.BufferAttribute(a,3).setUsage(T.DynamicDrawUsage));const m=new T.LineBasicMaterial({color,transparent:true,opacity:0,depthWrite:false,depthTest:true});const l=new T.Line(g,m);l.frustumCulled=false;l.renderOrder=13;group.add(l);return l;});
+ let lastKey='',state=transmissionState(0),sig=transmissionSignal(null),from=null,to=null,ends=[];
+ function update({progress=0,clip=null,index=0,mono=false,playing=false,reduced=false,admitting=false,admissionScrub=0}={}){
+  state=transmissionState(progress,{reduced,admitting,admissionScrub});sig=transmissionSignal(clip,index,progress,mono);from=source();to=input();ends=lanes()||[];
+  group.visible=state.visible;const key=[...from.toArray(),...to.toArray(),sig.sampled,sig.index,sig.phase,sig.gain,...sig.lanes].join('/');
+  const shapeChanged=key!==lastKey;if(shapeChanged){
+   for(let l=0;l<strips.length;l++){const a=strips[l].geometry.attributes.position;for(let i=0;i<=STEPS;i++)for(let j=0;j<=CROSS;j++){const p=transmissionPoint(from,to,i/STEPS,j/CROSS*2-1,sig,l);a.setXYZ(i*(CROSS+1)+j,...p)}a.needsUpdate=true;}
+   const a=spine.geometry.attributes.position;for(let i=0;i<=STEPS;i++)a.setXYZ(i,...transmissionPoint(from,to,i/STEPS,0,sig,1));a.needsUpdate=true;
+   lastKey=key;
+  }
+  spine.visible=state.visible&&sig.gain>1e-6;spine.material.opacity=state.opacity*(sig.sampled?sig.gain:.72)*.70;spine.geometry.setDrawRange(0,Math.max(2,Math.ceil(state.reveal*STEPS)+1));
+  for(const m of strips){m.visible=state.visible&&sig.gain>1e-6;m.material.uniforms.opacity.value=state.opacity*(sig.sampled?sig.gain:1);m.material.uniforms.reveal.value=state.reveal;}
+  // Tiny stems only in the instrument glass. Central R already starts at input.
+  stems.forEach((l,j)=>{const end=ends[j];if(!end||end.distanceTo(to)<.002){l.visible=false;return;}l.visible=state.visible&&state.split>.001&&sig.lanes[j]>1e-6;l.material.opacity=state.opacity*state.split*.75*sig.lanes[j];const a=l.geometry.attributes.position;for(let i=0;i<=18;i++){const t=i/18*state.split,v=to.clone().lerp(end,t);v.x+=.014*Math.sin(Math.PI*t);v.z+=.0015*Math.sin(Math.PI*t);a.setXYZ(i,v.x,v.y,v.z)}a.needsUpdate=true;});
+ }
+ update();return {update,inspect:()=>({state:{...state},signal:{...sig,lanes:[...sig.lanes]},source:from?.toArray(),input:to?.toArray(),lanes:ends.map(v=>v.toArray()),worldSpace:true,geometryVertices:strips.reduce((n,m)=>n+m.geometry.attributes.position.count,0),triangles:strips.reduce((n,m)=>n+m.geometry.index.count/3,0),visible:group.visible,externalVisible:strips.some(m=>m.visible)}),dispose(){for(const o of [...strips,...stems,spine]){o.geometry.dispose();o.material.dispose()}scene.remove(group)}};
+}
+export {mountStudioTransmission as createTransmissionRoute};

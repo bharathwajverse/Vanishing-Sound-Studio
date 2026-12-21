@@ -2,6 +2,7 @@ import {mountExperienceInteraction} from './experience-interaction.mjs';
 import {mountAdmission,createAdmissionGate} from './admission.js';
 import {pickHeldPair} from './held-pair.mjs';
 import {mountApprovedHero} from './hero-plate.mjs';
+import {mountSceneChoice} from './scene-choice.mjs';
 const $=id=>document.getElementById(id);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const openingGate=createAdmissionGate({timeoutStatus:'unavailable'});
@@ -11,11 +12,15 @@ const visual=$('visual'),skip=$('skip-intro'),status=$('world-status');
 let scrollFrame=0,monoTimer=0,chapterMotion=[],extent=1,originY=0,proofY=0,lastActive=-1;
 const emptyPhoto={ready:Promise.resolve(false),place(){},update(){},reset(){},refresh(){},setEntryProgress(){},inspect(){return {available:false};},dispose(){}};
 let photoStage=emptyPhoto;
-try{photoStage=mountApprovedHero({world:$('world'),visual,status})||emptyPhoto;}catch(e){console.warn('Approved studio art could not mount:',e);}
+const sceneRequested=new URLSearchParams(location.search).get('scene')==='3d'?'3d':'photo';
+try{photoStage=(sceneRequested==='3d'?mountSceneChoice({requested:sceneRequested,world:$('world'),visual,status,mountPhoto:mountApprovedHero,loadModel:()=>import('./real-model.bundle.js')}):mountApprovedHero({world:$('world'),visual,status}))||emptyPhoto;}catch(e){console.warn('Approved studio art could not mount:',e);}
+
 function reportPhoto(available){
  photoStatus=available?'photo':'unavailable';
- visual.dataset.renderer=available?'photo':'photo-unavailable';
- status.textContent=available?'SIGNAL STUDIO · ILLUSTRATIVE VISUALIZER':'APPROVED ART UNAVAILABLE · AUDIO AND MATH STILL WORK';
+ const scene=photoStage.inspect?.()?.scene;
+ visual.dataset.renderer=available?(scene==='model'?'webgl':'photo'):'photo-unavailable';
+ if(scene)visual.dataset.scene=scene;
+ status.textContent=available?(scene==='model'?'SIGNAL STUDIO / REAL-TIME 3D':scene==='photo-fallback'?'APPROVED PHOTO / 3D UNAVAILABLE':'SIGNAL STUDIO / ILLUSTRATIVE VISUALIZER'):'APPROVED ART UNAVAILABLE / AUDIO AND MATH STILL WORK';
  if(available)photoStage.refresh?.();
  openingGate.report(photoStatus);
  window.VanishAudio?.requestFrame?.();
@@ -39,8 +44,8 @@ function startPhotoEntry(){
 }
 window.OpeningClock?.subscribe?.(()=>{if(window.OpeningClock?.isPaused?.()){cancelAnimationFrame(entryFrame);entryFrame=0;}else queuePhotoEntry();});
 // The admission scroll timeline owns the same physical camera after the first native scroll.
-addEventListener('vanish-admission-scrub',e=>{const t=e.detail?.entryProgress;if(!Number.isFinite(t))return;cancelAnimationFrame(entryFrame);entryFrame=0;entryOrigin=null;photoStage.setEntryProgress?.(clamp(t));});
-function finishOpening(){cancelAnimationFrame(entryFrame);entryFrame=0;entryOrigin=null;photoStage.setEntryProgress?.(1);visual.dataset.opening='done';skip.hidden=true;}
+addEventListener('vanish-admission-scrub',e=>{const t=e.detail?.entryProgress;if(!Number.isFinite(t))return;cancelAnimationFrame(entryFrame);entryFrame=0;entryOrigin=null;const j=clamp(e.detail.scrollProgress??0);visual.dataset.spectrumJoining='true';visual.style.setProperty('--spectrum-join',(j*j*(3-2*j)).toFixed(4));photoStage.setEntryProgress?.(clamp(t));});
+function finishOpening(){cancelAnimationFrame(entryFrame);entryFrame=0;entryOrigin=null;visual.dataset.spectrumJoining='false';visual.style.setProperty('--spectrum-join','0');photoStage.setEntryProgress?.(1);visual.dataset.opening='done';skip.hidden=true;}
 skip.addEventListener('click',()=>{finishOpening();$('advance').focus({preventScroll:true});});
 reduce.addEventListener('change',()=>{if(reduce.matches){finishOpening();chapterMotion.forEach(a=>a.cancel());chapterMotion=[];}});
 
@@ -94,7 +99,7 @@ function place(p,scripted=false){
  progress=clamp(p); if(progress>.025&&visual.dataset.opening==='playing'&&!document.querySelector('.admission'))finishOpening();
  const smooth=(a,b)=>{const t=clamp((progress-a)/(b-a));return t*t*(3-2*t);};
  const move=smooth(.35,.53), dark=smooth(.19,.40);
- visual.style.setProperty('--move',move.toFixed(4));visual.style.setProperty('--dark',dark.toFixed(4));
+ visual.style.setProperty('--move',move.toFixed(4));visual.style.setProperty('--dark',dark.toFixed(4));visual.style.setProperty('--spectrum-progress',smooth(.08,.46).toFixed(4));
  const iris=0;visual.dataset.iris='idle';visual.style.setProperty('--iris','0');visual.dataset.travel=(!reduce.matches&&progress>.29&&progress<.50)?'active':'idle';
  visual.style.setProperty('--iris-size',(iris*120).toFixed(1)+'vmax');
  $('meter').style.width=(progress*100)+'%';setChapter(progress);
@@ -206,7 +211,7 @@ function syncState(c,i,m,p,kind){
  const heroPlay=$('start-listen');if(heroPlay.dataset.playing!==String(p)){heroPlay.innerHTML=p?'Pause recording <span aria-hidden="true">Ⅱ</span>':'Play recording <span aria-hidden="true">▷</span>';heroPlay.dataset.playing=String(p);}
  if(current>=0&&(changed||changedKind||changedMode||changedPlaying||changedComparison||changedPrepared)){renderChapter();if(current>0&&(changed||changedKind||changedMode||changedComparison||changedPrepared))animateChapter(m?1:-1);}
 }
-window.VanishRoom={inspect:()=>({...photoStage.inspect?.(),status:photoStatus,renderer:'photo',progress,playing,mono:!!mono}),state:syncState,update(c,i,m,p){
+window.VanishRoom={openingAnchors:rect=>photoStage.openingAnchors?.(rect)||null,inspect:()=>({...photoStage.inspect?.(),status:photoStatus,renderer:photoStage.inspect?.()?.renderer||'photo',progress,playing,mono:!!mono}),state:syncState,update(c,i,m,p){
  // The existing actual audio clock drives the single photo-screen renderer.
  // Returning false keeps studio.js as the sole playback RAF owner.
  if(clip!==c||mono!==m||playing!==p)syncState(c,i,m,p,$('preset').value);

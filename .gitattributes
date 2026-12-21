@@ -20,6 +20,8 @@
 /press-entry.js text eol=lf
 /press.bundle.js text eol=lf
 /publish.cjs text eol=lf
+/real-model.css text eol=lf
+/real-model.bundle.js text eol=lf
 /release-manifest.json text eol=lf
 /release.css text eol=lf
 /scene-motion.css text eol=lf
@@ -29,3 +31,4 @@
 *.mp3 binary
 *.png binary
 *.ttf binary
+*.jpg binary

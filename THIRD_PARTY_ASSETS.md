@@ -17,3 +17,11 @@
 - The six owner-supplied recordings are preserved byte-for-byte, in the approved order and authorized scope; no new audio files, licensed contracts, keys or proof documents are included. release-manifest.json records their exact full hashes.
 - Prepared same-recording examples derive authorized source samples mathematically. Opposite and identical pairs are exact; low-pass bass is explicitly an approximation, not a separated commercial bass stem.
 - All new wave geometry, cursor and shader code is original. Reference websites informed pacing and composition only, no copied characters or proprietary models/textures.
+
+
+## V7.2 modeled-studio direction — active asset credits
+- Genuine original authored Three.js meshes: speaker cabinet, round recessed driver, tweeter grille, instrument housing/glass/controls/ports, studio desk and physical wave. Three.js 0.184.0 MIT; original notice retained. No manufacturer CAD geometry.
+- Reused local CC0 Poly Haven walnut veneer 02 (wood-albedo/normal/roughness) and denim fabric 05 (cloth-albedo/normal); see https://polyhaven.com/license. Existing verified baseline source; cloth roughness reference not in runtime.
+- Original procedural woven flax map `flax-woven.jpg`; photo-derived texture trial `flax-reference.jpg` rejected, archived source only.
+- `approved-background-study.jpg` is a crop x638–1672 y0–421 of the owner-approved original studio artwork; only rear room dressing, foreground objects and tabletop actually modeled. No complete photoreal 3D reconstruction claimed.
+- Six original MP3s, exact approved main photo, fonts and audio/math unchanged. Both scene modes use the same actual 960 aligned PCM screen and exact mathematical proof; no other sound.

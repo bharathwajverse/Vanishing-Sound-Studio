@@ -1,5 +1,5 @@
 import {fractureOrigin,mountAdmissionFracture} from './admission-fracture.mjs';
-import {mountCinematicWebGL,projectedOpeningAnchors,cinematicProfile} from './cinematic-webgl.mjs';
+import {mountCinematicWebGL,activeOpeningAnchors,cinematicProfile} from './cinematic-webgl.mjs';
 const svgNS='http://www.w3.org/2000/svg';
 export function admissionPaths(clip,index=0){
  const n=clip?.L?.length;
@@ -70,10 +70,10 @@ export function mountAdmission({clip,root,onDone=()=>{},onCueEnter,onStart=()=>{
  const media=matchMedia('(prefers-reduced-motion: reduce)');
  if(!paths||media.matches||(!force&&(location.hash||window.__skipColdOpening))){onDone();return ()=>{};}
  const overlay=document.createElement('section');
- overlay.className='admission';overlay.dataset.preparing='true';
+ overlay.className='admission';overlay.dataset.preparing='true';overlay.dataset.introStyle=new URLSearchParams(location.search).get('intro')==='poster'?'poster':'broadcast';
  overlay.setAttribute('aria-label','Opening sequence');overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
- overlay.innerHTML='<div class="admission__panel"><div class="admission__preparation" role="status" aria-live="polite"><span>01 / STUDIO STUDY</span><strong>Tuning the<br>listening room.</strong><small>Preparing the studio image and listening interface. Audio is off until you choose it.</small></div><div class="admission__compatibility" role="status">STUDIO IMAGE UNAVAILABLE · AUDIO EXPERIMENT STILL WORKS</div><div class="admission__curtain" aria-hidden="true"></div><div class="admission__exposure" aria-hidden="true"><i></i><i></i></div><div class="admission__shutter" aria-hidden="true"></div><div class="admission__register"><span class="admission__identity"><b>VS</b> THE VANISHING SOUND</span><span>01 / THE LISTENING EXPERIMENT</span></div><div class="admission__figure"><svg viewBox="0 0 720 212" aria-hidden="true"><defs><linearGradient id="admissionRouteGradient" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#efdbc1"/><stop offset=".25" stop-color="#eab78d"/><stop offset=".51" stop-color="#dec1a2"/><stop offset=".76" stop-color="#d6cbbc"/><stop offset="1" stop-color="#c2deeb"/></linearGradient></defs><g class="admission__signal"></g></svg><div class="admission__legend" aria-hidden="true"><span>STYLIZED SIGNAL STUDY</span><span>REAL AUDIO IN STUDIO</span></div></div><div class="admission__beats" aria-hidden="true"><span><b>01</b> At the source.</span><span><b>02</b> A wave takes form.</span><span class="admission__result"></span></div><p class="admission__title" aria-hidden="true"><span class="admission__line"><span><b>THE</b> <b>VANISHING</b></span></span><span class="admission__line"><em>SOUND.</em></span><span class="admission__question">Can two sounds make silence?</span></p><div class="admission__timeline" aria-hidden="true"><span></span></div><div class="admission__scroll-hint" aria-hidden="true"><span></span>Scroll to enter</div><div class="admission__actions"><button type="button" class="admission__cue" hidden aria-label="Enter studio and play selected recording">Enter with music</button><button type="button" class="admission__skip">Skip opening</button></div><span class="admission__paper" aria-hidden="true"></span></div>';
- overlay.querySelector('.admission__result').textContent='03 / Follow the signal.';
+ overlay.innerHTML='<div class="admission__panel"><div class="admission__preparation" role="status" aria-live="polite"><span>01 / STUDIO STUDY</span><strong>Tuning the<br>listening room.</strong><div class="preparation-spectrum" aria-hidden="true"><div class="preparation-spectrum__rail"><span>STUDIO / 004</span><span>ILLUSTRATIVE SIGNAL</span></div><svg viewBox="0 0 320 115" focusable="false"><path d="M6 57C34 57 43 19 72 19S115 95 144 95 187 19 216 19 259 57 314 57"/><path d="M6 57C38 57 51 34 80 34S122 80 152 80 192 34 224 34 275 57 314 57"/><path d="M6 57C40 57 55 43 90 43S126 71 161 71 197 43 240 43 280 57 314 57"/></svg><div class="preparation-spectrum__bands"><i></i><i></i><i></i><i></i><i></i></div></div><small>'+ (new URLSearchParams(location.search).get('scene')==='3d'?'Preparing real-time geometry and material lighting.':'Preparing the approved studio photograph.') +' Audio is off until you choose it.</small></div><div class="admission__compatibility" role="status">STUDIO IMAGE UNAVAILABLE · AUDIO EXPERIMENT STILL WORKS</div><div class="admission__curtain" aria-hidden="true"></div><div class="admission__exposure" aria-hidden="true"><i></i><i></i></div><div class="admission__shutter" aria-hidden="true"></div><div class="admission__register"><span class="admission__identity"><b>VS</b> STUDIO / 004</span><span>THE LISTENING EXPERIMENT <i></i></span></div><div class="admission__figure"><svg viewBox="0 0 720 212" aria-hidden="true"><defs><linearGradient id="admissionRouteGradient" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#efdbc1"/><stop offset=".25" stop-color="#eab78d"/><stop offset=".51" stop-color="#dec1a2"/><stop offset=".76" stop-color="#d6cbbc"/><stop offset="1" stop-color="#c2deeb"/></linearGradient></defs><g class="admission__signal"></g></svg><div class="admission__legend" aria-hidden="true"><span>STYLIZED SIGNAL STUDY</span><span>REAL AUDIO IN STUDIO</span></div></div><svg class="admission__relay-focus" aria-hidden="true" viewBox="0 0 1 1"><g class="admission__relay-ring"><circle class="relay-ring__guide" r="1"/><circle class="relay-ring__arc relay-ring__arc--a" r="1" pathLength="360"/><circle class="relay-ring__arc relay-ring__arc--b" r="1" pathLength="360"/><circle class="relay-ring__arc relay-ring__arc--c" r="1" pathLength="360"/><circle class="relay-ring__center" r=".05"/></g></svg><div class="admission__banner" aria-hidden="true"><div class="admission__banner-rail"><span><i></i> SOUND STUDY</span><span>01—03 / SIGNAL RELAY</span></div><div class="admission__beats"><span class="admission__act admission__act--source"><b>01 / THE SOURCE</b><strong>LISTEN.</strong><small>One real speaker. One original signal.</small></span><span class="admission__act admission__act--route"><b>02 / THE PATH</b><strong>FOLLOW.</strong><small>From the cone to the waveform monitor.</small></span><span class="admission__result"></span></div><p class="admission__title"><span class="admission__line"><span><b>THE</b> <b>VANISHING</b></span></span><span class="admission__line"><em>SOUND.</em></span><span class="admission__question">Can two sounds make silence?</span></p><div class="admission__banner-emblem"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M0 0H100V100H0Z" fill="var(--relay-cobalt)"/><path d="M0 0H100L0 100Z" fill="var(--relay-violet)"/><path d="M11 0H35L100 65V89Z" fill="var(--relay-ice)"/><path d="M0 48V25L75 100H52Z" fill="var(--relay-mint)"/><path d="M67 0H100V33Z" fill="var(--relay-coral)"/><circle cx="50" cy="50" r="23" fill="none" stroke="var(--relay-paper)" stroke-width="2.2"/><circle cx="50" cy="50" r="3.2" fill="var(--relay-paper)"/></svg><small>FORM / 01</small></div><div class="admission__banner-bands"><i></i><i></i><i></i><i></i><i></i></div></div><div class="admission__timeline" aria-hidden="true"><span></span></div><div class="admission__scroll-hint" aria-hidden="true"><span></span>Scroll to enter</div><div class="admission__actions"><button type="button" class="admission__cue" hidden aria-label="Enter studio and play selected recording">Enter with music</button><button type="button" class="admission__skip">Skip opening</button></div><span class="admission__paper" aria-hidden="true"></span></div>';
+ overlay.querySelector('.admission__result').textContent='03 / WHAT REMAINS?';
  const loadingArt=document.getElementById('boot-ribbons');
  if(loadingArt){const copy=loadingArt.cloneNode(true);copy.removeAttribute('id');overlay.querySelector('.admission__preparation').append(copy);}
  const g=overlay.querySelector('.admission__signal');
@@ -93,7 +93,7 @@ export function mountAdmission({clip,root,onDone=()=>{},onCueEnter,onStart=()=>{
  drawRibbon(null,'admission__ribbon--single');
  drawRibbon('trunk','admission__ribbon--trunk');
  for(let ch=0;ch<3;ch++)drawRibbon(ch,'admission__ribbon--branch admission__ribbon--branch-'+ch);
- const fallbackSVG=overlay.querySelector('.admission__figure svg'),fallbackSingle=g.querySelector('.admission__ribbon--single');
+ const fallbackSVG=overlay.querySelector('.admission__figure svg'),fallbackSingle=g.querySelector('.admission__ribbon--single'),focusSVG=overlay.querySelector('.admission__relay-focus'),focusRing=focusSVG.querySelector('.admission__relay-ring');
  const fallbackDefs=fallbackSVG.querySelector('defs');
  const revealMask=document.createElementNS(svgNS,'clipPath');revealMask.id='admission-registered-reveal';
  const revealRect=document.createElementNS(svgNS,'rect');revealRect.setAttribute('x','41');revealRect.setAttribute('y','-100');revealRect.setAttribute('width','0');revealRect.setAttribute('height','500');revealMask.append(revealRect);fallbackDefs.append(revealMask);
@@ -108,18 +108,34 @@ export function mountAdmission({clip,root,onDone=()=>{},onCueEnter,onStart=()=>{
  };
  function drawRegistered(now){
   registeredFrame=0;if(registeredDisposed)return;
-  if(overlay.dataset.cinematicWebgl==='ready')return;
-  const rect=overlay.getBoundingClientRect(),stage=document.querySelector('.approved-hero-plate svg'),a=projectedOpeningAnchors(stage?.getScreenCTM?.(),rect);
+  const rect=overlay.getBoundingClientRect(),stage=document.querySelector('.approved-hero-plate svg'),a=activeOpeningAnchors(stage?.getScreenCTM?.(),rect);
   if(!a||!rect.width||!rect.height)return;
   const xy=([x,y])=>[(x+1)*rect.width/2,(1-y)*rect.height/2];
   const [sx,sy]=xy(a.source),[dx,dy]=xy(a.destination),span=Math.hypot(dx-sx,dy-sy),angle=Math.atan2(dy-sy,dx-sx)*180/Math.PI;
-  fallbackSVG.setAttribute('viewBox',`0 0 ${rect.width} ${rect.height}`);
-  g.setAttribute('transform',`translate(${sx} ${sy}) rotate(${angle}) scale(${span/636}) translate(-42 -106)`);
+
   const prog=registeredScrub===null?Math.min(.78,Math.max(0,(clockTime(now)-registeredOrigin)/4080)):registeredScrubBase+(1-registeredScrubBase)*registeredScrub;
   registeredLastProgress=prog;
+  const smooth=(x)=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+  const carry=smooth((prog-.14)/.30),settle=smooth((prog-.44)/.15);
+  // Ring is a photographic focus guide, not a measured trace. It starts on
+  // the real dust cap and follows the actual projected source-to-screen route.
+  const cx=sx+(dx-sx)*carry,cy=sy+(dy-sy)*carry;
+  const radius=(Math.min(72,Math.max(25,span*.11))*(1-carry)+9*carry)*(1-.25*settle);
+  focusSVG.setAttribute('viewBox',`0 0 ${rect.width} ${rect.height}`);
+  focusRing.setAttribute('transform',`translate(${cx} ${cy}) rotate(${prog*212}) scale(${radius})`);
+  focusRing.style.opacity=String(smooth(prog/.07)*(1-smooth((prog-.47)/.16))*(registeredScrub===null?1:Math.max(0,1-registeredScrub*1.8)));
+  if(rect.width<=760&&rect.height>rect.width){
+   const bottom=stage?.getBoundingClientRect?.().bottom;
+   if(Number.isFinite(bottom))overlay.style.setProperty('--opening-photo-bottom',Math.min(rect.height*.61,Math.max(135,bottom-rect.top))+'px');
+  }
+  if(overlay.dataset.cinematicWebgl!=='ready'){
+  fallbackSVG.setAttribute('viewBox',`0 0 ${rect.width} ${rect.height}`);
+  g.setAttribute('transform',`translate(${sx} ${sy}) rotate(${angle}) scale(${span/636}) translate(-42 -106)`);
+
   revealRect.setAttribute('width',String(637*(.012+.988*cinematicProfile(prog).reveal)));
   fallbackSingle.style.opacity=String(cinematicProfile(prog).fade*(registeredScrub===null?1:Math.max(0,Math.min(1,1-(registeredScrub-.32)/.26))));
   overlay.dataset.registeredRibbon='ready';
+  }
   if(registeredScrub===null&&prog<.78)rf();
  }
  const observeWebgl=new MutationObserver(()=>{if(overlay.dataset.cinematicWebgl!=='ready')rf()});
@@ -175,7 +191,7 @@ export function mountAdmission({clip,root,onDone=()=>{},onCueEnter,onStart=()=>{
   timeout?.dispose();timeout=null;button?.remove();
  }
  function cancelGPU(){if(gpuFirst)cancelAnimationFrame(gpuFirst);if(gpuSecond)cancelAnimationFrame(gpuSecond);if(gpuIdle)window.cancelIdleCallback?.(gpuIdle);if(gpuTimer)clearTimeout(gpuTimer);gpuFirst=gpuSecond=gpuIdle=gpuTimer=0;}
- function setEntryScrub(p){window.dispatchEvent(new CustomEvent('vanish-admission-scrub',{detail:{entryProgress:entryAtScroll+(1-entryAtScroll)*p}}));}
+ function setEntryScrub(p){window.dispatchEvent(new CustomEvent('vanish-admission-scrub',{detail:{entryProgress:entryAtScroll+(1-entryAtScroll)*p,scrollProgress:p}}));}
  // Native scroll position is the scrub clock. No wheel interception, no scrollTo.
  const onNativeScroll=()=>{
   if(ended||shattering)return;

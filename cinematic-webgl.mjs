@@ -8,6 +8,10 @@ export function projectedOpeningAnchors(matrix,rect){
  const project=([x,y])=>[(matrix.a*x+matrix.c*y+matrix.e-rect.left)/rect.width*2-1,1-(matrix.b*x+matrix.d*y+matrix.f-rect.top)/rect.height*2];
  return {source:project(ROUTE_ANCHORS.speaker),destination:project(ROUTE_ANCHORS.monitor)};
 }
+export function activeOpeningAnchors(matrix,rect){
+ const a=globalThis.VanishRoom?.openingAnchors?.(rect);
+ return a&&[a.source,a.destination].every(v=>Array.isArray(v)&&v.length===2&&v.every(Number.isFinite))?a:projectedOpeningAnchors(matrix,rect);
+}
 export function cinematicMesh(length=180,width=24){const vertices=[],indices=[];for(let i=0;i<=length;i++)for(let j=0;j<=width;j++)vertices.push(i/length,j/width*2-1);for(let i=0;i<length;i++)for(let j=0;j<width;j++){const a=i*(width+1)+j,b=a+width+1;indices.push(a,b,a+1,b,b+1,a+1);}return {vertices:new Float32Array(vertices),indices:new Uint16Array(indices)};}
 export function mountCinematicWebGL({overlay,reduced=false,clockOrigin=null}={}){
  const fallback={setProgress(){},setScrollProgress(){},setPointer(){},impulse(){},setActive(){},dispose(){},inspect:()=>({renderer:'compatible',frames:0,active:false})};
@@ -37,7 +41,7 @@ export function mountCinematicWebGL({overlay,reduced=false,clockOrigin=null}={})
   px+=(tx-px)*Math.min(1,dt*6);py+=(ty-py)*Math.min(1,dt*6);pulse*=Math.exp(-dt*2.7);
   if(!manual)progress=Math.min(.78,time/4.08);
   const b=canvas.getBoundingClientRect(),dpr=Math.min(1.25,window.devicePixelRatio||1,Math.sqrt(1100000/Math.max(1,b.width*b.height))),w=Math.max(1,Math.round(b.width*dpr)),h=Math.max(1,Math.round(b.height*dpr));
-  const stage=document.querySelector('.approved-hero-plate svg'),mapped=anchors=projectedOpeningAnchors(stage?.getScreenCTM?.(),b);
+  const stage=document.querySelector('.approved-hero-plate svg'),mapped=anchors=activeOpeningAnchors(stage?.getScreenCTM?.(),b);
   if(!mapped){canvas.style.visibility='hidden';delete overlay.dataset.cinematicWebgl;return;}
   const f=cinematicProfile(progress);inFlight=true;
   worker.postMessage({kind:'frame',sequence:++sequence,w,h,anchors:mapped,time,phase:progress,reveal:.02+.98*f.reveal,fade:f.fade*(scrub===null?1:clamp(1-(scrub-.32)/.26)),grow:.12+.88*Math.min(1,Math.max(0,(progress-.08)/.34)),pointer:[px,py],impact:[ix,iy],pulse});
