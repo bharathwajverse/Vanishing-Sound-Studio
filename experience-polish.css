@@ -550,3 +550,70 @@ html[data-theme] .paper .proof-controls input:focus-visible{outline-offset:3px}
   width:46%;height:calc((100svh - 85px)*.47);inset:52px auto auto 0;aspect-ratio:auto;
  }
 }
+
+/* Final review correction: during the physical wave journey, use the same
+   negative-space register as the opening. No dark card or text over the cone.
+   The normal settled chapter returns to the left rail after the travel flag. */
+@media(min-width:761px) and (min-height:541px){
+ html[data-theme] .journey[data-travel="active"] .chapter-copy{
+  display:grid;left:44%;right:5%;top:82px;bottom:auto!important;
+  width:51%;max-width:none;transform:none;translate:none;
+  grid-template-columns:minmax(0,1fr) max-content;
+  grid-template-areas:"eyebrow eyebrow" "title title" "story action";
+  column-gap:14px;row-gap:5px;padding:0;background:transparent;border-radius:0;
+  text-align:left;align-items:center;
+ }
+ html[data-theme] .journey[data-travel="active"] .chapter-copy .eyebrow{
+  grid-area:eyebrow;margin:0;padding:0;border:0;font-size:11px;justify-content:flex-start;
+ }
+ html[data-theme] .journey[data-travel="active"] .chapter-copy h1{
+  grid-area:title;font-size:clamp(31px,3.4vw,50px);line-height:.93;
+  letter-spacing:-.02em;margin:0;max-width:none;text-wrap:balance;
+ }
+ html[data-theme] .journey[data-travel="active"] .chapter-copy h1 br{display:none}
+ html[data-theme] .journey[data-travel="active"] .chapter-copy>p:not(.eyebrow){
+  grid-area:story;font-size:clamp(12px,1vw,14px);line-height:1.28;
+  margin:0;max-width:54ch;text-align:left;
+ }
+ html[data-theme] .journey[data-travel="active"] .chapter-copy .hero-action{
+  grid-area:action;justify-self:end;min-height:44px;max-width:200px;
+  white-space:normal;text-align:left;line-height:1.18;gap:9px;padding-inline:10px;
+ }
+}
+@media(min-width:761px) and (max-width:1100px) and (min-height:541px){
+ html[data-theme] .journey[data-travel="active"] .chapter-copy{
+  left:43%;right:4%;width:53%;top:78px;column-gap:9px;row-gap:4px;
+ }
+ html[data-theme] .journey[data-travel="active"] .chapter-copy h1{font-size:clamp(29px,3.6vw,38px)}
+ html[data-theme] .journey[data-travel="active"] .chapter-copy .hero-action{font-size:11px;max-width:150px}
+}
+
+/* The guided Compare → Prepare → Mono labels change without moving the
+   target under the pointer. Retain visible colour/focus feedback; do not
+   magnetize, scale, or translate this essential action. */
+html[data-theme] .journey #advance{
+ transform:none!important;translate:none!important;scale:none!important;
+ transition:background-color .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease!important;
+}
+html[data-theme] .journey #advance>span:first-child{min-width:0;white-space:normal;line-height:1.18}
+@media(min-width:761px) and (min-height:541px){
+ html[data-theme] .journey:not([data-phase="0"]) #advance{
+  width:clamp(185px,15vw,210px);min-width:185px;max-width:100%;height:52px;min-height:52px;
+  justify-content:space-between;text-align:left
+ }
+ html[data-theme] .journey[data-travel="active"] #advance{justify-self:end}
+}
+@media(min-width:761px) and (max-width:1100px) and (min-height:541px){
+ html[data-theme] .journey[data-travel="active"] #advance{
+  width:155px;min-width:155px;max-width:155px;height:52px;min-height:52px
+ }
+}
+@media(max-width:760px) and (min-height:541px){
+ html[data-theme] .journey:not([data-phase="0"]) #advance{
+  width:min(210px,100%);min-width:0;max-width:100%;height:44px;min-height:44px;
+  justify-content:space-between;text-align:left
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-theme] .journey #advance{transition:none!important}
+}

@@ -1,0 +1,29 @@
+# V7: deterministic static runtime bytes on Windows, Git archive and Vercel.
+/THIRD_PARTY_THREE_LICENSE.txt text eol=lf
+/admission.css text eol=lf
+/assets/fonts/OFL-Barlow.txt text eol=lf
+/assets/fonts/OFL-Space-Grotesk.txt text eol=lf
+/bench.css text eol=lf
+/cinematic-webgl.css text eol=lf
+/core.js text eol=lf
+/editorial.css text eol=lf
+/entry-refinement.css text eol=lf
+/experience-interaction.css text eol=lf
+/experience-polish.css text eol=lf
+/hero-plate.css text eol=lf
+/index.html text eol=lf
+/math-pair.js text eol=lf
+/package-lock.json text eol=lf
+/package.json text eol=lf
+/press-entry.js text eol=lf
+/press.bundle.js text eol=lf
+/publish.cjs text eol=lf
+/release-manifest.json text eol=lf
+/release.css text eol=lf
+/scene-motion.css text eol=lf
+/studio.js text eol=lf
+/theme.css text eol=lf
+/transport.js text eol=lf
+*.mp3 binary
+*.png binary
+*.ttf binary

@@ -93,7 +93,7 @@ function place(p,scripted=false){
  const smooth=(a,b)=>{const t=clamp((progress-a)/(b-a));return t*t*(3-2*t);};
  const move=smooth(.35,.53), dark=smooth(.19,.40);
  visual.style.setProperty('--move',move.toFixed(4));visual.style.setProperty('--dark',dark.toFixed(4));
- const iris=0;visual.dataset.iris='idle';visual.style.setProperty('--iris','0');visual.dataset.travel=(!reduce.matches&&progress>.29&&progress<.42)?'active':'idle';
+ const iris=0;visual.dataset.iris='idle';visual.style.setProperty('--iris','0');visual.dataset.travel=(!reduce.matches&&progress>.29&&progress<.50)?'active':'idle';
  visual.style.setProperty('--iris-size',(iris*120).toFixed(1)+'vmax');
  $('meter').style.width=(progress*100)+'%';setChapter(progress);
  photoStage.place(progress);
