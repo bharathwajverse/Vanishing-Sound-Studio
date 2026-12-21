@@ -20,10 +20,10 @@ html[data-theme] .paper .proof-carry .proof-carry__track>div:nth-of-type(3){colo
 html[data-theme] .paper .proof-carry .proof-carry__track small,html[data-theme] .paper .proof-carry__note{color:#c9d1c6;font-size:12px;letter-spacing:.02em}
 html[data-theme] .paper .proof-carry__track i{color:#829784}
 @media(prefers-reduced-motion:no-preference){
- .proof-carry[data-bridge-revealed="true"] .proof-bridge-wire{stroke-dasharray:1;animation:proof-wire-reveal 660ms cubic-bezier(.18,.68,.22,1) both}
+ .proof-carry[data-bridge-revealed="true"] .proof-bridge-wire{animation:proof-wire-reveal 660ms cubic-bezier(.18,.68,.22,1) backwards}
  .proof-carry[data-bridge-revealed="true"] .proof-wire-m{animation-delay:140ms;animation-duration:520ms}
 }
-@keyframes proof-wire-reveal{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes proof-wire-reveal{0%{stroke-dasharray:1;stroke-dashoffset:1}99%{stroke-dasharray:1;stroke-dashoffset:0}100%{stroke-dasharray:none;stroke-dashoffset:0}}
 @media(max-width:600px){
  .proof-bridge-caption{font-size:9px;letter-spacing:.03em}
  .proof-signal-bridge{min-height:66px}

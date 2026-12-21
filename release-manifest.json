@@ -156,8 +156,8 @@
     },
     {
       "path": "proof-bridge.css",
-      "bytes": 3237,
-      "sha256": "856ae8167aefb75aa2e63d5be76123281a1e4fd03a58cf653f59fa0235aa885d"
+      "bytes": 3307,
+      "sha256": "f77fc15f849f8221febd8a750b8847d459a027397300721a552b93050e8ac2f4"
     },
     {
       "path": "cinematic-worker.js",
