@@ -136,7 +136,7 @@ const cue=createEntryCue({canPlay:()=>!playing&&!mono&&!reduce.matches&&document
 for(const id of ['play','start-listen','mono'])$(id).addEventListener('click',cue.cancel,{capture:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cue.cancel()});reduce.addEventListener('change',()=>{if(reduce.matches)cue.cancel()});
 let heldPair=null,presetKind='opposite';
-const presetNames={opposite:'Opposite channels',layered:'Bass + melody',same:'Identical channels'};
+const presetNames={opposite:'Paper Lanterns / Opposite channels',layered:'Under Current / Bass + melody',same:'Golden Hour Circuit / Identical channels'};
 const examples={opposite:[.6,-.6],layered:[.5,-.1],same:[.6,.6]};
 const fmtSample=v=>(Math.abs(v)<.0005?0:v).toFixed(3);
 function showPair(pair){
@@ -211,7 +211,7 @@ function admit(force=false){
  photoStage.setEntryProgress?.(0);
  const done=()=>{cue.cancel();finishOpening();document.documentElement.removeAttribute('data-admission');};
  document.documentElement.dataset.admission='active';
- try{mountAdmission({clip:Vanish.clip('opposite'),root:document.querySelector('main'),onDone:done,onCueEnter:e=>cue.play(e),force,
+ try{mountAdmission({clip:window.VanishMusic?.getOriginalClip('opposite')??Vanish.clip('opposite'),root:document.querySelector('main'),onDone:done,onCueEnter:e=>cue.play(e),force,
  waitForReady:begin=>openingGate.wait(begin,()=>reportPhoto(false)),
  onStart:mode=>{if(mode==='photo'&&!reduce.matches)startPhotoEntry();}
  });}catch(e){console.warn('Optional opening unavailable',e);done();}

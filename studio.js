@@ -2,9 +2,9 @@
 const $=id=>document.getElementById(id);
 const modeButtons=[$("stereo"),$("mono")];
 const motion=matchMedia("(prefers-reduced-motion: reduce)");
-let clip=Vanish.clip("opposite"), audio, mainGain, voices=[], start=0, scheduledAt=0, offset=0, playing=false, output=0, frame=0;
+let clip=window.VanishMusic.getOriginalClip("opposite"), audio, mainGain, voices=[], start=0, scheduledAt=0, offset=0, playing=false, output=0, frame=0;
 let monoRms=Vanish.rms(clip.M);
-const sampleAt = pos => Vanish.sampleIndex(pos);
+const sampleAt = pos => Number.isFinite(pos)&&pos>0?Math.floor(pos*Vanish.SR)%clip.L.length:0;
 // Keep the visual timeline anchored to the actual playback clock, including output latency
 // when the browser reports a valid output timestamp; never change the audio routing.
 function readIndex(forPlayback=false){
@@ -19,7 +19,7 @@ function readIndex(forPlayback=false){
   }
   return sampleAt(Math.max(time,scheduledAt)-start);
 }
-window.VanishAudio={readIndex,requestFrame:()=>redraw()};
+window.VanishAudio={readIndex,requestFrame:()=>redraw(),inspect:()=>({track:$("preset").value,samples:clip.L.length,sampleRate:Vanish.SR,index:readIndex(),mode:output?"mono":"stereo",playing})};
 function tell(){
   for(const id of ["play","start-listen"]){
     const control=$(id);
@@ -33,9 +33,10 @@ function tell(){
   if(output){
     message=(playing?"Playing mono. ":"Paused in mono. ")+messages[$("preset").value]+" Mono RMS: "+monoRms.toFixed(3)+".";
   }else{
-    message=playing?"Playing stereo. Switch to Mono and watch the Mono output trace.":"Start in stereo. Play the clip, then switch to Mono without stopping.";
+    message=playing?"Playing stereo. Switch to Mono and watch the Mono output trace.":"Start in stereo. Play the original recording, then switch to Mono without stopping.";
   }
-  $("reading").textContent=message;
+  const title=window.VanishMusic.ORIGINAL_TRACKS[$("preset").value]?.title;
+  $("reading").textContent=(title?title+" · ":"")+message;
   $("visual").setAttribute("data-listening-mode",output?"mono":"stereo");
   // Notify the proof state synchronously so an immediate chapter jump never sees stale data.
   window.VanishRoom?.state?.(clip,readIndex(),output,playing,$("preset").value);
@@ -59,7 +60,7 @@ async function play(){
     await audio.resume();
     const when=audio.currentTime+.025;
     for(const [i,data] of [[clip.L,clip.R],[clip.M,clip.M]].entries()){
-      const buf=audio.createBuffer(2,Vanish.N,Vanish.SR);
+      const buf=audio.createBuffer(2,clip.L.length,Vanish.SR);
       for(const [ch,array] of data.entries())buf.copyToChannel(array,ch);
       const src=audio.createBufferSource(), g=audio.createGain();
       src.buffer=buf;src.loop=true;g.gain.value=i===output?1:0;
@@ -71,7 +72,7 @@ async function play(){
 }
 $("play").addEventListener("click",play);
 modeButtons.forEach((el,i)=>el.addEventListener("click",()=>{output=i;modeButtons.forEach((b,k)=>b.setAttribute("aria-pressed",String(k===i)));gain();tell();redraw();}));
-$("preset").addEventListener("change",()=>{const resume=playing;if(resume)stop();offset=0;clip=Vanish.clip($("preset").value);monoRms=Vanish.rms(clip.M);tell();redraw();if(resume)play();});
+$("preset").addEventListener("change",()=>{const resume=playing;if(resume)stop();offset=0;clip=window.VanishMusic.getOriginalClip($("preset").value);monoRms=Vanish.rms(clip.M);tell();redraw();if(resume)play();});
 $("volume").addEventListener("input",e=>{if(mainGain)mainGain.gain.setTargetAtTime(e.target.value/100,audio.currentTime,.016);});
 // One rendering callback owned by the existing actual audio clock. No generic
 // backup drawing or extra canvas: the approved photograph is the visual stage.

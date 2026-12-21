@@ -1,3 +1,10 @@
+## 6.13.0 — Original recordings
+
+- Three twelve-second compositions with synchronized Stereo and exact averaged Mono buffers.
+- Preserve the original three category choices, approved artwork, kinetic opening, silk visualizer and exact PCM toggle.
+- Drive sample cursor and buffer duration from the actual recording length; verify playback beyond the previous four-second fixture and at 12-second wrap.
+- Keep old synthetic fixtures separate from actual original-recording math tests.
+
 ## 6.12.0 — Consistent silk visualizer
 
 - Keep the approved photograph and ambient ribbon art throughout unplayed Stereo.

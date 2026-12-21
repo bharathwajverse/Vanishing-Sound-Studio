@@ -1,7 +1,19 @@
-## 6.12.0 - continuous silk wave
-The approved single-studio photograph remains unchanged. The default monitor displays broad silk ribbons: ambient artwork before first playback and an 80 ms RMS-driven audio-reactive visualizer during playback or paused at the last frame. These bands are labeled as a visualizer, not a calibrated PCM trace; select the exact PCM view for aligned 20 ms samples. Opposite Mono remains exactly flat; common bass survives. The single scroll-driven carrier and its in-monitor split remain part of the same original image.
- # The Vanishing Sound · Control Room
+# The Vanishing Sound · Control Room
 An interactive audio experiment for Module 4, Linear Transformations and Rank–Nullity.
+
+## 6.13 — Three original recordings, six listening versions
+
+The menu contains three original twelve-second instrumental compositions (48 kHz), not commercial song recordings. Each is available in synchronized Stereo and Mono; these are three compositions and six listening versions, not six independent performances. At every sample the actual mono signal is (L + R)/2. Switching mode crossfades synchronized audio buffers without restarting, and the visualizer, exact PCM, frozen sample and proof follow the same sample index.
+
+| Recording | Stereo construction | Mono outcome |
+| --- | --- | --- |
+| 01 Paper Lanterns | Opposite channels | Exact zero |
+| 02 Under Current | Shared bass + opposing melody | Shared bass remains |
+| 03 Golden Hour Circuit | Identical channels | The full recording remains |
+
+Synthesized for this project using original musical patterns and instrument synthesis; no sampled commercial recording or copied song melody. Musical/physical playback preference is subject to listening-device review. Original music parity is independently tested across 1,728,000 paired samples; the older 576,000 synthetic fixture suite is retained separately for regression.
+
+
 
 Open index.html after extraction. The 6.10 experience keeps one approved photographic speaker and scope as a single animated studio composition from opening through the listening bench. Scroll controls the illustrative signal route; playback drives the real audio and instrument readings. No alternate model or WebGL renderer is mounted. The original art is not presented as a live 3D render. Native sustained performance and physical device audio are checked separately. Press the pause bars to hold the opening, the triangle to resume, or Skip to enter immediately. Start the recording at low volume with stereo headphones. Compare the same passage in Stereo and Mono. Try all three presets. The proof lets you move along the null-space direction while preserving the average.
 
