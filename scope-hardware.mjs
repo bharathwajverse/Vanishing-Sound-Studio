@@ -10,25 +10,34 @@ export function readScopeMeter(clip,index,mono,playing,volume=1){
 export function mountScopeHardware(T,RoundedBoxGeometry,panel){
  const make=(geom,mat,x,y,z,name)=>{const m=new T.Mesh(geom,mat);m.position.set(x,y,z);m.name=name;m.castShadow=m.receiveShadow=true;panel.add(m);return m;};
  const box=(w,h,d,r,mat,x,y,z,name)=>make(new RoundedBoxGeometry(w,h,d,4,r),mat,x,y,z,name);
- // Deterministic powder-coated microtexture, no image or invented branding.
- const rgba=new Uint8Array(64*64*4);let seed=9341;for(let i=0;i<rgba.length;i+=4){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const v=118+(seed>>>28);rgba[i]=rgba[i+1]=rgba[i+2]=v;rgba[i+3]=255;}
- const grit=new T.DataTexture(rgba,64,64);grit.wrapS=grit.wrapT=T.RepeatWrapping;grit.repeat.set(8,5);grit.needsUpdate=true;
- const matte=new T.MeshPhysicalMaterial({color:0x383a34,roughness:.76,metalness:.18,bumpMap:grit,bumpScale:.012,clearcoat:.06});
- const lip=new T.MeshPhysicalMaterial({color:0x66645b,roughness:.48,metalness:.54});
- const dark=new T.MeshStandardMaterial({color:0x101411,roughness:.82,metalness:.14});
- const strip=new T.MeshPhysicalMaterial({color:0x333630,roughness:.78,metalness:.14,bumpMap:grit,bumpScale:.007});
+ // Powdercoat height/roughness use fine, periodic, deterministic grains;
+ // normal microtexture catches glancing light without changing the chassis.
+ const n=128,roughPixels=new Uint8Array(n*n*4),normalPixels=new Uint8Array(n*n*4),height=new Float32Array(n*n);
+ let seed=9341;for(let i=0;i<height.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;height[i]=(seed>>>16)/65535;}
+ const val=(x,y)=>height[((y+n)%n)*n+(x+n)%n];const byte=x=>Math.max(0,Math.min(255,Math.round(x)));
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=(y*n+x)*4,h=val(x,y),dx=.34*(val(x+1,y)-val(x-1,y)),dy=.34*(val(x,y+1)-val(x,y-1)),l=1/Math.hypot(dx,dy,1);for(let c=0;c<3;c++)roughPixels[i+c]=byte(172+45*h);normalPixels[i]=byte(127.5*(1-dx*l));normalPixels[i+1]=byte(127.5*(1-dy*l));normalPixels[i+2]=byte(127.5*(1+l));roughPixels[i+3]=normalPixels[i+3]=255;}
+ const microMap=arr=>{const tex=new T.DataTexture(arr,n,n);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(5,5);tex.magFilter=T.LinearFilter;tex.minFilter=T.LinearMipmapLinearFilter;tex.generateMipmaps=true;tex.needsUpdate=true;return tex;};
+ const powderRough=microMap(roughPixels),powderNormal=microMap(normalPixels);
+ const matte=new T.MeshPhysicalMaterial({color:0x45463d,roughness:.89,roughnessMap:powderRough,normalMap:powderNormal,normalScale:new T.Vector2(.32,.32),metalness:.10,specularIntensity:.68,clearcoat:.055,clearcoatRoughness:.57});
+ const lip=new T.MeshPhysicalMaterial({color:0x777164,roughness:.41,metalness:.64});
+ const dark=new T.MeshStandardMaterial({color:0x121511,roughness:.82,metalness:.14});
+ const strip=new T.MeshPhysicalMaterial({color:0x3d4037,roughness:.92,roughnessMap:powderRough,normalMap:powderNormal,normalScale:new T.Vector2(.22,.22),metalness:.08});
  const rubber=new T.MeshStandardMaterial({color:0x1b1e1a,roughness:.88,metalness:0});
- const brass=new T.MeshPhysicalMaterial({color:0x967d55,roughness:.41,metalness:.83});
+ const brass=new T.MeshPhysicalMaterial({color:0xa28661,roughness:.37,metalness:.82});
  const brushed=new T.MeshPhysicalMaterial({color:0x777165,roughness:.48,metalness:.70});
- // A radial brushed metal cap, generated from concentric fine machining and
- // sparse angular anisotropy. The cap UVs remain centered on the dial axis.
- const dialPixels=new Uint8Array(128*128*4);for(let yy=0;yy<128;yy++)for(let xx=0;xx<128;xx++){
-  const x=(xx-63.5)/63.5,y=(yy-63.5)/63.5,r=Math.hypot(x,y),a=Math.atan2(y,x),i=(yy*128+xx)*4;
-  const grain=148+22*Math.cos(a*2+.5)+9*Math.sin(r*190)+5*Math.sin(r*371+a*.8)+5*Math.sin(a*33+r*60);
-  dialPixels[i]=Math.round(grain*1.09);dialPixels[i+1]=Math.round(grain);dialPixels[i+2]=Math.round(grain*.85);dialPixels[i+3]=255;
+ // Radial machining: real tangential anisotropy and roughness. No baked-in
+ // directional light streak, so specular highlights track the physical camera.
+ const d=256,dialPixels=new Uint8Array(d*d*4),dialRoughPixels=new Uint8Array(d*d*4),dialDirectionPixels=new Uint8Array(d*d*4);
+ for(let yy=0;yy<d;yy++)for(let xx=0;xx<d;xx++){
+  const x=(xx-(d-1)/2)/((d-1)/2),y=(yy-(d-1)/2)/((d-1)/2),r=Math.hypot(x,y),a=Math.atan2(y,x),i=(yy*d+xx)*4;
+  const rings=Math.sin(r*256)+.35*Math.sin(r*537+a*.5),grain=153+6*rings+3*Math.sin(a*37+r*70);
+  dialPixels[i]=byte(grain*1.09);dialPixels[i+1]=byte(grain);dialPixels[i+2]=byte(grain*.84);dialPixels[i+3]=255;
+  dialRoughPixels[i]=dialRoughPixels[i+1]=dialRoughPixels[i+2]=byte(174+20*rings);dialRoughPixels[i+3]=255;
+  dialDirectionPixels[i]=byte(127.5*(1-Math.sin(a)));dialDirectionPixels[i+1]=byte(127.5*(1+Math.cos(a)));dialDirectionPixels[i+2]=byte(Math.min(1,r/.08)*255);dialDirectionPixels[i+3]=255;
  }
- const dialTexture=new T.DataTexture(dialPixels,128,128);dialTexture.colorSpace=T.SRGBColorSpace;dialTexture.magFilter=T.LinearFilter;dialTexture.minFilter=T.LinearMipmapLinearFilter;dialTexture.generateMipmaps=true;dialTexture.needsUpdate=true;
- const dialFace=new T.MeshPhysicalMaterial({map:dialTexture,color:0xdcd5c4,roughness:.43,metalness:.66,clearcoat:.12});
+ const dialMap=(arr,color=false)=>{const tex=new T.DataTexture(arr,d,d);if(color)tex.colorSpace=T.SRGBColorSpace;tex.magFilter=T.LinearFilter;tex.minFilter=T.LinearMipmapLinearFilter;tex.generateMipmaps=true;tex.needsUpdate=true;return tex;};
+ const dialTexture=dialMap(dialPixels,true),dialRough=dialMap(dialRoughPixels),dialAnisotropy=dialMap(dialDirectionPixels);
+ const dialFace=new T.MeshPhysicalMaterial({map:dialTexture,color:0xe6d5bb,roughness:.58,roughnessMap:dialRough,metalness:.78,anisotropy:.58,anisotropyMap:dialAnisotropy,clearcoat:.07,clearcoatRoughness:.47});
  const marker=new T.MeshBasicMaterial({color:0xdcd8c9});
  box(7.7,4.15,.66,.23,matte,0,.74,-.015,'Rounded matte diecast oscilloscope chassis');
  box(G.width+.19,G.height+.19,.095,.105,lip,G.x,G.y,.305,'Thin machined screen perimeter');
@@ -64,5 +73,5 @@ export function mountScopeHardware(T,RoundedBoxGeometry,panel){
  }
  for(const x of [-2.84,2.84])box(.76,.17,.58,.073,rubber,x,-1.445,-.053,'Loaded rubber instrument foot');
  let latest={rms:0,peak:0},meterRms=0,meterPeak=0,wasPlaying=false;function update(clip,index,mono,playing,volume,dt=1/60){latest=readScopeMeter(clip,index,mono,playing,volume);if(!playing||latest.rms<1e-8)meterRms=0;else if(!wasPlaying)meterRms=latest.rms;else meterRms+=(latest.rms-meterRms)*(1-Math.exp(-Math.min(.1,Math.max(.003,dt))/(latest.rms>meterRms?.035:.10)));meterPeak=!playing||latest.peak<1e-8?0:Math.max(latest.peak,meterPeak*Math.exp(-Math.min(.1,Math.max(.003,dt))/.10));wasPlaying=playing;knob.rotation.z=(.83-1.66*Math.max(0,Math.min(1,Number(volume)||0)))*Math.PI;playMat.color.setHex(playing?0xa7cab8:0xada28d);monoMat.color.setHex(mono?0x9ebbac:0x65645a);statusMat.emissiveIntensity=playing?1.25:0;for(let i=0;i<4;i++){lamps[i].emissiveIntensity=playing&&meterRms>[.015,.035,.07,.13][i]?1.35:0;lamps[i].color.setHex(lamps[i].emissiveIntensity?0x8ce7bf:0x303b36);peakLamps[i].emissiveIntensity=playing&&meterPeak>[.025,.06,.12,.20][i]?1.25:0;peakLamps[i].color.setHex(peakLamps[i].emissiveIntensity?0xefbe8f:0x3b332b);}}
- return {update,inspect:()=>({...latest,meterRms,meterPeak,playing:wasPlaying,lamps:lamps.map(l=>l.emissiveIntensity),peakLamps:peakLamps.map(l=>l.emissiveIntensity)}),dispose(){grit.dispose();dialTexture.dispose();}};
+ return {update,inspect:()=>({...latest,meterRms,meterPeak,playing:wasPlaying,lamps:lamps.map(l=>l.emissiveIntensity),peakLamps:peakLamps.map(l=>l.emissiveIntensity)}),dispose(){powderRough.dispose();powderNormal.dispose();dialTexture.dispose();dialRough.dispose();dialAnisotropy.dispose();}};
 }

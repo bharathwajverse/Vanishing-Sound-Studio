@@ -105,37 +105,30 @@ html:has(.journey[data-renderer="webgl"]) .admission__macro{display:none}
  .ambient-study figcaption{margin-top:3px}
 }
 
-/* Real opposite-channel idea, editorial filaments rather than live PCM.
-   Both input groups move together on the existing 4.08s OpeningClock;
-   no path geometry is recalculated during playback, pause, or resize. */
+/* One silk-like visual signal, opening from left to right and splitting into
+   the three instrument lanes. All three branches share the same point; none
+   represents measured audio until the live studio appears. */
 html[data-theme] .admission .admission__figure{filter:none}
-.admission__signal{
- mask-image:linear-gradient(90deg,transparent 0%,#000 11%,#000 89%,transparent 100%);
- -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 11%,#000 89%,transparent 100%)
-}
+.admission__signal,.ambient-study__svg{mask-image:linear-gradient(90deg,transparent 0%,#000 7%,#000 93%,transparent 100%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 7%,#000 93%,transparent 100%)}
 .admission__ribbon{transform-box:view-box;transform-origin:center}
-.admission__ribbon--0{color:var(--ribbon-copper);animation:studio-ribbon-upper 4.08s cubic-bezier(.22,.78,.25,1) both}
-.admission__ribbon--1{color:var(--ribbon-blue);animation:studio-ribbon-lower 4.08s cubic-bezier(.22,.78,.25,1) both}
-.admission__ribbon-path{fill:none;stroke:currentColor;stroke-width:.7;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.admission__ribbon-path--leader{stroke-width:1.45}
-.admission__mono-trace{fill:none;stroke:var(--ribbon-mint);stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-linecap:round;animation:studio-ribbon-output 4.08s ease both}
-@keyframes studio-ribbon-upper{
- 0%{opacity:0;transform:translateY(-44px)}
- 11%,19%{opacity:1;transform:translateY(-44px)}
- 37%{opacity:1;transform:translateY(0)}
- 50%,100%{opacity:0;transform:translateY(0)}
-}
-@keyframes studio-ribbon-lower{
- 0%{opacity:0;transform:translateY(44px)}
- 11%,19%{opacity:1;transform:translateY(44px)}
- 37%{opacity:1;transform:translateY(0)}
- 50%,100%{opacity:0;transform:translateY(0)}
-}
-@keyframes studio-ribbon-output{
- 0%,36%{opacity:0}
- 43%,57%{opacity:1}
- 66%,100%{opacity:0}
-}
-@media(prefers-reduced-motion:reduce){
- .ambient-study,.admission__ribbon,.admission__mono-trace{animation:none!important}
-}
+.admission__ribbon--single{color:var(--ribbon-copper);animation:studio-single-ribbon 4.08s cubic-bezier(.22,.78,.25,1) both}
+.admission__ribbon--trunk{color:var(--ribbon-copper);animation:studio-single-trunk 4.08s ease both}
+.admission__ribbon--branch{animation:studio-ribbon-branch 4.08s cubic-bezier(.22,.78,.25,1) both}
+.admission__ribbon--branch-0{color:var(--ribbon-copper)}.admission__ribbon--branch-1{color:var(--ribbon-blue)}.admission__ribbon--branch-2{color:var(--ribbon-mint)}
+.admission__ribbon-skin{fill:currentColor;fill-opacity:.20;stroke:currentColor;stroke-opacity:.23;stroke-width:.6;vector-effect:non-scaling-stroke}
+.admission__ribbon--single .admission__ribbon-skin,.admission__ribbon--trunk .admission__ribbon-skin{fill:url(#admissionRouteGradient);stroke:url(#admissionRouteGradient)}
+.admission__ribbon--single .admission__ribbon-path,.admission__ribbon--trunk .admission__ribbon-path{stroke:url(#admissionRouteGradient)}
+.admission__ribbon-path,.ambient-study__line{fill:none;stroke:currentColor;stroke-width:.8;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.admission__ribbon-path--leader{stroke-width:1.7}
+.ambient-study__single{color:#e4b997}.ambient-study__skin{fill:currentColor;fill-opacity:.20;stroke:currentColor;stroke-opacity:.23;stroke-width:.65}
+@keyframes studio-single-ribbon{0%{opacity:0;clip-path:inset(0 100% 0 0);transform:scaleY(.55)}8%{opacity:1}30%{opacity:1;clip-path:inset(0 0 0 0);transform:scaleY(1)}37%{opacity:1}49%,100%{opacity:0;transform:scaleY(.95)}}
+@keyframes studio-single-trunk{0%,33%{opacity:0}40%,62%{opacity:1}78%,100%{opacity:0}}
+@keyframes studio-ribbon-branch{0%,33%{opacity:0;clip-path:inset(0 45% 0 0)}42%{opacity:1}56%,63%{opacity:1;clip-path:inset(0 0 0 0)}78%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.ambient-study,.admission__ribbon{animation:none!important}}
+
+.ambient-study .ambient-study__skin{fill:currentColor;fill-opacity:.20;stroke:currentColor;stroke-opacity:.23}
+/* The loading illustration makes one restrained pass, then stays still until
+   readiness. No perpetual animation or fake audio clock during loading. */
+.ambient-study__single{animation:boot-single-route 1.25s cubic-bezier(.2,.72,.22,1) both;transform-box:view-box;transform-origin:center}
+@keyframes boot-single-route{0%{opacity:0;clip-path:inset(0 100% 0 0);transform:scaleY(.65)}100%{opacity:1;clip-path:inset(0 0 0 0);transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.ambient-study__single{animation:none!important}}

@@ -3,12 +3,14 @@ import {mountAdmission,createAdmissionGate} from './admission.js';
 import {createEntryCue} from './entry-cue.mjs';
 import {pickHeldPair} from './held-pair.mjs';
 import {mountPressWorld} from './editorial-world.js';
+import {mountApprovedHero} from './hero-plate.mjs';
 const $=id=>document.getElementById(id);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const openingGate=createAdmissionGate();
 let world=null, clip=null,index=0,mono=0,playing=false,progress=0,current=-1,pending=0,fallbackReady=true;
 const fallback=$('fallback'),nav=[...document.querySelectorAll('[data-nav]')];
 const visual=$('visual'),beat=$('opening-beat'),skip=$('skip-intro');
+const approvedHero=typeof mountApprovedHero==='function'?mountApprovedHero({world:$('world'),visual,status:$('world-status')}):{place(){},update(){},reset(){}};
 let introTimers=[],scrollFrame=0,monoTimer=0,chapterMotion=[],extent=1,originY=0,proofY=0,lastActive=-1,lastFallback=0,lastFallbackClip=null,lastFallbackIndex=null,lastFallbackMode=null;
 function finishOpening(){introTimers.forEach(clearTimeout);introTimers=[];visual.dataset.opening='done';skip.hidden=true;world?.skip();}
 function opening(){
@@ -20,7 +22,7 @@ function opening(){
 skip.addEventListener('click',()=>{finishOpening();$('advance').focus({preventScroll:true});});
 reduce.addEventListener('change',()=>{if(reduce.matches){finishOpening();chapterMotion.forEach(a=>a.cancel());chapterMotion=[];}});
 
-const openingText={kicker:'A studio transmission. An invisible phenomenon.',title:'Sound can<br>disappear.',story:'Walk into the signal. Hear two channels, then discover what is lost when they become one.',button:'Enter the listening bench',stage:'THE OBJECT'};
+const openingText={kicker:'A studio transmission. An invisible phenomenon.',title:'Sound can disappear.',story:'Walk into the signal. Hear two channels, then discover what is lost when they become one.',button:'Enter the listening bench',stage:'THE OBJECT'};
 const results={
  opposite:{kicker:'The opposite components cancelled',title:'Silence.',story:'The two inputs remain visible. Their average is zero, so nothing survives in this Mono mix.'},
  layered:{kicker:'The shared component survives',title:'Only the bass<br> remains.',story:'The melody cancels. The bass is common to both channels and survives their average.'},
@@ -34,7 +36,7 @@ function chapterText(c){
 }
 const clamp=x=>Math.max(0,Math.min(1,x));
 function useFallback(){$('visual').dataset.renderer='compatible';fallbackReady=true;fallback.style.display='block';fallback.style.visibility='visible';$('world-status').textContent='SIGNAL STUDY · COMPATIBLE VIEW';drawFallback();window.VanishAudio?.requestFrame?.();openingGate.report('compatible');}
-try{world=mountPressWorld($('world'),{onStatus:s=>{if(s==='fallback'){useFallback();return;} $('world-status').textContent='LIVE 3D · SIGNAL STUDY';$('visual').dataset.renderer='webgl';fallbackReady=false;fallback.style.visibility='hidden';window.VanishAudio?.requestFrame?.();openingGate.report('webgl');}});if(!world)useFallback();}catch(e){console.warn('Compatible renderer enabled:',e);useFallback();}
+try{world=mountPressWorld($('world'),{onStatus:s=>{if(s==='fallback'){useFallback();return;} $('world-status').textContent='LIVE 3D · ILLUSTRATIVE ROUTE';$('visual').dataset.renderer='webgl';fallbackReady=false;fallback.style.visibility='hidden';window.VanishAudio?.requestFrame?.();openingGate.report('webgl');}});if(!world)useFallback();}catch(e){console.warn('Compatible renderer enabled:',e);useFallback();}
 function drawFallback(){
  if(!fallbackReady)return;
  const cross=clamp((progress-.24)/.32);
@@ -73,7 +75,7 @@ function place(p,scripted=false){
  const iris=0;visual.dataset.iris='idle';visual.style.setProperty('--iris','0');visual.dataset.travel=(!reduce.matches&&progress>.225&&progress<.48)?'active':'idle';
  visual.style.setProperty('--iris-size',(iris*120).toFixed(1)+'vmax');
  $('meter').style.width=(progress*100)+'%';setChapter(progress);
- world?.journey(progress,scripted);drawFallback();
+ world?.journey(progress,scripted);approvedHero.place(progress);drawFallback();
 }
 function measureScroll(){const root=$('visual');originY=root.getBoundingClientRect().top+scrollY;extent=Math.max(1,root.offsetHeight-root.querySelector('.stage').offsetHeight);proofY=$('proof').getBoundingClientRect().top+scrollY;}
 function onScroll(){pending=0;place((scrollY-originY)/extent,!!scrollFrame);const proof=proofY-scrollY<innerHeight*.55;const active=proof?3:current===2?1:current;if(active!==lastActive){lastActive=active;nav.forEach(n=>+n.dataset.nav===active?n.setAttribute('aria-current','location'):n.removeAttribute('aria-current'));}}
@@ -159,7 +161,7 @@ function syncState(c,i,m,p,kind){
 window.VanishRoom={inspect:()=>world?.inspect?.(),state:syncState,update(c,i,m,p){
  // The playback controller notifies us on state changes; fallback draws stay frame-driven.
  if(clip!==c||mono!==m||playing!==p)syncState(c,i,m,p,$('preset').value);
- index=i;world?.update(c,i,m,p,heldPair?.index??null);drawFallback();return !fallbackReady;
+ index=i;world?.update(c,i,m,p,heldPair?.index??null);approvedHero.update(c,i,m,p);drawFallback();return !fallbackReady;
 }};
 let fixedM=0;
 function sample(keepM=false){
@@ -182,6 +184,7 @@ $('null-a').addEventListener('input',()=>{manualExample();const a=+$('null-a').v
 document.querySelectorAll('[data-l]').forEach(b=>b.addEventListener('click',()=>{manualExample();setProofValues(b.dataset.l,b.dataset.r);}));
 sample();onResize();finishOpening();
 function admit(force=false){
+ if(force)approvedHero.reset();
  const done=()=>{cue.cancel();finishOpening();document.documentElement.removeAttribute('data-admission');};
  document.documentElement.dataset.admission='active';
  if(openingGate.status()==='loading'&&!reduce.matches&&(force||(!location.hash&&!window.__skipColdOpening)))world?.prepareEntry?.();

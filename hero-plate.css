@@ -1,0 +1,25 @@
+/* The approved full image is settled hero art, never mislabelled as a 3D
+   model. Keep all photo proportions at the largest fit; the genuine moving
+   scene is behind it, and appears continuously while scrolling. */
+.world .approved-hero-plate{position:absolute;inset:0;z-index:6;margin:0;display:block;pointer-events:none;background:var(--room,#221d18);opacity:0;visibility:hidden;transform:none;isolation:isolate}
+.world .approved-hero-plate[data-visible="true"]{visibility:visible}
+/* The photo and live camera do not share a projection: a whole-frame
+   crossfade produced doubled instruments. A narrow, softly feathered matte
+   separates two opaque compositions and reverses directly with scroll. */
+.world .approved-hero-plate[data-wiping="true"]{mask-image:linear-gradient(100deg,#000 0%,#000 calc(var(--plate-cover) - 1.15%),transparent calc(var(--plate-cover) + 1.15%));mask-repeat:no-repeat;mask-size:100% 100%}
+.world .approved-hero-plate>svg{width:100%;height:calc(100% - 111px);position:absolute;inset:65px 0 46px;overflow:visible}
+.world .approved-hero-plate>figcaption{position:absolute;bottom:49px;right:12px;max-width:92%;text-align:right;color:#f3e7d2;background:#161510d9;border:1px solid #776753;padding:4px 8px;font:600 9px/1.35 ui-monospace,monospace;letter-spacing:.045em}
+.world .approved-hero-plate .approved-route-pulse{stroke-dashoffset:0;animation:none}
+.world .approved-hero-plate[data-playing="true"] .approved-route-pulse{animation:approved-photo-carrier 3s linear infinite;opacity:.5}
+@keyframes approved-photo-carrier{to{stroke-dashoffset:-271}}
+@media(max-width:760px){
+ /* Keep the entire original image sharp and uncropped; portrait cannot make
+    a 16:9 plate fill vertical space without cutting off the two instruments.
+    Extend its ambient room colour and defocused upper wall, not another
+    duplicate speaker, and place the sharp plate immediately above the story. */
+ .world .approved-hero-plate::before{content:"";position:absolute;inset:56px 0 calc(var(--hero-copy-offset,80px) + 212px);background:linear-gradient(180deg,rgba(15,13,11,.56),rgba(25,21,18,.20) 45%,transparent 80%),url("assets/approved-studio-hero.png") 50% 8%/180% auto no-repeat;filter:blur(22px);opacity:.36;pointer-events:none}
+ .world .approved-hero-plate>svg{top:auto;bottom:calc(var(--hero-copy-offset,80px) + 237px);height:auto;aspect-ratio:1672/941;max-height:calc(100% - 56px - var(--hero-copy-offset,80px) - 237px)}
+ .world .approved-hero-plate>figcaption{font-size:8px;right:5vw;max-width:90vw;bottom:calc(var(--hero-copy-offset,80px) + 219px);padding:3px 6px;white-space:normal}
+ .world .approved-hero-plate[data-wiping="true"]{mask-image:linear-gradient(170deg,#000 0%,#000 calc(var(--plate-cover) - 1.15%),transparent calc(var(--plate-cover) + 1.15%))}
+}
+@media(prefers-reduced-motion:reduce){.world .approved-hero-plate,.world .approved-hero-plate[data-playing="true"] .approved-route-pulse{transition:none;animation:none}}

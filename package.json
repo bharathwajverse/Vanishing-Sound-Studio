@@ -1,10 +1,10 @@
 {
   "name": "vanishing-sound-editorial-bench",
-  "version": "6.7.0",
+  "version": "6.9.1",
   "private": true,
   "scripts": {
     "build": "esbuild press-entry.js --bundle --loader:.glb=dataurl --loader:.hdr=dataurl --loader:.jpg=dataurl --format=iife --minify --legal-comments=eof --outfile=press.bundle.js",
-    "test": "node test-opening.cjs && node test-opening-motion.cjs && node test-admission-gate.mjs && node test-admission-ribbons.mjs && node test-entry-cue.mjs && node test-held-pair.mjs && node test-playback.cjs && node test-precision-scope.mjs && node test-realism-camera.cjs && node test.cjs && node test-restored-flow.cjs && node test-theme.mjs && node test-sample-bridge.mjs && node test-scope-layout.mjs && node test-proof-state.mjs && node test-mobile-scope.mjs && node test-scope-hardware.mjs && node publish.cjs && node test-editorial.cjs"
+    "test": "node test-opening.cjs && node test-opening-motion.cjs && node test-admission-gate.mjs && node test-startup-policy.mjs && node test-admission-ribbons.mjs && node test-entry-cue.mjs && node test-held-pair.mjs && node test-playback.cjs && node test-ribbon-math.mjs && node test-audio-visualizer.mjs && node test-precision-scope.mjs && node test-realism-camera.cjs && node test-approved-hero.mjs && node test-hero-composition.cjs && node test.cjs && node test-restored-flow.cjs && node test-theme.mjs && node test-sample-bridge.mjs && node test-scope-layout.mjs && node test-proof-state.mjs && node test-mobile-scope.mjs && node test-photo-meter.mjs && node test-scope-hardware.mjs && node test-surface-realism.mjs && node publish.cjs && node test-editorial.cjs"
   },
   "devDependencies": {
     "three": "0.184.0",

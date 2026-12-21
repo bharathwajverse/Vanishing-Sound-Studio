@@ -69,3 +69,64 @@ html[data-theme="archive"] .math-details h3{font-weight:700}
 html[data-theme] .chapter-copy .eyebrow span:first-child{border-color:color-mix(in srgb,var(--secondary) 75%,var(--room))}
 html[data-theme] .paper .proof-controls #proof-source{font-size:clamp(13px,1.15vw,16px);line-height:1.45;letter-spacing:.005em;font-variant-numeric:tabular-nums}
 html[data-theme] .paper .math-details h3{text-wrap:balance;line-height:1.14}
+
+/* 6.8 art direction: both instruments are the hero, not a product card.
+   The warm walnut/copper room remains visible below an editorial top register,
+   with no headline, ghost text or callout superimposed onto either object. */
+html[data-theme] .journey[data-phase="0"] .hero-lettering,
+html[data-theme] .journey[data-phase="0"] .object-tag{display:none}
+html[data-theme] .journey[data-phase="0"] .chapter-copy h1 br{display:none}
+html[data-theme] .journey[data-phase="0"] .chapter-copy h1{margin:0;letter-spacing:-.025em}
+html[data-theme] .journey[data-phase="0"] .hero-action{border-radius:3px;box-shadow:0 2px 10px #0003}
+html[data-theme] .journey[data-phase="0"] .hero-action:hover{box-shadow:0 3px 14px #0005,0 0 0 1px var(--room),0 0 0 3px var(--secondary)}
+@media(min-width:761px){
+ html[data-theme] .journey[data-phase="0"] .chapter-copy{
+  top:87px;left:5vw;right:5vw;bottom:auto;width:90vw;max-width:none;
+  display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) max-content 46px;
+  grid-template-areas:"eyebrow eyebrow eyebrow eyebrow" "title story action play";
+  align-items:center;column-gap:clamp(10px,1.25vw,18px);row-gap:5px;
+ }
+ html[data-theme] .journey[data-phase="0"] .chapter-copy .eyebrow{
+  grid-area:eyebrow;margin:0;max-width:none;font-size:11px;color:var(--secondary)!important
+ }
+ html[data-theme] .journey[data-phase="0"] .chapter-copy h1{
+  grid-area:title;font-size:clamp(40px,4.3vw,62px);line-height:.94;text-wrap:balance;min-width:0
+ }
+ html[data-theme] .journey[data-phase="0"] .chapter-copy>p:not(.eyebrow){
+  grid-area:story;margin:0;max-width:42ch;font-size:clamp(13px,1.04vw,16px);line-height:1.4;min-width:0
+ }
+ html[data-theme] .journey[data-phase="0"] .hero-action{grid-area:action;min-height:46px;white-space:nowrap;padding-inline:13px;gap:12px}
+ html[data-theme] .journey[data-phase="0"] #start-listen{grid-area:play;align-self:center;margin:0}
+ html[data-theme] .journey[data-phase="0"] .stage::after,
+ html[data-theme] .journey[data-phase="0"]:not([data-renderer="webgl"]) .stage::after{
+  background:linear-gradient(180deg,color-mix(in srgb,var(--room) 96%,transparent) 0%,
+   color-mix(in srgb,var(--room) 80%,transparent) 120px,color-mix(in srgb,var(--room) 66%,transparent) 190px,
+   transparent 255px,transparent calc(100% - 64px),color-mix(in srgb,var(--room) 43%,transparent) 100%)
+ }
+ html[data-theme] .journey[data-phase="0"] .poster{inset:160px 0 48px}
+ html[data-theme] .journey[data-phase="0"] .poster img{
+  width:100%;height:100%;object-fit:contain;object-position:center;mask-image:none;-webkit-mask-image:none
+ }
+}
+@media(max-width:760px){
+ /* Align the lower editorial register with the enlarged paired objects.
+    Short displays retain the original compact offset; tall displays use
+    a balanced, higher register instead of wasting the under-desk area. */
+ html[data-theme] .journey[data-phase="0"]{--hero-copy-offset:clamp(54px,calc((100svh - 560px)*.42),134px)}
+ /* Fit against the full hero viewport. The older 40% cropped world double-counted the copy reserve and exposed a hard below-desk seam. */
+ html[data-theme] .journey[data-phase="0"] .world{inset:0}
+ html[data-theme] .journey[data-phase="0"] .chapter-copy{
+  top:auto;bottom:var(--hero-copy-offset);left:5vw;right:5vw;width:90vw;
+ }
+ html[data-theme] .journey[data-phase="0"] .chapter-copy h1{font-size:clamp(34px,10.4vw,55px);line-height:.94;margin-bottom:8px}
+ html[data-theme] .journey[data-phase="0"] .chapter-copy .eyebrow{margin-bottom:7px}
+ html[data-theme] .journey[data-phase="0"] .chapter-copy>p:not(.eyebrow){font-size:14px;line-height:1.35;margin-bottom:11px;max-width:42ch}
+ html[data-theme] .journey[data-phase="0"] .hero-action{min-height:44px}
+ html[data-theme] .journey[data-phase="0"] .stage::after,
+ html[data-theme] .journey[data-phase="0"]:not([data-renderer="webgl"]) .stage::after{
+  background:linear-gradient(0deg,color-mix(in srgb,var(--room) 96%,transparent) 0%,
+   color-mix(in srgb,var(--room) 84%,transparent) calc(var(--hero-copy-offset) + 133px),
+   color-mix(in srgb,var(--room) 58%,transparent) calc(var(--hero-copy-offset) + 178px),
+   transparent calc(var(--hero-copy-offset) + 212px))
+ }
+}

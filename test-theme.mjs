@@ -9,12 +9,12 @@ const html=fs.readFileSync(new URL('./index.html',import.meta.url),'utf8');
 const boot=html.match(/<script>(\(\(\)=>\{const requested=.*?\}\)\(\))<\/script>/)?.[1];
 assert.ok(boot,'prepaint theme bootstrap present');
 for(const name of [...Object.keys(THEMES),...Object.keys(ALIASES),'toString','__proto__','missing',null]){
- assert.equal(themeName(name),Object.hasOwn(THEMES,name)?name:Object.hasOwn(ALIASES,name)?ALIASES[name]:'analog');
+ assert.equal(themeName(name),Object.hasOwn(THEMES,name)?name:Object.hasOwn(ALIASES,name)?ALIASES[name]:'archive');
  let meta={};const ctx={URLSearchParams,location:{search:name===null?'':'?theme='+name},document:{documentElement:{dataset:{}},querySelector:()=>meta}};
  vm.runInNewContext(boot,ctx);assert.equal(ctx.document.documentElement.dataset.theme,themeName(name));assert.equal(meta.content,getTheme(name).room);
 }
 for(const [name,t] of Object.entries(THEMES)){
- const tokenBlock=name==='analog'?css.match(/:root,\[data-theme="analog"\]\{([^}]+)\}/)?.[1]:css.match(new RegExp('\\[data-theme="'+name+'"\\]\\{([^}]+)\\}'))?.[1];
+ const tokenBlock=name==='archive'?css.match(/:root,\[data-theme="archive"\]\{([^}]+)\}/)?.[1]:css.match(new RegExp('\\[data-theme="'+name+'"\\]\\{([^}]+)\\}'))?.[1];
  assert.ok(tokenBlock,name+' block missing');
  for(const k of ['room','panel','secondary','accent','text','muted','border','ambient'])assert.ok(tokenBlock.includes('--'+k+':'+t[k]),name+': token '+k);
  const pair=[[t.text,t.room],[t.text,t.panel],[t.room,t.accent],[t.secondary,t.panel],[t.accent,t.panel],[t.muted,t.panel]];

@@ -6,7 +6,7 @@ html[data-theme] .admission .admission__panel{
 }
 html[data-theme] .admission .admission__curtain{
  position:absolute;inset:0;pointer-events:none;z-index:0;
- background:linear-gradient(112deg,color-mix(in srgb,var(--room) 96%,transparent),color-mix(in srgb,var(--room) 72%,transparent) 43%,color-mix(in srgb,var(--room) 24%,transparent) 82%);
+ background:linear-gradient(112deg,color-mix(in srgb,var(--room) 86%,transparent),color-mix(in srgb,var(--room) 55%,transparent) 43%,color-mix(in srgb,var(--room) 16%,transparent) 82%);
  animation:studio-curtain 4.08s ease both
 }
 .admission .admission__register{display:flex;z-index:2;color:var(--muted);border-color:var(--border);animation:studio-register 4.08s both}
@@ -30,7 +30,7 @@ html[data-theme] .admission .admission__title{
 .admission .admission__line>em{animation-name:studio-title-line-second}
 .admission__timeline{z-index:3;position:absolute;bottom:clamp(20px,4vw,58px);left:clamp(15px,6vw,90px);width:min(24vw,280px);height:2px;background:var(--border);overflow:hidden;opacity:.85;pointer-events:none}
 .admission__timeline span{height:100%;width:100%;display:block;background:var(--secondary);transform-origin:left center;animation:studio-clock 4.08s linear both}
-@keyframes studio-curtain{0%,69%{opacity:1}100%{opacity:0}}
+@keyframes studio-curtain{0%,30%{opacity:1}66%{opacity:.58}100%{opacity:0}}
 @keyframes studio-register{0%{opacity:0;transform:translateY(-5px)}12%,71%{opacity:1;transform:none}100%{opacity:0}}
 @keyframes studio-stamp{0%{opacity:0;transform:translateY(16px)}22%,79%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px)}}
 @keyframes studio-signal-exit{0%,65%{opacity:1}84%,100%{opacity:0}}

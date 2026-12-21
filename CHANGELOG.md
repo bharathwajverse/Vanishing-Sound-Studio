@@ -1,3 +1,19 @@
+## 6.9.1 — native visual corrections
+
+Native 6.9 review caught double exposures at the photo-to-3D handoff and empty portrait margins. Replace the broad crossfade with an opaque, narrowly feathered directional wipe and reframe the portrait art. The live hero's broad ribbon visualizer uses actual audio energy, visibly distinguished from the exact PCM scope in the listening bench. Keep zero output flat. Preserve the verified original art and 3D opening.
+
+## 6.9.0 — approved art, single silk transmission
+
+Use the exact approved original studio concept in the overview, with a live perspective-aligned PCM monitor after Play and a reversible transition into the genuine 3D instrument. Completely change the opening and loading graphic to a tapered one-way ribbon, fork into three inside the monitor, and synchronize the speaker swing with the title clock. Shared transparent ribbon styling preserves all 960 exact samples and exact zero cancellation. Distinguish the illustrative route and ambient graphic from measured PCM; preserve the earlier startup safety and audio engine. Native visual verification is separate from automated regression tests.
+
+## 6.8.1 — private cold-start rendering review
+
+Avoid rendering incomplete 3D scenes before the driver, room image or geometric fallback, scanned surfaces and HDR environment have settled. Decode nine embedded scan images once while preserving 15 independent UV textures; hold a genuine macro frame, cap entrance backing resolution to 0.85 DPR, restore normal/adaptive resolution before title exit, and reuse stationary-light shadows. Keep the 16-second labelled compatibility limit and immediate Skip. The paired scene, surface assets, PCM data, proof and camera rail remain unchanged. Automated startup regressions verify policy and source ordering; native cold performance requires separate review.
+
+## 6.8.0 — approved two-object cinematic composition
+
+The user explicitly selected the integrated concept as the artistic benchmark. This iteration focuses on simultaneously staging the real speaker at left and waveform instrument at right, warm studio depth, calibrated tactile materials, unobstructed typography, and continuous audio-led camera motion; not a static substitute for real 3D. Preserve the functional engine and previous release separately.
+
 ## 6.7.0 — user-selected studio and signal instrument
 
 A design-focused studio update based on the three images supplied on December 21: a dark wood/linen-cone studio monitor, a professional recording-room background and an industrial multi-channel oscilloscope. The oscilloscope is guided by an ImageGen-customized Archive-theme design and the integrated room concept. Preserve real 3D movement, audio samples, sample bridge and mathematical engine, new entry ribbons and silent/skip/replay behavior. The public build replaces the privately supplied studio photograph with an original generated background inspired by the reference. Original source photo is not redistributed.

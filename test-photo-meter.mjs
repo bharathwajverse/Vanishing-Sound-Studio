@@ -1,0 +1,3 @@
+import assert from 'node:assert/strict';import {photoMeterState} from './photo-meter.mjs';
+const L=new Float32Array(480).fill(.3),R=new Float32Array(480).fill(-.3),M=new Float32Array(480),c={L,R,M};
+assert.deepEqual(photoMeterState(c,479,true,true,1),[[false,false,false,false],[false,false,false,false]]);assert.deepEqual(photoMeterState(c,479,false,false,1),[[false,false,false,false],[false,false,false,false]]);assert.deepEqual(photoMeterState(c,479,false,true,0),[[false,false,false,false],[false,false,false,false]]);assert.deepEqual(photoMeterState(c,479,false,true,1),[[true,true,true,true],[true,true,true,true]]);console.log('PASS photo LEDs respond to actual selected output, pause, mute and exact cancellation.');

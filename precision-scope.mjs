@@ -1,3 +1,4 @@
+import {RIBBON_STYLE,ambientRibbonSamples,drawSilkRibbon} from './ribbon-math.mjs';
 /** Scope traces are actual aligned PCM; cursor and routing guides are separate annotations. */
 export const CHANNELS=['L','R','M'];
 export const WINDOW_SAMPLES=960; // 20 ms at the project's 48 kHz clock
@@ -9,7 +10,7 @@ export const SCOPE_SIZE=Object.freeze({width:1536,height:660});
 // Physical face and camera envelope shared by scope display, bridge and chassis.
 export const SCOPE_GEOMETRY=Object.freeze({width:6.05,height:3.14,x:-.60,y:.89,z:.395,bridgeZ:.425});
 export const SCOPE_HOUSING_BOUNDS=Object.freeze({minX:-3.85,maxX:3.85,minY:-1.53,maxY:2.815,minZ:-.36,maxZ:.67});
-export const CHANNEL_COLORS=Object.freeze(['#e4b997','#a9d0fa','#c4f5d8']);
+export const CHANNEL_COLORS=RIBBON_STYLE.colors;
 // The endpoint is the actual newest sample, shared by cone-to-screen bridge and scope.
 export function cursorSamples(clip,index,compact=false){
  const grid=scopeGrid(compact),n=clip?.L?.length||0;if(!n||clip.R?.length!==n||clip.M?.length!==n)return null;
@@ -48,13 +49,15 @@ export function createPrecisionScope(T){
  const screen=new T.Mesh(new T.PlaneGeometry(SCOPE_GEOMETRY.width,SCOPE_GEOMETRY.height),new T.MeshBasicMaterial({map:tex,depthWrite:true}));
  screen.position.x=SCOPE_GEOMETRY.x;screen.position.y=SCOPE_GEOMETRY.y;screen.position.z=SCOPE_GEOMETRY.z;screen.name='Flush anti-aliased PCM instrument screen';
  const W=SCOPE_SIZE.width,H=SCOPE_SIZE.height,X=desktopGrid.left,RIGHT=desktopGrid.right,WIDTH=RIGHT-X,colors=CHANNEL_COLORS;
- const division=desktopGrid.division;let prior=null,priorIndex=null,priorMono=null,priorCompact=null,priorFold=null,priorHeld=null,last=-Infinity;
+ const division=desktopGrid.division;let prior=null,priorIndex=null,priorMono=null,priorCompact=null,priorFold=null,priorHeld=null,priorAmbient=null,last=-Infinity;
  const buffers=CHANNELS.map(()=>new Float32Array(WINDOW_SAMPLES));
- function render(clip,index,mono,now=performance.now(),force=false,compact=false,fold=Number(mono),heldIndex=null){
+ const ambientBands=CHANNELS.map((_,ch)=>ambientRibbonSamples(ch));
+ function render(clip,index,mono,now=performance.now(),force=false,compact=false,fold=Number(mono),heldIndex=null,ambient=false){
+  ambient=Boolean(ambient)&&!mono;
   const reveal=Math.max(0,Math.min(1,Math.round((Number.isFinite(fold)?fold:Number(mono))*40)/40));
-  if(!ctx||!clip)return;if(!force&&prior===clip&&priorIndex===index&&priorMono===mono&&priorCompact===compact&&priorFold===reveal&&priorHeld===heldIndex)return;
-  if(!force&&prior===clip&&priorMono===mono&&priorCompact===compact&&priorHeld===heldIndex&&now-last<31&&!(priorFold!==reveal&&(reveal===0||reveal===1)))return;
-  prior=clip;priorIndex=index;priorMono=mono;priorCompact=compact;priorFold=reveal;priorHeld=heldIndex;last=now;
+  if(!ctx||!clip)return;if(!force&&prior===clip&&priorIndex===index&&priorMono===mono&&priorCompact===compact&&priorFold===reveal&&priorHeld===heldIndex&&priorAmbient===ambient)return;
+  if(!force&&prior===clip&&priorMono===mono&&priorCompact===compact&&priorHeld===heldIndex&&priorAmbient===ambient&&now-last<31&&!(priorFold!==reveal&&(reveal===0||reveal===1)))return;
+  prior=clip;priorIndex=index;priorMono=mono;priorCompact=compact;priorFold=reveal;priorHeld=heldIndex;priorAmbient=ambient;last=now;
   // Keep mobile marks readable in a physically small projected instrument.
   // The real 960 samples, chronology, equal channel scales and ±0.5 FS bounds
   // remain unchanged; the HTML console carries the full textual legend.
@@ -62,6 +65,21 @@ export function createPrecisionScope(T){
   const left=layout.left,right=layout.right,width=right-left,sy=layout.lanes;
   const glass=ctx.createLinearGradient(0,0,0,H);glass.addColorStop(0,'#101819');glass.addColorStop(.5,'#0a1113');glass.addColorStop(1,'#101618');ctx.fillStyle=glass;ctx.fillRect(0,0,W,H);
   ctx.strokeStyle='#a7bbc144';ctx.lineWidth=2;ctx.strokeRect(6,6,W-12,H-12);
+  if(ambient){
+   // A visibly labelled illustration only on the silent pre-listening hero.
+   // No grid scale, exact cursor, proof values or measured claim in this mode.
+   ctx.textBaseline='middle';ctx.fillStyle='#d0d8d1';ctx.font=compact?'700 37px monospace':'600 22px monospace';
+   ctx.fillText('AMBIENT SIGNAL STUDY',left,compact?36:27);
+   ctx.textAlign='right';ctx.fillText('NO AUDIO',right,compact?36:27);ctx.textAlign='left';
+   for(let ch=0;ch<3;ch++){
+    const y=sy[ch],band=ambientBands[ch];ctx.strokeStyle='#829a983a';ctx.lineWidth=1.1;
+    ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke();
+    ctx.fillStyle=colors[ch];ctx.font=compact?'700 67px monospace':'600 34px monospace';ctx.fillText(compact?CHANNELS[ch]:['LEFT','RIGHT','MONO'][ch],30,compact?y:y-62);
+    drawSilkRibbon(ctx,{...band,left,right,y,amp:layout.amp*1.15,color:colors[ch],compact,decorative:true,mainWidth:compact?4.6:3.4});
+   }
+   ctx.fillStyle='#a6b8b7';ctx.font=compact?'600 30px monospace':'500 18px monospace';ctx.fillText('PLAY FOR LIVE PCM',left,compact?632:643);tex.needsUpdate=true;return;
+  }
+
   ctx.fillStyle='#c7efef08';ctx.fillRect(right+17,compact?24:49,W-right-33,compact?612:555);
   if(!compact){ctx.fillStyle='#bdd2d30a';ctx.fillRect(9,9,W-18,30);
   ctx.textBaseline='middle';ctx.font='600 22px monospace';ctx.fillStyle='#b7c5c3';ctx.fillText('PCM SCOPE  /  48 kHz  /  ±0.5 FS',X,27);
@@ -73,22 +91,11 @@ export function createPrecisionScope(T){
    if(!compact){ctx.fillStyle='#9ab1ad';ctx.font='500 15px monospace';ctx.fillText('+0.5',55,y-division);ctx.fillText('−0.5',55,y+division);}
    ctx.fillStyle=colors[ch];ctx.font=compact?'700 86px monospace':'600 38px monospace';ctx.fillText(compact?CHANNELS[ch]:['LEFT','RIGHT','MONO'][ch],30,compact?y:y-102);
    const source=clip[CHANNELS[ch]],n=source.length,data=buffers[ch];const start=((Math.trunc(index)-WINDOW_SAMPLES+1)%n+n)%n;for(let i=0,j=start;i<WINDOW_SAMPLES;i++,j=(j+1)%n)data[i]=source[j];ctx.beginPath();
-   // Every drawn centerline vertex is the actual PCM sample. The translucent
-   // ribbon is an area fill from that trace to zero, never an additional signal.
-   let peak=0;for(const v of data)peak=Math.max(peak,Math.abs(v));
+   // Live quantitative trace: one exact PCM centerline, decorative silk shading
+   // and zero-area fill; the axes and sample bridge retain their exact mapping.
    const color=ch===2&&!mono?'#8da6a0':colors[ch];
-   const path=()=>{ctx.beginPath();for(let i=0;i<data.length;i++){const x=left+width*i/(data.length-1),v=y-layout.amp*data[i];i?ctx.lineTo(x,v):ctx.moveTo(x,v)}};
-   if(peak>1e-7){
-    path();ctx.lineTo(right,y);ctx.lineTo(left,y);ctx.closePath();
-    const ribbon=ctx.createLinearGradient(0,y-layout.division,0,y+layout.division);ribbon.addColorStop(0,color+'a8');ribbon.addColorStop(.34,color+'64');ribbon.addColorStop(.5,color+'28');ribbon.addColorStop(.66,color+'64');ribbon.addColorStop(1,color+'a8');ctx.fillStyle=ribbon;ctx.fill();
-    // Engraved-looking contour filaments fill the actual signal-to-zero area.
-    // They are low-opacity subdivisions of this one ribbon, never separate samples
-    // or new waveforms. The brighter centerline remains the exact amplitude.
-    ctx.lineJoin='round';ctx.lineCap='round';ctx.strokeStyle=color;
-    for(const f of [.25,.46,.67,.84]){ctx.globalAlpha=.13+f*.13;ctx.lineWidth=compact?4:3;ctx.beginPath();for(let i=0;i<data.length;i++){const x=left+width*i/(data.length-1),v=y-layout.amp*data[i]*f;i?ctx.lineTo(x,v):ctx.moveTo(x,v);}ctx.stroke();}
-    path();ctx.globalAlpha=.20;ctx.lineWidth=compact?38:31;ctx.stroke();ctx.globalAlpha=.36;ctx.lineWidth=compact?18:15;ctx.stroke();ctx.globalAlpha=1;
-   }
-   path();ctx.strokeStyle=color;ctx.lineWidth=compact?(ch===2&&mono?9:7.5):(ch===2&&mono?6:5);ctx.lineJoin='round';ctx.lineCap='round';ctx.globalAlpha=1;ctx.stroke();
+   drawSilkRibbon(ctx,{data,left,right,y,amp:layout.amp,color,compact,mainWidth:compact?(ch===2&&mono?9:7.5):(ch===2&&mono?6:5)});
+
   }
   // Cursor across all channels at the newest actual sample. It is the same
   // endpoint tracked through the speaker-driven physical bridge.
@@ -114,7 +121,7 @@ export function createPrecisionScope(T){
   }
   if(!compact){ctx.font='500 16px monospace';ctx.fillStyle='#9eb3af';
   for(let i=0;i<=4;i++){ctx.textAlign=i===0?'left':i===4?'right':'center';ctx.fillText(['−20','−15','−10','−5','0 ms'][i],X+WIDTH*i/4,619)}ctx.textAlign='left';
-  ctx.fillStyle='#a6b8b7';ctx.font='600 22px monospace';ctx.fillText(mono?'MONO OUTPUT ACTIVE · ACTUAL SAMPLES':'MONO PREVIEW · ACTUAL SAMPLES',X,643);ctx.textAlign='right';ctx.fillText('M = (L + R) / 2',1506,643);ctx.textAlign='left';}tex.needsUpdate=true;
+  ctx.fillStyle='#a6b8b7';ctx.font='600 22px monospace';ctx.fillText(mono?'MONO ACTIVE · ACTUAL TRACE / ILLUSTRATIVE FILL':'MONO PREVIEW · ACTUAL TRACE / ILLUSTRATIVE FILL',X,643);ctx.textAlign='right';ctx.fillText('M = (L + R) / 2',1506,643);ctx.textAlign='left';}tex.needsUpdate=true;
  }
- return {screen,update:render,inspect:()=>({index:priorIndex,fold:priorFold,heldIndex:priorHeld,compact:priorCompact}),dispose(){tex.dispose();screen.geometry.dispose();screen.material.dispose()}};
+ return {screen,canvas,update:render,inspect:()=>({index:priorIndex,fold:priorFold,heldIndex:priorHeld,compact:priorCompact,ambient:priorAmbient}),dispose(){tex.dispose();screen.geometry.dispose();screen.material.dispose()}};
 }

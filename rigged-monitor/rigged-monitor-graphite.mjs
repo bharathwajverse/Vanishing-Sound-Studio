@@ -16,7 +16,7 @@ export function readMonitorMotion(clip,index,mono=false){
 // UV tile density is handled per physical component; detail is chiefly in roughness
 // and normals rather than contrasting color flecks.
 function packTextures(T,spec){
- const n=256, size=n*n, f=new Float32Array(size);
+ const n=spec.kind==='flax'?512:256, size=n*n, f=new Float32Array(size);
  const hash=(x,y)=>{let h=Math.imul(x+193,0x45d9f3b)^Math.imul(y+71,0x27d4eb2d);h=Math.imul(h^(h>>>16),0x45d9f3b);return ((h^(h>>>16))>>>0)/4294967295-.5;};
  const smooth=t=>t*t*(3-2*t);
  const noise=(u,v,sx,sy)=>{const px=u*sx,py=v*sy,x=Math.floor(px),y=Math.floor(py),tx=smooth(px-x),ty=smooth(py-y);
@@ -25,10 +25,19 @@ function packTextures(T,spec){
  };
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
   const u=x/n,v=y/n, fine=noise(u,v,96,96);
-  const nx=u*52+.10*noise(u,v,13,17),ny=v*52+.10*noise(v,u,17,13),ix=Math.floor(nx),iy=Math.floor(ny);
-  const warp=Math.pow(.5+.5*Math.cos(2*Math.PI*(nx-.5)),1.8),weft=Math.pow(.5+.5*Math.cos(2*Math.PI*(ny-.5)),1.8);
-  const woven=(ix+iy)%2===0?.25*warp+.75*weft:.75*warp+.25*weft;
-  const surface=spec.kind==='flax'? .54*(woven-.5)+.26*noise(u,v,47,11)+.20*fine:
+  let flax=0;
+  if(spec.kind==='flax'){
+   // Raised warp and weft fibres with irregular spacing, local slubs and
+   // sparse broken hairlines. Larger variation follows each fibre's axis.
+   // Nothing here changes the real driver geometry or PCM excursion.
+   const nx=u*54+.44*noise(u,v,9,13)+.15*noise(u,v,43,9),ny=v*68+.39*noise(u,v,11,7)+.18*noise(u,v,10,43),ix=Math.floor(nx),iy=Math.floor(ny);
+   const warp=Math.pow(.5+.5*Math.cos(2*Math.PI*(nx-.5)),2.3)*(1+.34*noise(u,v,54,9));
+   const weft=Math.pow(.5+.5*Math.cos(2*Math.PI*(ny-.5)),2.1)*(1+.35*noise(u,v,9,68));
+   const crest=(ix+iy)%2===0?.66*warp+.34*weft:.34*warp+.66*weft;
+   const hairs=.6*noise(u,v,171,38)+.4*noise(u,v,39,181);
+   flax=.51*(crest-.38)+.22*noise(u,v,34,7)+.13*noise(u,v,11,42)+.14*hairs;
+  }
+  const surface=spec.kind==='flax'? flax:
    spec.kind==='fibre'? .40*noise(u,v,76,29)+.36*noise(u,v,29,81)+.24*fine :
    spec.kind==='fabric'? .18*Math.sin(2*Math.PI*64*u)*Math.sin(2*Math.PI*64*v)+.65*fine :
    spec.kind==='rubber'? .72*noise(u,v,70,70)+.28*fine :
@@ -61,21 +70,26 @@ export function mountRiggedMonitor({T,loader=new GLTFLoader(),onError=()=>{},sca
  }materials.push(m);return m;};
  // Keep the housing charcoal and rubber neutral. Finer roughness variation and
  // dielectric highlights reveal the cast surface without turning it into chrome.
- const rubber=make({kind:'rubber',tint:[27,29,30],rough:.57,grit:.25,detail:.065,roughVariation:.045,normal:.16,specular:.68,repeat:2});
- const paper=make({kind:'flax',tint:[159,136,103],rough:.77,grit:.64,detail:.30,roughVariation:.10,normal:.40,specular:.43,repeat:1});
- const cap=make({kind:'fabric',tint:[39,39,38],rough:.91,grit:.38,detail:.11,roughVariation:.06,normal:.28,specular:.45,repeat:1});
+ const rubber=make({kind:'rubber',tint:[29,28,25],rough:.47,grit:.25,detail:.065,roughVariation:.085,normal:.21,specular:.76,repeat:2});
+ const paper=make({kind:'flax',tint:[159,124,83],rough:.78,grit:1.22,detail:.42,roughVariation:.13,normal:.68,specular:.50,repeat:1});paper.sheen=.24;paper.sheenColor.setRGB(.36,.23,.11);paper.sheenRoughness=.73;
+ const cap=make({kind:'fabric',tint:[32,31,30],rough:.81,grit:.48,detail:.15,roughVariation:.07,normal:.36,specular:.47,repeat:1});
  const coated=make({kind:'grit',tint:[43,45,46],rough:.60,grit:.30,detail:.055,roughVariation:.10,normal:.23,specular:.72,repeat:3},0,'coating');
- const socket=make({kind:'metal',tint:[108,113,115],rough:.43,grit:.18,detail:.065,roughVariation:.065,normal:.16,specular:.65,repeat:2},.85);
+ const socket=make({kind:'metal',tint:[115,104,89],rough:.38,grit:.28,detail:.08,roughVariation:.09,normal:.23,specular:.65,repeat:2},.82);
  const gasket=make({kind:'fabric',tint:[23,24,23],rough:.95,grit:.28,detail:.08,roughVariation:.055,normal:.18,repeat:2,scanTint:[.035,.037,.038]},0,'cloth');
  const graphite=make({kind:'grit',tint:[30,33,34],rough:.70,grit:.28,detail:.070,roughVariation:.07,normal:.18,specular:.48,repeat:4},0);
  const frontCoat=make({kind:'grit',tint:[35,39,41],rough:.70,grit:.25,detail:.06,roughVariation:.08,normal:.21,specular:.49,repeat:3});
  // Separate vertical-grain baffle from the matte charcoal outer cabinet.
  // The existing locally stored CC0 wood scan is used, not pixels from the reference photograph.
- const veneer=new T.MeshPhysicalMaterial({color:0x504740,roughness:.76,metalness:0,specularIntensity:.42});
+ // The material response is from actual wood scan color, tangent normals and
+ // roughness. A dark stain is applied in linear light; don't paint highlights
+ // into the photograph or use a glossy plastic clearcoat.
+ const veneer=new T.MeshPhysicalMaterial({color:0x504238,roughness:.76,metalness:0,specularIntensity:.58,clearcoat:.08,clearcoatRoughness:.56});
+ const sideVeneer=new T.MeshPhysicalMaterial({color:0x252019,roughness:.88,metalness:0,specularIntensity:.47,side:T.DoubleSide});
  const woodScan=scannedMaps.wood;
- if(woodScan?.albedo?.isTexture){veneer.map=woodScan.albedo;veneer.color.setRGB(.145,.148,.153);}
- if(woodScan?.normal?.isTexture){veneer.normalMap=woodScan.normal;veneer.normalScale.set(.31,.31);}
- materials.push(veneer);veneer.name='Original dark vertical-grain walnut baffle';
+ if(woodScan?.albedo?.isTexture){veneer.map=woodScan.albedo;veneer.color.setRGB(.165,.148,.126);sideVeneer.map=woodScan.albedo;sideVeneer.color.setRGB(.065,.052,.040);}
+ if(woodScan?.normal?.isTexture){veneer.normalMap=woodScan.normal;veneer.normalScale.set(.52,.52);sideVeneer.normalMap=woodScan.normal;sideVeneer.normalScale.set(.43,.43);}
+ if(woodScan?.roughness?.isTexture){veneer.roughnessMap=woodScan.roughness;sideVeneer.roughnessMap=woodScan.roughness;}
+ materials.push(veneer,sideVeneer);veneer.name='Original dark open-pore vertical walnut baffle';sideVeneer.name='Dark-stained walnut cabinet wrap';
  const seam=make({kind:'rubber',tint:[22,24,24],rough:.86,grit:.15,detail:.035,roughVariation:.035,normal:.14,specular:.4,repeat:2});
  const waveguide=make({kind:'grit',tint:[30,33,35],rough:.53,grit:.21,detail:.035,roughVariation:.065,normal:.21,specular:.72,repeat:3});
  const clothDome=cap.clone();clothDome.color.setScalar(.65);materials.push(clothDome);
@@ -118,7 +132,7 @@ export function mountRiggedMonitor({T,loader=new GLTFLoader(),onError=()=>{},sca
   ns.needsUpdate=true;return g;
  }
  graphite.side=T.DoubleSide;
- const sleeve=m(shellGeometry(),graphite,0,.05,0);sleeve.name='Ribless continuous graphite casting, eased radius and rear taper';
+ const sleeve=m(shellGeometry(),woodScan?.albedo?.isTexture?sideVeneer:graphite,0,.05,0);sleeve.name='Ribless continuous walnut-wrapped enclosure, eased radius and rear taper';
  box(1.34,2.39,.06,.065,frontCoat,0,.05,-.745).name='Recessed amplifier back cover graphite';
  box(1.385,2.46,.22,.050,gasket,0,.05,-.544).name='Acoustically opaque internal liner';
  const face=new T.Shape(), w=.754,h=1.275,r=.161;
@@ -136,12 +150,12 @@ export function mountRiggedMonitor({T,loader=new GLTFLoader(),onError=()=>{},sca
  // The source wood scan grain is horizontal. Swap UV axes so grain follows
  // the long vertical dimension of this front panel; real color and normal maps remain paired.
  const fpos=faceGeom.attributes.position,fuv=faceGeom.attributes.uv;
- for(let i=0;i<fpos.count;i++)fuv.setXY(i,.10+.82*(fpos.getY(i)+h)/(2*h),.05+1.55*(fpos.getX(i)+w)/(2*w));
+ for(let i=0;i<fpos.count;i++)fuv.setXY(i,.03+.96*(fpos.getY(i)+h)/(2*h),.12+.92*(fpos.getX(i)+w)/(2*w));
  fuv.needsUpdate=true;
  const front=m(faceGeom,veneer,0,.05,.715);front.name='Vertically grained wooden baffle with real cutouts and countersunk fasteners';
  // Recessed sockets, chamfered inner hexalobe and black bottoms. Bolt tips
  // remain within the front face (front bevel is z=.773), avoiding fake protrusions.
- const oxide=new T.MeshStandardMaterial({color:0x303234,roughness:.47,metalness:.78});materials.push(oxide);
+ const oxide=new T.MeshStandardMaterial({color:0x4a4236,roughness:.44,metalness:.78});materials.push(oxide);
  const screw=new T.Shape();screw.absarc(0,0,.024,0,Math.PI*2);
  const socketHole=new T.Path();
  for(let i=0;i<72;i++){const a=-i/72*2*Math.PI,r=.0085+.0018*Math.cos(6*a);const x=r*Math.cos(a),y=r*Math.sin(a);if(i===0)socketHole.moveTo(x,y);else socketHole.lineTo(x,y);}
@@ -238,7 +252,7 @@ export function mountRiggedMonitor({T,loader=new GLTFLoader(),onError=()=>{},sca
   if(Math.hypot(x,y)>.099)continue;
   const aperture=new T.Path();aperture.absarc(x,y,.0058,0,Math.PI*2,true);grilleShape.holes.push(aperture);
  }
- const grilleMat=new T.MeshStandardMaterial({color:0x68696a,roughness:.63,metalness:.48});materials.push(grilleMat);
+ const grilleMat=new T.MeshStandardMaterial({color:0x6d6250,roughness:.59,metalness:.49});materials.push(grilleMat);
  const grill=m(new T.ExtrudeGeometry(grilleShape,{depth:.004,bevelEnabled:false,curveSegments:8}),grilleMat,0,.78,.779);
  grill.name='Punched protective tweeter grille with genuine openings';
  const grilleRim=m(new T.TorusGeometry(.111,.006,12,64),waveguide,0,.78,.782);grilleRim.name='Protective grille mounting ring';

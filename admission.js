@@ -9,30 +9,24 @@ export function admissionPaths(clip,index=0){
   return (i?'L':'M')+(42+i*(636/239)).toFixed(2)+' '+(base[ch]-clip[key][j]*108).toFixed(2);
  }).join(' '));
 }
-// Stylized opening ribbons are authored ambient geometry, never a substitute
-// for PCM on the live scope. Both input forms are mirrored about y=106;
-// the actual mono path beneath them is sampled by admissionPaths above.
-export function admissionRibbonPaths(channel=0,strands=11){
- const sign=channel===1?-1:1, count=40, layers=Math.max(3,Math.min(17,Math.trunc(strands)||11));
- const at=(t,k)=>{
-  const env=Math.pow(Math.sin(Math.PI*t),1.2)*(0.64+0.36*Math.sin(Math.PI*t*2.1+.7)**2);
-  const spread=(k-(layers-1)/2)/((layers-1)/2),phase=spread*.8;
-  const a=1.7+0.37*Math.sin(2*Math.PI*t), v=24*Math.sin(2*Math.PI*(a*t+.055*Math.sin(4*Math.PI*t)) + phase);
-  const b=8*Math.sin(2*Math.PI*(3.55*t-.04)+spread*1.7), c=5*Math.sin(2*Math.PI*(5.15*t+.09)+spread*.7);
-  return 106+sign*env*(v+b+c)*(0.85+.15*Math.cos(spread*Math.PI*.7));
- };
- return Array.from({length:layers},(_,k)=>{
-  const pts=Array.from({length:count+1},(_,i)=>[42+636*i/count,at(i/count,k)]);
-  // Catmull-Rom to cubic Bezier; finite deterministic paths, no per-frame work.
-  let d=`M${pts[0][0].toFixed(2)} ${pts[0][1].toFixed(2)}`;
-  for(let i=0;i<count;i++){
-   const a=pts[Math.max(0,i-1)],b=pts[i],c=pts[i+1],e=pts[Math.min(count,i+2)];
-   const p=[b[0]+(c[0]-a[0])/6,b[1]+(c[1]-a[1])/6],q=[c[0]-(e[0]-b[0])/6,c[1]-(e[1]-b[1])/6];
-   d+=`C${p[0].toFixed(2)} ${p[1].toFixed(2)} ${q[0].toFixed(2)} ${q[1].toFixed(2)} ${c[0].toFixed(2)} ${c[1].toFixed(2)}`;
-  }
-  return d;
- });
+// One authored, softly tapered ribbon starts as a single directional signal
+// guide, then divides into three visual lanes. This is opening art, not PCM.
+const fadeEdge=t=>Math.pow(Math.max(0,Math.sin(Math.PI*t)),1.12);
+function mainCenter(t){const env=fadeEdge(t);return 106+env*(22*Math.sin(2*Math.PI*(2.08*t+.045*Math.sin(2*Math.PI*t)))+6*Math.sin(2*Math.PI*3.8*t+.36));}
+function mainWidth(t){return fadeEdge(t)*(14+12*Math.sin(2*Math.PI*t+.4)**2);}
+function bezier(points){let d=`M${points[0][0].toFixed(2)} ${points[0][1].toFixed(2)}`;for(let i=0;i<points.length-1;i++){const a=points[Math.max(0,i-1)],b=points[i],c=points[i+1],e=points[Math.min(points.length-1,i+2)],p=[b[0]+(c[0]-a[0])/6,b[1]+(c[1]-a[1])/6],q=[c[0]-(e[0]-b[0])/6,c[1]-(e[1]-b[1])/6];d+=`C${p[0].toFixed(2)} ${p[1].toFixed(2)} ${q[0].toFixed(2)} ${q[1].toFixed(2)} ${c[0].toFixed(2)} ${c[1].toFixed(2)}`;}return d;}
+export function admissionRibbonGeometry(branch=null,strands=9){
+ const count=64,layers=Math.max(3,Math.min(13,Math.trunc(strands)||9)),join=.56,joinX=42+636*join,joinY=mainCenter(join);
+ const center=t=>branch===null?mainCenter(t):branch==='trunk'?mainCenter(t*join):joinY+(106+(branch-1)*56-joinY)*(t*t*(3-2*t))+fadeEdge(t)*8*Math.sin(2*Math.PI*(1.44*t+branch*.16));
+ const width=t=>branch===null?mainWidth(t):branch==='trunk'?mainWidth(t*join)*Math.min(1,Math.max(0,(1-t)/.24)):fadeEdge(t)*(5.5+5*Math.sin(2*Math.PI*t+branch*.26)**2);
+ const x=t=>branch===null?42+636*t:branch==='trunk'?42+(joinX-42)*t:joinX+(678-joinX)*t;
+ const curve=k=>Array.from({length:count+1},(_,i)=>{const t=i/count;return [x(t),center(t)+width(t)*k];});
+ const top=curve(-1),bottom=curve(1).reverse(),silhouette=bezier(top)+bezier(bottom).replace(/^M/,'L')+'Z';
+ const lines=Array.from({length:layers},(_,i)=>bezier(curve((i-(layers-1)/2)/((layers-1)/2))));
+ return {silhouette,lines,start:[x(0),center(0)],end:[x(1),center(1)]};
 }
+// Backward-compatible helper for any audit tools which read authored paths.
+export function admissionRibbonPaths(channel=null,strands=9){return admissionRibbonGeometry(channel,strands).lines;}
 // A renderer may be slow on a cold load. Never start cinematic time until a
 // genuine rendered frame is confirmed, or the known-compatible view is chosen.
 export function createAdmissionGate({limit=16000,schedule=setTimeout,unschedule=clearTimeout}={}){
@@ -60,25 +54,20 @@ export function mountAdmission({clip,root,onDone=()=>{},onCueEnter,onStart=()=>{
  const overlay=document.createElement('section');
  overlay.className='admission';overlay.dataset.preparing='true';
  overlay.setAttribute('aria-label','Opening sequence');overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
- overlay.innerHTML='<div class="admission__panel"><div class="admission__preparation" role="status" aria-live="polite"><span>01 / LIVE STUDIO</span><strong>Preparing the<br>listening room.</strong><small>Loading the first rendered 3D frame. No audio is playing. You can skip the opening.</small></div><div class="admission__compatibility" role="status">COMPATIBLE VISUAL PREVIEW · AUDIO UNCHANGED</div><div class="admission__curtain" aria-hidden="true"></div><div class="admission__macro" aria-hidden="true"></div><div class="admission__register"><span>A SOUND STUDY / 001</span><span>VISUAL PROLOGUE</span></div><div class="admission__figure"><svg viewBox="0 0 720 212" aria-hidden="true"><defs><linearGradient id="admissionCopper" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#eeb497"/><stop offset="1" stop-color="#94634f"/></linearGradient><linearGradient id="admissionSilver" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#d3e2fb"/><stop offset="1" stop-color="#6882a0"/></linearGradient></defs><path class="admission__ruler" d="M42 106H678"/><g class="admission__signal"></g></svg><div class="admission__legend" aria-hidden="true"><span>STYLIZED SIGNAL STUDY</span><span>LIVE PCM IN STUDIO</span></div></div><div class="admission__beats" aria-hidden="true"><span>Two channels.</span><span>One output.</span><span class="admission__result"></span></div><p class="admission__title" aria-hidden="true"><span class="admission__line"><span>THE VANISHING</span></span><span class="admission__line"><em>SOUND.</em></span></p><div class="admission__timeline" aria-hidden="true"><span></span></div><div class="admission__actions"><button type="button" class="admission__cue">Enter with sound</button><button type="button" class="admission__skip">Skip opening</button></div><span class="admission__paper" aria-hidden="true"></span></div>';
+ overlay.innerHTML='<div class="admission__panel"><div class="admission__preparation" role="status" aria-live="polite"><span>01 / LIVE STUDIO</span><strong>Preparing the<br>listening room.</strong><small>Loading the first rendered 3D frame. No audio is playing. You can skip the opening.</small></div><div class="admission__compatibility" role="status">COMPATIBLE VISUAL PREVIEW · AUDIO UNCHANGED</div><div class="admission__curtain" aria-hidden="true"></div><div class="admission__macro" aria-hidden="true"></div><div class="admission__register"><span>A SOUND STUDY / 001</span><span>VISUAL PROLOGUE</span></div><div class="admission__figure"><svg viewBox="0 0 720 212" aria-hidden="true"><defs><linearGradient id="admissionRouteGradient" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#e4b997"/><stop offset=".54" stop-color="#f0dfc9"/><stop offset="1" stop-color="#a9d0fa"/></linearGradient></defs><g class="admission__signal"></g></svg><div class="admission__legend" aria-hidden="true"><span>STYLIZED SIGNAL STUDY</span><span>LIVE PCM IN STUDIO</span></div></div><div class="admission__beats" aria-hidden="true"><span>Sound begins.</span><span>Follow the signal.</span><span class="admission__result"></span></div><p class="admission__title" aria-hidden="true"><span class="admission__line"><span>THE VANISHING</span></span><span class="admission__line"><em>SOUND.</em></span></p><div class="admission__timeline" aria-hidden="true"><span></span></div><div class="admission__actions"><button type="button" class="admission__cue">Enter with sound</button><button type="button" class="admission__skip">Skip opening</button></div><span class="admission__paper" aria-hidden="true"></span></div>';
  overlay.querySelector('.admission__result').textContent=clip.M.every(v=>Math.abs(v)<1e-8)?'Sound disappears.':'What remains?';
  const loadingArt=document.getElementById('boot-ribbons');
  if(loadingArt){const copy=loadingArt.cloneNode(true);copy.removeAttribute('id');overlay.querySelector('.admission__preparation').append(copy);}
  const g=overlay.querySelector('.admission__signal');
- for(let i=0;i<2;i++){
-  const ribbon=document.createElementNS(svgNS,'g');ribbon.setAttribute('class','admission__ribbon admission__ribbon--'+i);
-  const strands=admissionRibbonPaths(i);
-  strands.forEach((d,k)=>{
-   const p=document.createElementNS(svgNS,'path');p.setAttribute('d',d);
-   const center=k===Math.floor(strands.length/2);
-   p.setAttribute('class',center?'admission__ribbon-path admission__ribbon-path--leader':'admission__ribbon-path');
-   p.setAttribute('stroke-opacity',center?'0.94':String((.18+.16*(1-Math.abs(k-(strands.length-1)/2)/((strands.length-1)/2))).toFixed(2)));
-   ribbon.append(p);
-  });
+ function drawRibbon(branch,kind){
+  const ribbon=document.createElementNS(svgNS,'g');ribbon.setAttribute('class','admission__ribbon '+kind);
+  const art=admissionRibbonGeometry(branch);const fill=document.createElementNS(svgNS,'path');fill.setAttribute('d',art.silhouette);fill.setAttribute('class','admission__ribbon-skin');ribbon.append(fill);
+  art.lines.forEach((d,k)=>{const path=document.createElementNS(svgNS,'path');path.setAttribute('d',d);const center=k===Math.floor(art.lines.length/2);path.setAttribute('class',center?'admission__ribbon-path admission__ribbon-path--leader':'admission__ribbon-path');path.setAttribute('stroke-opacity',center?'0.96':String(.18+.18*(1-Math.abs(k-(art.lines.length-1)/2)/((art.lines.length-1)/2))));ribbon.append(path);});
   g.append(ribbon);
  }
- const monoPath=document.createElementNS(svgNS,'path');
- monoPath.setAttribute('d',paths[2]);monoPath.setAttribute('class','admission__mono-trace');g.append(monoPath);
+ drawRibbon(null,'admission__ribbon--single');
+ drawRibbon('trunk','admission__ribbon--trunk');
+ for(let ch=0;ch<3;ch++)drawRibbon(ch,'admission__ribbon--branch admission__ribbon--branch-'+ch);
  const prevFocus=document.activeElement, htmlStyle=document.documentElement.style, bodyStyle=document.body.style;
  const oldOverflow=[htmlStyle.overflow,bodyStyle.overflow];
  const siblings=[...document.body.children].filter(n=>!['SCRIPT','STYLE','LINK'].includes(n.tagName));
