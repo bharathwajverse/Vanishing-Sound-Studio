@@ -48,6 +48,7 @@ const opacityGradient=(ctx,left,right,color,alpha,edge=true)=>{
  */
 export function drawSilkRibbon(ctx,{data,left,right,y,amp,color,compact=false,decorative=false,widths=null,mainWidth=5,motionPhase=0,variant=SELECTED_WAVE_VARIANT}){
  const n=data?.length||0;if(!ctx||n<2||!Number.isFinite(amp))return;
+ const modern=decorative&&(variant==='folded'||variant==='satin');
  const span=right-left,step=Math.max(1,Math.ceil((n-1)/240));
  let peak=0;for(let i=0;i<n;i++)peak=Math.max(peak,Math.abs(data[i]));
  const hasInk=decorative?Boolean(widths?.some(v=>v>0)):peak>1e-7;
@@ -62,9 +63,12 @@ export function drawSilkRibbon(ctx,{data,left,right,y,amp,color,compact=false,de
  const forward=fn=>{for(let i=0;i<n-1;i+=step)fn(i);fn(n-1)};
  const reverse=fn=>{for(let i=n-1;i>0;i-=step)fn(i);fn(0)};
  const polygon=(fraction,alpha,drift=0)=>{
+  const shape=(i,side)=>{const t=i/(n-1),w=widthAt(i);if(!modern)return center(i)+w*drift*Math.sin(Math.PI*i/(n-1)*2-motionPhase*.9)+side*fraction*w;
+   const theta=2*Math.PI*(1.22*t)-motionPhase*.56+drift*1.7;const turn=.30+.70*Math.abs(Math.cos(theta));
+   return center(i)+w*(drift*1.10*Math.sin(1.35*theta+.4)+side*fraction*turn+fraction*.10*Math.sin(theta));};
   ctx.beginPath();let first=true;
-  forward(i=>{const yy=center(i)+widthAt(i)*drift*Math.sin(Math.PI*i/(n-1)*2-motionPhase*.9)-fraction*widthAt(i);first?(ctx.moveTo(xAt(i),yy),first=false):ctx.lineTo(xAt(i),yy)});
-  reverse(i=>ctx.lineTo(xAt(i),center(i)+widthAt(i)*drift*Math.sin(Math.PI*i/(n-1)*2-motionPhase*.9)+fraction*widthAt(i)));
+  forward(i=>{const yy=shape(i,-1);first?(ctx.moveTo(xAt(i),yy),first=false):ctx.lineTo(xAt(i),yy)});
+  reverse(i=>ctx.lineTo(xAt(i),shape(i,1)));
   ctx.closePath();ctx.fillStyle=opacityGradient(ctx,left,right,color,alpha,decorative);ctx.fill();
  };
  if(hasInk){
@@ -75,7 +79,7 @@ export function drawSilkRibbon(ctx,{data,left,right,y,amp,color,compact=false,de
    ctx.beginPath();let first=true;forward(i=>{first?(ctx.moveTo(xAt(i),center(i)),first=false):ctx.lineTo(xAt(i),center(i));});
    ctx.lineTo(right,y);ctx.lineTo(left,y);ctx.closePath();ctx.fillStyle=opacityGradient(ctx,left,right,color,.12,false);ctx.fill();
   }
-  if(decorative){const p=profileFor(variant),layers=variant==='volume'?[[1,.10,.12],[.82,.14,-.15],[.64,.16,.2],[.46,.17,-.2],[.28,.19,.12],[.12,.2,0]]:variant==='silk'?[[1,.12,0],[.72,.14,.08],[.42,.17,-.09],[.18,.12,0]]:[[1,.13,0],[.86,.10,.10],[.69,.11,-.12],[.51,.14,.17],[.32,.16,-.14],[.14,.13,0]];for(const [fraction,alpha,drift] of layers)polygon(fraction,alpha,drift*p.depth/.55);}
+  if(decorative){const p=profileFor(variant),layers=modern?[[.82,.14,-.42],[.72,.18,.42],[.43,.12,0]]:variant==='volume'?[[1,.10,.12],[.82,.14,-.15],[.64,.16,.2],[.46,.17,-.2],[.28,.19,.12],[.12,.2,0]]:variant==='silk'?[[1,.12,0],[.72,.14,.08],[.42,.17,-.09],[.18,.12,0]]:[[1,.13,0],[.86,.10,.10],[.69,.11,-.12],[.51,.14,.17],[.32,.16,-.14],[.14,.13,0]];for(const [fraction,alpha,drift] of layers)polygon(fraction,alpha,drift*p.depth/.55);}
   else {polygon(1,.24);polygon(.60,.16);polygon(.27,.12);}
   ctx.strokeStyle=color;ctx.lineJoin='round';ctx.lineCap='round';
   // Interleaved silk-like filaments. Lower density and lower opacity than the
@@ -88,7 +92,7 @@ export function drawSilkRibbon(ctx,{data,left,right,y,amp,color,compact=false,de
    ctx.beginPath();let first=true;
    forward(i=>{
     const t=i/(n-1),phase=decorative?lane*.68+.28*Math.sin(2*Math.PI*(1.85*t+lane*.31)-motionPhase*2.1):lane*.82+.10*Math.sin(2*Math.PI*(2.2*t+lane*.2));
-    const yy=center(i)+widthAt(i)*phase;
+    const yy=center(i)+widthAt(i)*(modern?lane*Math.cos(2*Math.PI*1.22*t-motionPhase*.56+lane*.4)+.12*Math.sin(2*Math.PI*1.8*t+lane*1.1-motionPhase*.4):phase);
     first?(ctx.moveTo(xAt(i),yy),first=false):ctx.lineTo(xAt(i),yy);
    });
    ctx.stroke();
@@ -127,8 +131,18 @@ export function flowingRibbonShape(channel,seconds,count=241,features=null,varia
   const b=edge*lobe*(center-swell*.93*Math.sin(q+phase*.36+.92));
   const c=edge*lobe*(center+swell*.65*Math.sin(1.31*q-1.16));
   const d=edge*lobe*(center-swell*.66*Math.sin(1.24*q+1.85));
-  const lo=Math.min(a,b,c,d),hi=Math.max(a,b,c,d);
-  data[i]=(lo+hi)*.5;widths[i]=(hi-lo)*.5+edge*.018;
+  const modern=variant==='satin'||variant==='folded';
+  const a1=edge*lobe*(.26*Math.sin(q+.5)+.06*Math.sin(1.6*q));
+  const b1=edge*lobe*(.29*Math.sin(q+1.9)+.06*Math.sin(1.5*q+.7));
+  const c1=edge*lobe*(.17*Math.sin(q-1.1)+.08*Math.sin(1.5*q+1.2));
+  const lo=modern?Math.min(a1,b1,c1):Math.min(a,b,c,d),hi=modern?Math.max(a1,b1,c1):Math.max(a,b,c,d);
+  const response=modern?featureCurve(features,1-t)*(1+.08*Math.max(0,attack)):1;
+  if(modern){
+   // Smooth coherent satin lobes, no cusp from taking a pointwise min/max.
+   const bell=.36+.64*Math.sin(q*.56+shift*.35)**2;
+   data[i]=edge*lobe*(.19*Math.sin(q+.2)+.045*Math.sin(1.42*q+.5))*response;
+   widths[i]=edge*lobe*bell*(.21+.06*bass)*response;
+  }else{data[i]=(lo+hi)*.5;widths[i]=(hi-lo)*.5+edge*.018;}
   max=Math.max(max,Math.abs(data[i])+widths[i]);
  }
  data[0]=data[n-1]=widths[0]=widths[n-1]=0;

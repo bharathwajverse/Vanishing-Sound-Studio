@@ -3,3 +3,9 @@
 .admission[data-cinematic-webgl="ready"] .admission__figure svg{visibility:hidden}
 .admission[data-preparing="true"] .cinematic-webgl,.admission[data-shattering="true"] .cinematic-webgl,.cinematic-webgl[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.cinematic-webgl{display:none!important}.admission[data-cinematic-webgl="ready"] .admission__figure svg{visibility:visible}}
+/* First confirmed worker draw, not worker creation, triggers a restrained handoff. */
+.admission .cinematic-webgl{opacity:0;transition:opacity .14s linear}
+.admission[data-cinematic-webgl="ready"] .cinematic-webgl{opacity:.96}
+.admission[data-registered-ribbon="ready"] .admission__figure svg{opacity:1;transition:opacity .14s linear}
+.admission[data-cinematic-webgl="ready"][data-registered-ribbon="ready"] .admission__figure svg{visibility:visible!important;opacity:0}
+@media(prefers-reduced-motion:reduce){.admission .cinematic-webgl,.admission .admission__figure svg{transition:none}}

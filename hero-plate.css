@@ -16,3 +16,17 @@ html[data-theme] .journey .world,html[data-theme] .journey:not([data-phase="0"])
 }
 
 @media(max-width:760px){html[data-theme] .journey .stage::after,html[data-theme] .journey[data-phase="0"]:not([data-renderer="webgl"]) .stage::after{background:none!important}}
+
+/* Portrait camera has a real, changing frame ratio. Never stretch the source:
+   dimensions follow that frame, aligned at the same wide join. */
+@media(max-width:760px) and (orientation:portrait) and (min-height:541px){
+ html[data-theme] .journey .world .approved-hero-plate>svg,
+ html[data-theme] .journey .world .approved-hero-plate[data-entry="true"]>svg{
+  width:100%;height:var(--portrait-photo-height,56.28vw);
+  top:var(--portrait-photo-top,58px);left:0;right:0;bottom:auto;
+  aspect-ratio:auto;transform:none;
+ }
+ html[data-theme] .journey .world .approved-hero-plate>figcaption{
+  top:calc(var(--portrait-photo-top,58px) + var(--portrait-photo-height,56.28vw) + 5px);
+ }
+}

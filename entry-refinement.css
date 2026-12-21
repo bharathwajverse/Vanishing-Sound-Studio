@@ -163,3 +163,194 @@ html[data-theme] .admission[data-ready-to-enter="true"] .admission__title{transf
 @media(max-height:520px) and (orientation:landscape){html[data-theme] .admission .admission__title{top:14%;font-size:clamp(32px,6vw,58px)}}
 
 .admission[data-cinematic-webgl="ready"] .admission__legend{visibility:hidden}
+
+/* V7.1 — optical prologue: a single exact photograph, opened by two quiet
+   matte blades. The camera owns the macro-to-wide change; no duplicate photo,
+   faux lens blur or color veil over the speaker. UI color stays in the chrome. */
+.admission .admission__panel::before,.admission .admission__panel::after{
+ content:"";position:absolute;z-index:3;left:0;right:0;height:30%;
+ background:var(--room,#081629);pointer-events:none;transform-origin:center;
+}
+.admission .admission__panel::before{
+ top:0;border-bottom:1px solid color-mix(in srgb,var(--secondary,#a6dfff) 64%,transparent);
+ animation:v71-open-top 4.08s cubic-bezier(.24,.75,.18,1) both;
+}
+.admission .admission__panel::after{
+ bottom:0;border-top:1px solid color-mix(in srgb,var(--secondary,#a6dfff) 44%,transparent);
+ animation:v71-open-bottom 4.08s cubic-bezier(.24,.75,.18,1) both;
+}
+@keyframes v71-open-top{
+ 0%{transform:translateY(-1%);opacity:1}
+ 4%{transform:translateY(-58%);opacity:1}
+ 9%{transform:translateY(-87%);opacity:1}
+ 18%,100%{transform:translateY(-102%);opacity:0}
+}
+@keyframes v71-open-bottom{
+ 0%{transform:translateY(1%);opacity:1}
+ 4%{transform:translateY(58%);opacity:1}
+ 9%{transform:translateY(87%);opacity:1}
+ 18%,100%{transform:translateY(102%);opacity:0}
+}
+html[data-theme] .admission .admission__curtain{
+ background:linear-gradient(180deg,rgba(4,8,10,.54) 0%,rgba(4,8,10,.08) 19%,transparent 42%,transparent 74%,rgba(4,8,10,.54) 100%);
+ animation:v71-vignette 4.08s linear both;
+}
+@keyframes v71-vignette{0%,12%{opacity:.5}45%,100%{opacity:.78}}
+.admission .admission__register{
+ inset:24px clamp(18px,4.5vw,76px) auto;z-index:5;padding:0 0 12px;
+ border-bottom:1px solid rgba(230,235,239,.35);color:var(--text);
+ align-items:center;animation:v71-register 4.08s both;letter-spacing:.095em;
+ text-shadow:0 1px 7px #000;
+}
+.admission__identity{display:flex;align-items:center;gap:10px}
+.admission__identity b{
+ font:800 18px/.9 var(--display,Arial,sans-serif);letter-spacing:-.08em;
+ color:var(--secondary);display:inline-block;
+}
+@keyframes v71-register{0%,4%{opacity:0;transform:translateY(-9px)}15%,100%{opacity:1;transform:none}}
+/* The connected vector is the first real visual route and the context-loss
+   fallback, registered by the owning SVG's actual screen transform. */
+html[data-theme] .admission .admission__figure{
+ top:0;left:0;width:100%;height:100%;transform:none;animation:none;opacity:1;
+ z-index:2;overflow:hidden;pointer-events:none;
+}
+.admission .admission__figure svg{display:block;width:100%;height:100%;overflow:hidden;visibility:hidden}
+.admission[data-registered-ribbon="ready"] .admission__figure svg{visibility:visible}
+.admission[data-cinematic-webgl="ready"] .admission__figure svg{visibility:hidden!important}
+.admission .admission__signal{mask-image:none;-webkit-mask-image:none}
+.admission .admission__ribbon--single{animation:none!important;transform:none;opacity:0}
+.admission .admission__ribbon--single .admission__ribbon-skin{fill-opacity:.45;stroke-opacity:.3;stroke-width:.6}
+.admission .admission__ribbon-face{fill:none;stroke:url(#admissionRouteGradient);stroke-width:5;stroke-linecap:round}
+.admission .admission__ribbon--single .admission__ribbon-path{stroke-width:1.1}
+.admission .admission__ribbon--trunk,.admission .admission__ribbon--branch{display:none}
+.admission .admission__legend{display:none!important}
+.admission .admission__beats{
+ display:block;z-index:4;left:clamp(18px,4.5vw,76px);top:auto;bottom:clamp(75px,11vh,120px);
+ width:min(46%,490px);transform:none;text-align:left;
+ font:550 clamp(12px,1.1vw,17px)/1.4 var(--reading,Arial,sans-serif);
+ text-transform:none;letter-spacing:.02em;color:var(--text);pointer-events:none;
+}
+.admission .admission__beats span{
+ position:absolute;inset:auto auto 0 0;width:100%;max-width:none;
+ animation:v71-beat 1.34s cubic-bezier(.24,.75,.22,1) both;
+ text-shadow:0 1px 12px #000;
+}
+.admission .admission__beats span b{
+ font:650 .75em/1 ui-monospace,monospace;letter-spacing:.12em;color:var(--secondary);
+ margin-right:12px;animation:none;
+}
+.admission .admission__beats span:nth-child(1){animation-delay:.1s}
+.admission .admission__beats span:nth-child(2){animation-delay:1.40s}
+.admission .admission__beats span:nth-child(3){animation-delay:2.70s}
+@keyframes v71-beat{0%{opacity:0;transform:translateY(8px)}17%,80%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-6px)}}
+.admission .admission__beats span:nth-child(3){animation-name:v71-beat-hold;color:var(--text)}
+@keyframes v71-beat-hold{0%{opacity:0;transform:translateY(8px)}24%,100%{opacity:1;transform:none}}
+/* Large editorial title lives beside the physical equipment, revealing in
+   stepped typographic masks rather than fading in whole paragraphs. */
+html[data-theme] .admission .admission__title{
+ left:auto;right:clamp(22px,5vw,100px);top:clamp(84px,10.8vh,145px);width:min(49vw,850px);
+ font-size:clamp(68px,8vw,136px);line-height:.78;letter-spacing:-.04em;
+ text-align:left;transform:none!important;animation:v71-title 4.08s both;
+ text-shadow:0 3px 28px rgba(0,0,0,.55);
+}
+@keyframes v71-title{0%,35%{opacity:0}40%,100%{opacity:1}}
+.admission .admission__line{padding-bottom:.1em;overflow:hidden}
+.admission .admission__line>span{
+ animation:v71-title-rise 4.08s cubic-bezier(.24,.8,.24,1) both;clip-path:none;
+}
+.admission .admission__title b:first-child{
+ display:block;font:750 .27em/1.3 var(--reading,Arial,sans-serif);letter-spacing:.26em;
+ margin-bottom:.22em;color:var(--text);animation:v71-title-label 4.08s both;
+}
+.admission .admission__title b:nth-child(2){display:block;font:inherit;animation:none}
+.admission .admission__line>em{animation:v71-title-second 4.08s cubic-bezier(.24,.8,.24,1) both}
+@keyframes v71-title-label{0%,35%{opacity:0;transform:translateY(100%)}48%,100%{opacity:1;transform:none}}
+@keyframes v71-title-rise{0%,38%{clip-path:inset(0 100% 0 0);transform:translateY(6%)}62%,100%{clip-path:inset(0);transform:none}}
+@keyframes v71-title-second{0%,47%{clip-path:inset(100% 0 0);transform:translateY(45%)}70%,100%{clip-path:inset(0);transform:none}}
+.admission .admission__question{
+ font:500 clamp(13px,1.25vw,19px)/1.2 var(--reading,Arial,sans-serif);letter-spacing:0;
+ margin-top:10px;display:flex;align-items:center;gap:11px;
+ animation:v71-subtitle 4.08s both;
+}
+.admission .admission__question::before{content:"";width:23px;height:2px;background:var(--accent);flex:none}
+@keyframes v71-subtitle{0%,64%{opacity:0;transform:translateY(11px)}82%,100%{opacity:1;transform:none}}
+.admission[data-ready-to-enter="true"] .admission__line>span,.admission[data-ready-to-enter="true"] .admission__line>em,.admission[data-ready-to-enter="true"] .admission__title b:first-child{animation:none!important;clip-path:none;opacity:1;transform:none}
+.admission[data-ready-to-enter="true"] .admission__title{animation:none!important;opacity:1}
+.admission[data-ready-to-enter="true"] .admission__beats span:nth-child(3){opacity:1;transform:none;animation:none}
+.admission[data-ready-to-enter="true"] .admission__question{animation:none;opacity:1;transform:none}
+.admission[data-scroll-scrubbing="true"] .admission__panel::before,.admission[data-scroll-scrubbing="true"] .admission__panel::after,
+.admission[data-ready-to-enter="true"] .admission__panel::before,.admission[data-ready-to-enter="true"] .admission__panel::after,
+.admission[data-preparing="true"] .admission__panel::before,.admission[data-preparing="true"] .admission__panel::after,
+.admission[data-shattering="true"] .admission__panel::before,.admission[data-shattering="true"] .admission__panel::after{display:none}
+html[data-theme] .admission[data-scroll-scrubbing="true"] .admission__figure{
+ animation:none;opacity:1;transform:none
+}
+.admission[data-scroll-scrubbing="true"] .admission__ribbon--single{animation:none!important;clip-path:revert}
+.admission[data-scroll-scrubbing="true"] .admission__register{animation:none;opacity:1;transform:none}
+.admission[data-scroll-scrubbing="true"] .admission__title{translate:0 calc(-5vh * var(--admission-scroll,0))}
+.admission[data-scroll-scrubbing="true"] .admission__question{animation:none;opacity:1}
+.admission[data-scroll-scrubbing="true"] .admission__beats{display:none}
+.admission .admission__actions{z-index:8}
+.admission .admission__scroll-hint{z-index:6}
+@media(max-width:760px) and (orientation:portrait){
+ .admission .admission__register{font-size:8px;inset:18px 5vw auto;gap:6px}
+ .admission__identity{gap:6px}.admission__identity b{font-size:16px}
+ html[data-theme] .admission .admission__title{
+  left:5vw;right:5vw;top:clamp(65px,11.2svh,96px);width:90vw;font-size:clamp(48px,14vw,82px);line-height:.8
+ }
+ .admission .admission__question{font-size:13px;margin-top:8px}
+ .admission .admission__beats{bottom:clamp(103px,17svh,142px);width:90vw;left:5vw;font-size:12px}
+ .admission .admission__scroll-hint{bottom:82px}
+ .admission .admission__panel::before,.admission .admission__panel::after{height:30%}
+}
+@media(max-height:520px) and (orientation:landscape){
+ html[data-theme] .admission .admission__title{top:65px;right:4vw;width:45vw;font-size:clamp(43px,7.3vw,65px)}
+ .admission .admission__register{inset:12px 4vw auto;font-size:9px;padding-bottom:5px}
+ .admission .admission__beats{bottom:65px}
+ .admission .admission__question{font-size:12px;margin-top:5px}
+ .admission .admission__scroll-hint{bottom:56px}
+}
+@media(prefers-reduced-motion:reduce){.admission .admission__panel::before,.admission .admission__panel::after{display:none!important}}
+
+
+/* Real loading state uses the same warm-to-glacier route rather than a boxed
+   imitation instrument. The optical slit opens directly into the cone macro. */
+#boot-preparation .ambient-study,.admission .admission__preparation .ambient-study{
+ border:0;box-shadow:none;background:none;padding:12px 0 6px;
+}
+#boot-preparation .ambient-study::after,.admission .admission__preparation .ambient-study::after{
+ width:1px;background:linear-gradient(transparent,var(--secondary),transparent);height:65%;top:12%;
+}
+#boot-preparation>strong,.admission .admission__preparation>strong{
+ font-size:clamp(42px,8vw,114px);line-height:.85;letter-spacing:-.05em
+}
+#boot-preparation .boot-instrument,.admission .admission__preparation .boot-instrument{max-width:240px}
+
+/* Gallery-consistent action: one small accent indicator, no loud solid block
+   over the studio. Persistent 44px target and accessible native focus. */
+html[data-theme] .admission .admission__actions .admission__cue{
+ background:color-mix(in srgb,var(--room) 84%,transparent)!important;
+ color:var(--text)!important;border:1px solid color-mix(in srgb,var(--secondary) 45%,transparent)!important;
+ display:inline-flex;align-items:center;justify-content:center;gap:9px;box-shadow:none;
+}
+html[data-theme] .admission .admission__actions .admission__cue[hidden]{display:none!important}
+.admission__cue::before{
+ content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);
+ box-shadow:0 0 8px color-mix(in srgb,var(--accent) 40%,transparent);flex:none
+}
+html[data-theme] .admission .admission__actions .admission__cue:hover{
+ border-color:var(--accent)!important;box-shadow:0 0 22px color-mix(in srgb,var(--accent) 14%,transparent);
+}
+@media(max-width:760px) and (orientation:portrait){
+ /* The image opens at the same top rail and height as the first main frame.
+    Typography follows underneath rather than forcing a centered letterbox. */
+ html[data-theme] .admission .admission__title{
+  top:calc(58px + 56.28vw + 22px);font-size:clamp(48px,16vw,80px);line-height:.8
+ }
+ .admission .admission__beats{
+  top:calc(58px + 56.28vw + clamp(175px,47vw,220px));bottom:auto;min-height:20px;width:90vw;
+ }
+ .admission .admission__beats span{top:0;bottom:auto}
+ .admission .admission__actions{left:5vw;right:5vw;justify-content:flex-end;gap:6px}
+ .admission__cue::before{width:6px;height:6px}
+}

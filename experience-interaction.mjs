@@ -78,7 +78,7 @@ export function mountExperienceInteraction({doc=document,win=window}={}){
  const cleanEffects=()=>{for(const e of effects)clearEffect(e);};
  // Nonessential editorial reveals animate *visible* content; no opacity:0
  // staging that can hide information when JS fails or the user navigates fast.
- const proofNodes=[...doc.querySelectorAll('.paper-head, .math-details > article, .studio-context')];
+ const proofNodes=[...doc.querySelectorAll('.paper-head, .math-details > article, .studio-context, .proof-carry')];
  const animations=new Set();
  const stopReveals=()=>{observer?.disconnect();observer=null;for(const a of animations)a.cancel();animations.clear();};
  const setupReveals=()=>{
@@ -86,6 +86,7 @@ export function mountExperienceInteraction({doc=document,win=window}={}){
   observer=new win.IntersectionObserver(entries=>{
    for(const entry of entries){if(!entry.isIntersecting)continue;
     observer?.unobserve(entry.target);
+    if(entry.target.matches('.proof-carry')){entry.target.dataset.bridgeRevealed='true';continue;}
     if(!entry.target.animate||entry.target.matches(':focus-within'))continue;
     const a=entry.target.animate([{transform:'translateY(10px)',opacity:.74},{transform:'translateY(0)',opacity:1}],{duration:420,easing:'cubic-bezier(.2,.7,.2,1)'});
     animations.add(a);a.finished.then(()=>animations.delete(a),()=>animations.delete(a));

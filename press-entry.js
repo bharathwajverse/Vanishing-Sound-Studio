@@ -38,6 +38,8 @@ function startPhotoEntry(){
  entryOrigin=openingTime(performance.now());queuePhotoEntry();
 }
 window.OpeningClock?.subscribe?.(()=>{if(window.OpeningClock?.isPaused?.()){cancelAnimationFrame(entryFrame);entryFrame=0;}else queuePhotoEntry();});
+// The admission scroll timeline owns the same physical camera after the first native scroll.
+addEventListener('vanish-admission-scrub',e=>{const t=e.detail?.entryProgress;if(!Number.isFinite(t))return;cancelAnimationFrame(entryFrame);entryFrame=0;entryOrigin=null;photoStage.setEntryProgress?.(clamp(t));});
 function finishOpening(){cancelAnimationFrame(entryFrame);entryFrame=0;entryOrigin=null;photoStage.setEntryProgress?.(1);visual.dataset.opening='done';skip.hidden=true;}
 skip.addEventListener('click',()=>{finishOpening();$('advance').focus({preventScroll:true});});
 reduce.addEventListener('change',()=>{if(reduce.matches){finishOpening();chapterMotion.forEach(a=>a.cancel());chapterMotion=[];}});
@@ -89,7 +91,7 @@ function setChapter(p){
  if(old!==-1)animateChapter(c>old?1:-1);
 }
 function place(p,scripted=false){
- progress=clamp(p); if(progress>.025&&visual.dataset.opening==='playing')finishOpening();
+ progress=clamp(p); if(progress>.025&&visual.dataset.opening==='playing'&&!document.querySelector('.admission'))finishOpening();
  const smooth=(a,b)=>{const t=clamp((progress-a)/(b-a));return t*t*(3-2*t);};
  const move=smooth(.35,.53), dark=smooth(.19,.40);
  visual.style.setProperty('--move',move.toFixed(4));visual.style.setProperty('--dark',dark.toFixed(4));
@@ -141,8 +143,23 @@ const hasMeaningfulInput=(c,i)=>c&&Math.max(Math.abs(c.L[Math.trunc(i)]||0),Math
 const presetNames={opposite:'Opposite channels',layered:'Bass + melody',same:'Identical channels'};
 const examples={opposite:[.6,-.6],layered:[.5,-.1],same:[.6,.6]};
 const fmtSample=v=>(Math.abs(v)<.0005?0:v).toFixed(3);
+// A visual hand-off of the same frozen full-precision stereo sample, not a new waveform.
+function drawProofBridge(pair){
+ if(!pair)return;
+ const scale=Math.max(.05,Math.abs(pair.l),Math.abs(pair.r),Math.abs(pair.average));
+ const y=v=>75-49*v/scale;
+ const ly=y(pair.l),ry=y(pair.r),my=y(pair.average);
+ const path=(id,d)=>$(id)?.setAttribute('d',d);
+ const point=(id,cy)=>$(id)?.setAttribute('cy',String(cy));
+ path('proof-wire-l',`M112 ${ly}C208 ${ly} 336 ${my} 448 ${my}`);
+ path('proof-wire-r',`M256 ${ry}C320 ${ry} 388 ${my} 448 ${my}`);
+ path('proof-wire-m',`M448 ${my}H608`);
+ point('proof-point-l',ly);point('proof-point-r',ry);point('proof-point-j',my);point('proof-point-m',my);
+ const label=$('carry-scale');if(label)label.textContent='SCALE ±'+scale.toFixed(3);
+}
 function showPair(pair){
  const carry=$('proof-carry');if(carry){carry.hidden=!pair;if(pair){$('carry-label').textContent=pair.title+' / SAMPLE #'+pair.index;for(const [id,value] of [['carry-l',pair.l],['carry-r',pair.r],['carry-m',pair.average]])$(id).textContent=fmtSample(value);}}
+ if(pair)drawProofBridge(pair);
  const el=$('held-pair');
  el.hidden=!pair;
  if(pair)el.textContent='Frozen sample #'+pair.index+' · L '+fmtSample(pair.l)+' · R '+fmtSample(pair.r)+' · Mean '+fmtSample(pair.average)+' (rounded)';

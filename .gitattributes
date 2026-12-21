@@ -5,6 +5,7 @@
 /assets/fonts/OFL-Space-Grotesk.txt text eol=lf
 /bench.css text eol=lf
 /cinematic-webgl.css text eol=lf
+/cinematic-worker.js text eol=lf
 /core.js text eol=lf
 /editorial.css text eol=lf
 /entry-refinement.css text eol=lf
@@ -15,6 +16,7 @@
 /math-pair.js text eol=lf
 /package-lock.json text eol=lf
 /package.json text eol=lf
+/proof-bridge.css text eol=lf
 /press-entry.js text eol=lf
 /press.bundle.js text eol=lf
 /publish.cjs text eol=lf

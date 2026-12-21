@@ -56,7 +56,7 @@ function drawCanvasFrame(ctx,bands,mode,layout,{clip,index,heldIndex,mono,playin
   for(let i=0;i<=4;i++){const x=left+(right-left)*i/4;ctx.strokeStyle='#70867e32';ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(x,20);ctx.lineTo(x,208);ctx.stroke();}
  }
  for(let ch=0;ch<3;ch++){
-  const y=lanes[ch],band=bands[ch],color=CHANNEL_COLORS[ch];
+  const y=lanes[ch],band=bands[ch],color=!measured&&(variant==='satin'||variant==='folded')?['#d99c79','#68c6e1','#a8d9bb'][ch]:CHANNEL_COLORS[ch];
   ctx.strokeStyle='#93a89c3c';ctx.lineWidth=.75;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke();
   if(measured){
    for(const k of [-1,1]){const yy=y+k*amp;ctx.strokeStyle='#70867e28';ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(left,yy);ctx.lineTo(right,yy);ctx.stroke();}
@@ -119,6 +119,6 @@ function pathsFor(band,lane,mode,layout){
 export function photoScopeSvgFrame({clip=null,index=0,mono=false,playing=false,mode='measured',heldIndex=null,previousGains=[null,null,null],layout:overrides={}}={}){
  mode=modeOf(mode,mono);const layout=getLayout(overrides),frame=frameBands({clip,index,playing,mode,previousGains});if(!frame)return null;
  return {mode,...labels(mode,playing,mono),gains:frame.gains,layout,
-  lanes:frame.bands.map((b,ch)=>({label:KEYS[ch],color:CHANNEL_COLORS[ch],...pathsFor(b,ch,mode,layout)})),
+  lanes:frame.bands.map((b,ch)=>({label:KEYS[ch],color:mode==='measured'?CHANNEL_COLORS[ch]:['#d99c79','#68c6e1','#a8d9bb'][ch],...pathsFor(b,ch,mode,layout)})),
   probes:mode==='measured'?photoScopeProbes(clip,index,heldIndex,layout):null};
 }

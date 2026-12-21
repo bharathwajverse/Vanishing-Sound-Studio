@@ -20,11 +20,13 @@ for(const v of WAVE_VARIANTS){
  const frame=photoScopeSvgFrame({clip,index:8000,mode:'measured',mono:true});assert.equal(frame.lanes[2].outline,'');assert.equal(frame.lanes[2].core.match(/[ML]/g).length,960);
 }
 const ambient=routeSignal(null,0,.9),sampled=routeSignal(clip,8000,.9,false);
-const spread=spec=>Math.abs(routePoint(.7,1,spec)[1]-routePoint(.7,-1,spec)[1]);
-assert(spread(ambient)>1.9*spread({...ambient,sampled:true}));
+const spread=spec=>Math.max(...Array.from({length:21},(_,i)=>{const u=.4+i*.025;return Math.abs(routePoint(u,1,spec)[1]-routePoint(u,-1,spec)[1])}));
+assert(spread(ambient)>1.15*spread({...ambient,sampled:true}));
+assert(spread(ambient)<75,'single restrained satin lobe, not inflated visual energy');
+assert.notEqual(Math.sign(routePoint(.46,1,ambient)[1]-routePoint(.46,-1,ambient)[1]),Math.sign(routePoint(.83,1,ambient)[1]-routePoint(.83,-1,ambient)[1]),'signed cloth edge turns and untwists');
 assert.equal(spread({...sampled,activity:0}),0);
 for(const f of [-1,0,1]){assert.deepEqual(routePoint(0,f,ambient),ROUTE_ANCHORS.speaker);assert.deepEqual(routePoint(1,f,ambient),ROUTE_ANCHORS.monitor);}
-assert.equal(SELECTED_WAVE_VARIANT,'hybrid');
+assert.equal(SELECTED_WAVE_VARIANT,'satin');
 assert.notDeepEqual(foldProjection(.6,.5,2,33,'silk'),foldProjection(.6,.5,2,33,'volume'));
 assert.notDeepEqual(foldProjection(.6,.5,2,33,'hybrid'),foldProjection(.6,.5,2,33,'volume'));
 const lo=waveFeatures(low,8000,{linear:true}),hi=waveFeatures(high,8000,{linear:true}),silence=waveFeatures(zero,8000,{linear:true});
@@ -52,4 +54,4 @@ const scope=createPhotoScope(ctx),changeL=Float32Array.from({length:n},(_,i)=>i<
 scope.update({clip:changed,index:4500,mode:'reactive',playing:false,force:true});const soft=scope.inspect().gains[0];
 scope.update({clip:changed,index:10500,mode:'reactive',playing:false,force:true});const loud=scope.inspect().gains[0];assert(loud>soft);
 scope.update({clip:changed,index:10500,mode:'reactive',playing:false,force:true});assert.equal(scope.inspect().gains[0],loud);
-console.log('PASS 3 geometric profiles; exact all endpoints and projected source/monitor; causal sound features; silence; scroll join; paused new-sample refresh.');
+console.log('PASS 5 geometric profiles; exact all endpoints and projected source/monitor; causal sound features; silence; scroll join; paused new-sample refresh.');

@@ -14,7 +14,7 @@ export function mainSceneMotion(progress,{mobile=false,reduced=false,admitting=f
  // Two constrained, continuous reframes of the same original photograph:
  // a gentle cone-side approach, then a small optical close-up for discovery.
  // Touch-sized viewports use only half the early approach; scope stays legible.
- const approach=ease((p-.035)/.195)*(1-ease((p-.23)/.36));const lens=(mobile?.035:.075)*approach+(mobile?0:.035)*discovery;
+ const approach=ease((p-.025)/.090)*(1-ease((p-.16)/.14));const lens=(mobile?.24:.28)*approach+(mobile?.055:.11)*discovery;
  const pan=track;
  return {p,track,source,traverse,arrival,discovery,lens,pan,
   deskX:mix(505,1040,track),deskY:mix(721,792,track),ambientX:mix(25,77,track),ambientY:mix(32,43,track)};
@@ -26,8 +26,7 @@ export function mainCameraReframe(base,progress,options={}){
  // in the image coordinate space. On discovery the scope's entire bezel and
  // feet remain visible, including original controls.
  const nw=w*(1-lens),nh=h*(1-lens);
- const fx=mix(.32,.66,pan),fy=mix(.48,.58,pan);
- return [x+(w-nw)*fx,y+(h-nh)*fy,nw,nh];
+ const fx=progress<.30?.29:.80,fy=progress<.30?.58:.97;const limits=progress<.30?[883,456,1336,701]:[850,424,1511,829];const nx=Math.max(limits[2]-nw,Math.min(limits[0],x+(w-nw)*fx));const ny=Math.max(limits[3]-nh,Math.min(limits[1],y+(h-nh)*fy));return [nx,ny,nw,nh];
 }
 export function mountMainSceneMotion(svg,artwork,defs,visual){
  const grad=svg('radialGradient',{id:'main-signal-bounce',cx:'50%',cy:'50%',r:'50%'});
@@ -39,7 +38,7 @@ export function mountMainSceneMotion(svg,artwork,defs,visual){
  // A restrained diffuse bounce across the DESK only. No travelling particle
  // and no light covering the actual PCM screen, cone or instrument controls.
  const desk=svg('ellipse',{cx:650,cy:790,rx:125,ry:22,fill:'url(#main-signal-bounce)',opacity:0});
- const rim=svg('path',{d:'M850 483 Q850 453 883 447 L1449 425 Q1487 425 1500 458 L1510 787 Q1509 814 1485 821 L874 818 Q851 815 850 792 Z',pathLength:1,fill:'none',stroke:'url(#main-monitor-edge-light)','stroke-width':3.6,'stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':'1 1','stroke-dashoffset':1,opacity:0});
+ const rim=svg('path',{d:'M854 480 Q856 456 883 449 L1449 427 Q1479 427 1494 450',pathLength:1,fill:'none',stroke:'url(#main-monitor-edge-light)','stroke-width':2.2,'stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':'1 1','stroke-dashoffset':1,opacity:0});
  lightGroup.append(desk,rim);artwork.append(lightGroup);
  let last='',state=mainSceneMotion(0);
  function update(progress,options={}){
@@ -50,7 +49,7 @@ export function mountMainSceneMotion(svg,artwork,defs,visual){
   lightGroup.setAttribute('visibility',enabled?'visible':'hidden');
   if(enabled){
    desk.setAttribute('cx',state.deskX.toFixed(2));desk.setAttribute('cy',Math.max(842,state.deskY+79).toFixed(2));
-   desk.setAttribute('opacity',(state.traverse*.75).toFixed(3));const outline=ease((state.p-.215)/.255);rim.setAttribute('stroke-dashoffset',(1-outline).toFixed(4));rim.setAttribute('opacity',(state.arrival*.88).toFixed(3));
+   desk.setAttribute('opacity',(state.traverse*.48).toFixed(3));const outline=ease((state.p-.215)/.255);rim.setAttribute('stroke-dashoffset',(1-outline).toFixed(4));rim.setAttribute('opacity',(state.arrival*.44).toFixed(3));
   }else{desk.setAttribute('opacity','0');rim.setAttribute('opacity','0')}
   if(visual?.style){
    for(const [n,v] of Object.entries({'--main-source':state.source,'--main-traverse':state.traverse,'--main-arrival':state.arrival,'--main-discovery':state.discovery,'--main-light-x':state.ambientX+'%','--main-light-y':state.ambientY+'%'}))visual.style.setProperty(n,typeof v==='number'?v.toFixed(4):v);

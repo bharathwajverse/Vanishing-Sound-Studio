@@ -7,11 +7,22 @@ import {mountPhotoSignalRoute} from './photo-signal-route.mjs';
 import {mainCameraReframe,mountMainSceneMotion} from './scene-main-motion.mjs';
 const clamp=x=>Math.min(1,Math.max(0,Number(x)||0));
 const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
-const FULL=[0,0,1672,941],MACRO=[164,120,1240,698],BENCH=[465,235,1090,614],MOBILE_BENCH=[668,330,888,500];
+const FULL=[0,0,1672,941],MACRO=[190,275,820,462],ENTRY_WIDE=[55,65,1580,889],BENCH=[410,235,1140,642],DISCOVERY_BENCH=[650,330,900,506],MOBILE_BENCH=[668,330,888,500];
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 export function photoCameraFrame(progress,entry=1,{mobile=false,reduced=false,admitting=false}={}){
- if(admitting)return reduced?FULL:mix(MACRO,FULL,smooth(entry));
- return mix(FULL,mobile?MOBILE_BENCH:BENCH,reduced?Number(progress>=.34):smooth((progress-.23)/.36));
+ if(admitting){if(reduced)return FULL;const t=clamp(entry);return t<.62?mix(MACRO,ENTRY_WIDE,smooth((t-.08)/.54)):mix(ENTRY_WIDE,FULL,smooth((t-.62)/.23));}
+ const target=mobile?MOBILE_BENCH:reduced?BENCH:mix(BENCH,DISCOVERY_BENCH,smooth((progress-.70)/.30));return mix(FULL,target,reduced?Number(progress>=.34):smooth((progress-.23)/.36));
+}
+/** Portrait-only physical camera; the source is not stretched or duplicated.
+ * Wide join is exact. Early inspection may intentionally crop the far-right
+ * housing; full instrument and controls are restored before listening bench. */
+const PORTRAIT_SHOTS=[[0,FULL],[.115,[135,145,930,735]],[.23,[35,54,1530,861]],[.34,[560,246,1010,650]],[.47,[650,305,910,550]],[.59,[690,330,860,516]],[1,[728,377,812,475]]];
+export function portraitCameraFrame(progress,entry=1,{reduced=false,admitting=false}={}){
+ const p=clamp(progress),t=clamp(entry);
+ if(admitting){if(reduced)return FULL;const macro=[160,190,780,720],wide=[55,65,1580,889];return t<.62?mix(macro,wide,smooth((t-.08)/.54)):mix(wide,FULL,smooth((t-.62)/.23));}
+ if(reduced)return p<.34?FULL:PORTRAIT_SHOTS[5][1];
+ for(let i=1;i<PORTRAIT_SHOTS.length;i++){const [a,from]=PORTRAIT_SHOTS[i-1],[b,to]=PORTRAIT_SHOTS[i];if(p<=b)return mix(from,to,smooth((p-a)/(b-a)));}
+ return PORTRAIT_SHOTS.at(-1)[1];
 }
 export const heroPlateOpacity=()=>1; // persistent sole equipment stage; no alternate camera dissolved underneath.
 export const approvedScreenTrace=(data,index,lane)=>svgTrace(data,index,{x:PHOTO_SCOPE_LAYOUT.left,width:PHOTO_SCOPE_LAYOUT.right-PHOTO_SCOPE_LAYOUT.left,y:PHOTO_SCOPE_LAYOUT.lanes[lane],amp:PHOTO_SCOPE_LAYOUT.amp});
@@ -63,13 +74,13 @@ export function mountApprovedHero({world,visual,status}){
      readyDone=false,resolveReady,lastView='',exact=false,fallbackGains=[null,null,null],lastFallback=null;
  const ready=new Promise(resolve=>resolveReady=resolve);
  const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
- const mobile=()=>matchMedia('(max-width:760px)').matches;
+ const mobile=()=>matchMedia('(max-width:760px)').matches;const portrait=()=>matchMedia('(max-width:760px) and (orientation:portrait) and (min-height:541px)').matches;
  const admitting=()=>document.documentElement.dataset.admission==='active'||document.documentElement.dataset.admission==='booting';
  function refresh(){
   const isEntering=admitting(),small=mobile(),reduced=reduce();
   const z=isEntering?0:reduced?Number(progress>=.34):smooth((progress-.23)/.36);
-  if(loaded&&!reduced&&!depth&&!failed)depth=mountStudioDepth(depthCanvas,{onLost:()=>{hideDepth();refresh()}});const alignGain=depthLock?Math.max(0,1-(performance.now()-alignStart)/110):1;const revealGain=depthAllowed?Math.min(1,Math.max(0,(performance.now()-depthReveal)/130)):0;const t=!isEntering&&!reduced&&!played&&!playing&&!exact?(depthLock?alignFrom*alignGain:.65*depthJourney(progress)*revealGain):0;depthActive=t>.001&&depth?.ready()&&depth.render(t);depthT=depthActive?t:0;if(depthActive){photo.setAttribute('visibility','hidden');depthFO.setAttribute('visibility','visible')}else hideDepth();const options={mobile:small,reduced,admitting:isEntering};mainMotion.update(progress,options);
-  const view=mainCameraReframe(photoCameraFrame(progress,entry,options),progress,options).map(v=>v.toFixed(3)).join(' ');if(view!==lastView){artwork.setAttribute('viewBox',view);lastView=view;}
+  if(loaded&&!reduced&&!depth&&!failed)depth=mountStudioDepth(depthCanvas,{onLost:()=>{hideDepth();refresh()}});const alignGain=depthLock?Math.max(0,1-(performance.now()-alignStart)/110):1;const revealGain=depthAllowed?Math.min(1,Math.max(0,(performance.now()-depthReveal)/130)):0;const t=!isEntering&&!reduced&&!played&&!playing&&!exact?(depthLock?alignFrom*alignGain:.9*depthJourney(progress)*revealGain):0;depthActive=t>.001&&depth?.ready()&&depth.render(t);depthT=depthActive?t:0;if(depthActive){photo.setAttribute('visibility','hidden');depthFO.setAttribute('visibility','visible')}else hideDepth();const options={mobile:small,reduced,admitting:isEntering};mainMotion.update(progress,options);
+  const frame=portrait()?portraitCameraFrame(progress,entry,options):mainCameraReframe(photoCameraFrame(progress,entry,options),progress,options);if(portrait()){const width=visual.clientWidth||window.innerWidth;const height=Math.round(width*frame[3]/frame[2]),top=58;visual.style.setProperty('--portrait-photo-height',height+'px');visual.style.setProperty('--portrait-photo-top',top+'px');}else{visual.style.removeProperty('--portrait-photo-height');visual.style.removeProperty('--portrait-photo-top');}const view=frame.map(v=>v.toFixed(3)).join(' ');if(view!==lastView){artwork.setAttribute('viewBox',view);lastView=view;}
   plate.style.setProperty('--photo-move',z.toFixed(4));plate.dataset.entry=String(isEntering);plate.dataset.visible=String(loaded);
   plate.dataset.failed=String(failed);plate.dataset.playing=String(playing);
   const scrub=Number(document.querySelector('.admission[data-scroll-scrubbing="true"]')?.dataset.scrollProgress??0);route.update({progress,reduced,admitting:isEntering,admissionScrub:Number.isFinite(scrub)?clamp(scrub):0,projectPoint:depthActive?depth.project:null,projectionKey:depthT.toFixed(4),clip:current?.[0],index:current?.[1]??0,mono:!!current?.[2],playing:!!current?.[3]});

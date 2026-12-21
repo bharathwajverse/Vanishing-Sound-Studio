@@ -50,6 +50,9 @@ assert.equal(eq(),pairExpected(c,index157,0),'regression: original default proof
 assert.match(el('proof-source').textContent,/Bass \+ melody \/ Raw MONO \/ Frozen sample #/);
 assert.equal(['carry-l','carry-r','carry-m'].map(k=>el(k).textContent).join(' '),eq(),'carryover rail matches the captured equation');
 assert.equal(el('proof-carry').hidden,false);
+const bridgePair=pickHeldPair(c,index157,0),bridgeScale=Math.max(.05,Math.abs(bridgePair.l),Math.abs(bridgePair.r),Math.abs(bridgePair.average));
+for(const [id,v] of [['proof-point-l',bridgePair.l],['proof-point-r',bridgePair.r],['proof-point-m',bridgePair.average]])assert.equal(+el(id).attrs.cy,75-49*v/bridgeScale,'bridge uses full precision captured value');
+assert.match(el('proof-wire-m').attrs.d,/^M448 .*H608$/);
 const carried=el('carry-m').textContent;assert.equal(carried,'0.157','actual 0.157 held average survives transfer');
 assert.equal(el('rms-label').textContent,'SELECTED MONO RMS');
 el('left').value='.15';el('left').handlers.input[0]();
@@ -77,5 +80,5 @@ assert.equal(eq(),pairExpected(c,4100,0));
 c=set('opposite',4100,1,false);assert.equal(eq(),pairExpected(c,4100,0));assert.equal(el('eqOut').textContent,'0.000');
 assert.match(el('chapter-title').innerHTML,/shared/);
 const leading={L:Float32Array.from([0,.4,.2]),R:Float32Array.from([0,-.4,-.2]),M:Float32Array.from([0,0,0]),rms:0,title:'Prepared leading silence',recordingId:'test',prepared:true,sampleRate:48000};
-win.VanishRoom.state(leading,0,1,true,'opposite');assert.equal(el('held-pair').hidden,true);assert.match(el('proof-source').textContent,/Waiting for a nonzero input/);win.VanishRoom.update(leading,1,1,true);assert.equal(el('held-pair').hidden,false);assert.equal(eq(),'0.400 -0.400 0.000');assert.match(el('proof-source').textContent,/sample #1/);
+win.VanishRoom.state(leading,0,1,true,'opposite');assert.equal(el('held-pair').hidden,true);assert.match(el('proof-source').textContent,/Waiting for a nonzero input/);win.VanishRoom.update(leading,1,1,true);assert.equal(el('held-pair').hidden,false);assert.equal(eq(),'0.400 -0.400 0.000');assert.equal(+el('proof-point-m').attrs.cy,75);assert.equal(+el('proof-point-l').attrs.cy + +el('proof-point-r').attrs.cy,150);assert.match(el('proof-source').textContent,/sample #1/);
 console.log('PASS: automatic exact proof transfer; manual edit/restore; Capture now; all clip changes; distinct outcomes; stereo prediction; paused status.');

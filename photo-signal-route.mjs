@@ -24,6 +24,16 @@ export function routePoint(u,offset=0,{phase=0,activity=1,sampled=true,features=
  // pretends these smooth travelling folds are a PCM trace.
  const wave=a*(sampled?1:1.22)*gap*variation*(crest*Math.sin(travel)+6*Math.sin(secondary));
  const half=a*(sampled?1:2.30)*p.width*(1.35*taper+(22+6*bass)*gap*(.78+.22*Math.sin(travel+.6)**2))*variation;
+ const modern=variant==='folded'||variant==='satin';
+ if(modern){
+  // Two smooth macro lobes and a narrow neck, sharing one travelling spine.
+  const bend=tau*(p.lobes*t-.13-phase*.15),bout=Math.sin(bend),lift=variant==='satin'?Math.sin(1.65*bend+.45):Math.sin(1.4*bend+.5);
+  const body=gap*(.72+.28*Math.sin(Math.PI*t+.35)**2);
+  const broad=a*variation*(1.35*taper+(sampled?24+9*bass:38)*body);
+  const center=a*gap*variation*((sampled?19+6*bass:21)*bout+4*lift);
+  const folded=foldProjection(offset,free*t,phase,broad,variant);
+  return [sx+(ex-sx)*u+folded.x*free,sy+(ey-sy)*smooth(0,1,u)+center+folded.y];
+ }
  const fold=foldProjection(offset,free*t,phase,half,variant);
  return [sx+(ex-sx)*u+fold.x*free,sy+(ey-sy)*smooth(0,1,u)+wave+fold.y];
 }
@@ -63,10 +73,10 @@ export function routeSignal(clip,index=0,reveal=1,mono=false){
 export function mountPhotoSignalRoute(svg,artwork,defs,{variant=SELECTED_WAVE_VARIANT}={}){
  const outer=svg('g',{class:'photo-signal-route','aria-hidden':'true',visibility:'hidden'});
  const grad=svg('linearGradient',{id:'photo-scroll-route-ink',x1:'0%',x2:'100%',y1:'0%',y2:'0%'});
- for(const [offset,color,alpha] of [[0,'#efdcc1',.50],[25,'#eab58b',.82],[56,'#deb69a',.94],[79,'#a9d0fa',.91],[100,'#c7e7f1',.92]])grad.append(svg('stop',{offset:offset+'%','stop-color':color,'stop-opacity':alpha}));defs.append(grad);
+ for(const [offset,color,alpha] of (variant==='satin'?[[0,'#e8d8c0',.50],[25,'#e0b894',.82],[56,'#d9c0a3',.94],[79,'#d0c9bd',.91],[100,'#badced',.92]]:[[0,'#efdcc1',.50],[25,'#eab58b',.82],[56,'#deb69a',.94],[79,'#a9d0fa',.91],[100,'#c7e7f1',.92]]))grad.append(svg('stop',{offset:offset+'%','stop-color':color,'stop-opacity':alpha}));defs.append(grad);
  // The unmeasured pre-play wave has its own chromatic silk ink, not extra audio gain.
  const ambientGrad=svg('linearGradient',{id:'photo-scroll-ambient-ink',x1:'0%',x2:'100%',y1:'0%',y2:'0%'});
- for(const [offset,color,alpha] of [[0,'#f6d2ae',.50],[25,'#ee9567',.82],[56,'#e4a175',.94],[79,'#79c9f6',.91],[100,'#c0eeff',.92]])ambientGrad.append(svg('stop',{offset:offset+'%','stop-color':color,'stop-opacity':alpha}));defs.append(ambientGrad);
+ for(const [offset,color,alpha] of (variant==='satin'?[[0,'#efdbc1',.50],[25,'#eab78d',.82],[56,'#dec1a2',.94],[79,'#d6cbbc',.91],[100,'#c2deeb',.92]]:[[0,'#f6d2ae',.50],[25,'#ee9567',.82],[56,'#e4a175',.94],[79,'#79c9f6',.91],[100,'#c0eeff',.92]]))ambientGrad.append(svg('stop',{offset:offset+'%','stop-color':color,'stop-opacity':alpha}));defs.append(ambientGrad);
  function revealMask(id){
   const edge=svg('linearGradient',{id:id+'-edge',gradientUnits:'userSpaceOnUse',x1:420,x2:445,y1:0,y2:0});
   edge.append(svg('stop',{offset:'0%','stop-color':'white'}),svg('stop',{offset:'100%','stop-color':'black'}));defs.append(edge);
@@ -77,11 +87,11 @@ export function mountPhotoSignalRoute(svg,artwork,defs,{variant=SELECTED_WAVE_VA
  const reveal=revealMask('photo-scroll-route-reveal'),splitReveal=revealMask('photo-scroll-split-reveal');
  const group=svg('g',{'mask':'url(#photo-scroll-route-reveal)'});
  function addSheet(host,geometry,color,branch=false){
-  const mid=(geometry.contours.length-1)/2,skinAlpha=i=>[.12,.09,.10,.13,.08][i]??.08,center=i=>i===mid;
+  const modern=variant==='folded'||variant==='satin',mid=(geometry.contours.length-1)/2,skinAlpha=i=>modern?[.14,.13,.11,.09][i]??.08:[.12,.09,.10,.13,.08][i]??.08,center=i=>i===mid;
   const skinNodes=geometry.skins.map((d,i)=>svg('path',{d,fill:color,opacity:skinAlpha(i)}));
-  const threads=geometry.contours.map((d,i)=>svg('path',{d,fill:'none',stroke:color,'stroke-width':center(i)?(branch?1.2:1.6):.52,opacity:center(i)?.94:.16+.42*(1-Math.abs(i-mid)/mid),'stroke-linecap':'round','stroke-linejoin':'round'}));
+  const threads=geometry.contours.map((d,i)=>svg('path',{d,fill:'none',stroke:color,'stroke-width':center(i)?(branch?1.2:1.35):.58,opacity:center(i)?.94:.12+.38*(1-Math.abs(i-mid)/mid),'stroke-linecap':'round','stroke-linejoin':'round'}));
   host.append(...skinNodes,...threads);
-  return (next,strength=1,ink=color)=>{skinNodes.forEach((n,i)=>{n.setAttribute('fill',ink);n.setAttribute('d',next.skins[i]);n.setAttribute('opacity',String(skinAlpha(i)*strength));});threads.forEach((n,i)=>{n.setAttribute('stroke',ink);n.setAttribute('d',next.contours[i]);n.setAttribute('opacity',String(center(i)?(.18+.76*strength):(.16+.42*(1-Math.abs(i-mid)/mid))*strength));});};
+  return (next,strength=1,ink=color)=>{skinNodes.forEach((n,i)=>{n.setAttribute('fill',ink);n.setAttribute('d',next.skins[i]);n.setAttribute('opacity',String(skinAlpha(i)*strength));});threads.forEach((n,i)=>{n.setAttribute('stroke',ink);n.setAttribute('d',next.contours[i]);n.setAttribute('opacity',String(center(i)?(.18+.76*strength):(.12+.38*(1-Math.abs(i-mid)/mid))*strength));});};
  }
  const routeDraw=addSheet(group,ribbon((u,f)=>routePoint(u,f,{variant}),38,variant),'url(#photo-scroll-route-ink)');outer.append(group);
  // One staging marker follows actual revealed path, then rests at input.
