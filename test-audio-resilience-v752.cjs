@@ -3,7 +3,7 @@ const studio=fs.readFileSync(path.join(__dirname,'studio.js'),'utf8');
 const byteLengths={'01-perfect.mp3':6324068,'02-night-changes.mp3':3371813,'03-starboy.mp3':3824757,'04-heat-waves.mp3':5734119,'05-believer.mp3':4868943,'06-shape-of-you.mp3':3774815};
 const settle=async()=>{for(let i=0;i<60;i++)await Promise.resolve();await new Promise(r=>setImmediate(r));};
 const deferred=()=>{let resolve;const p=new Promise(r=>resolve=r);return {p,resolve}};
-function make({activations=[],responses=[],decoding=[],warm=false,saveData=false}={}){
+function make({activations=[],responses=[],decoding=[],warm=false,saveData=false,photoGate=false}={}){
  const elms=new Map(),requests=[],sources=[],decodes=[],timers=new Map();let now=0,seq=0,contexts=0,resumes=0;
  const setTimer=(fn,ms)=>{const id=++seq;timers.set(id,{fn,at:now+ms});return id;};
  const clearTimer=id=>timers.delete(id);
@@ -19,12 +19,12 @@ function make({activations=[],responses=[],decoding=[],warm=false,saveData=false
   createBufferSource(){const src={start(t,o){this.t=t;this.offset=o;},connect(){},disconnect(){},stop(){this.stopped=true;}};sources.push(src);return src;}
  }
  const window={AudioContext:AC,VanishRoom:{state(){},update(){return false}},setTimeout:setTimer,clearTimeout:clearTimer,navigator:{connection:{effectiveType:'4g',saveData},deviceMemory:8}};
- const document={getElementById:element};if(warm)document.visibilityState='visible';
- const sandbox={window,document,AbortController,matchMedia:()=>({matches:false,addEventListener(){}}),requestAnimationFrame:()=>1,cancelAnimationFrame(){},
+ const plate={dataset:{visible:'false',failed:'false'}};let observePhoto; const document={getElementById:element};if(warm)document.visibilityState='visible';if(photoGate)document.querySelector=()=>plate;class MO{constructor(cb){observePhoto=cb;}observe(){}disconnect(){}}
+ const sandbox={window,document,MutationObserver:MO,AbortController,matchMedia:()=>({matches:false,addEventListener(){}}),requestAnimationFrame:()=>1,cancelAnimationFrame(){},
   fetch:async(url,options)=>{requests.push({url,options});const p=responses.shift();if(p)await p;const len=byteLengths[url.split('/').at(-1)];return{status:200,ok:true,headers:{get:()=> 'audio/mpeg'},arrayBuffer:async()=>new ArrayBuffer(len)};}};
  vm.runInNewContext(studio,sandbox);
  const api=window.VanishAudio,hit=(id,k='click')=>element(id).callbacks[k]({target:element(id)});
- return {api,element,hit,advance,requests,sources,decodes,timers,contexts:()=>contexts,resumes:()=>resumes};
+ return {api,element,hit,advance,requests,sources,decodes,timers,settlePhoto(){plate.dataset.visible='true';observePhoto?.();},contexts:()=>contexts,resumes:()=>resumes};
 }
 (async()=>{
  const stalledActivation=deferred(),a=make({activations:[stalledActivation.p]});
@@ -48,5 +48,6 @@ function make({activations=[],responses=[],decoding=[],warm=false,saveData=false
  assert.equal(g.requests.length,6,'all warmed switches avoid duplicate fetches');assert.equal(g.decodes.length,6);assert.equal(g.sources.length,6);assert.equal(g.api.inspect().title,'Shape of You');assert(g.sources.slice(0,-1).every(s=>s.stopped));
  const h=make({warm:true,saveData:true});await h.advance(1000);assert.equal(h.requests.length,0);assert.equal(h.contexts(),0);
  const slowWarm=deferred(),i=make({warm:true,responses:[slowWarm.p]});await i.advance(120);i.hit('play');await settle();assert.equal(i.requests.length,1,'join same-track preload');i.hit('mono');await settle();assert.equal(i.api.inspect().playing,true);assert.equal(i.api.inspect().title,'Night Changes');assert(i.requests[0].options.signal.aborted);slowWarm.resolve();await settle();assert.equal(i.sources.length,1);
- console.log('PASS stalled activation, abandoned fetch and stale decode do not block current selection; 5s activation/30s transfer/25s decode deadlines recover; real browser compressed preload and six-track cache, no pre-gesture decode/play, same-track join, stale warm cancellation, Save-Data guard.');
+ const j=make({warm:true,photoGate:true});await j.advance(1000);assert.equal(j.requests.length,0,'no speculative file competing with artwork');j.settlePhoto();await j.advance(120);assert.equal(j.requests.length,1,'warm begins after artwork is ready');
+ console.log('PASS artwork-first preload; stalled activation, abandoned fetch and stale decode do not block current selection; 5s activation/30s transfer/25s decode deadlines recover; real browser compressed preload and six-track cache, no pre-gesture decode/play, same-track join, stale warm cancellation, Save-Data guard.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

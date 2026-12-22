@@ -94,8 +94,16 @@ export function mountApprovedHero({world,visual,status}){
   }
  }
  const complete=ok=>{if(readyDone)return;readyDone=true;loaded=ok;failed=!ok;refresh();resolveReady(ok)};
- photo.addEventListener('load',()=>complete(true),{once:true});photo.addEventListener('error',()=>complete(false),{once:true});
- const preload=new Image();preload.onload=()=>{if(preload.decode)preload.decode().catch(()=>{}).finally(()=>complete(true));else complete(true)};preload.onerror=()=>complete(false);preload.src='assets/approved-studio-hero.png';
+ let photoAttempt=0,preload;
+ function readPhoto(){
+  const attempt=++photoAttempt,url='assets/approved-studio-hero.png'+(attempt===2?'?retry=1':'');
+  preload=new Image();preload.fetchPriority='high';
+  preload.onload=()=>{if(attempt!==photoAttempt)return;if(preload.decode)preload.decode().catch(()=>{}).finally(()=>{if(attempt===photoAttempt)complete(true)});else complete(true)};
+  preload.onerror=()=>{if(attempt!==photoAttempt||readyDone)return;if(attempt===1)readPhoto();else complete(false)};
+  if(attempt===2)photo.setAttribute('href',url);preload.src=url;
+ }
+ photo.addEventListener('load',()=>complete(true),{once:true});
+ readPhoto();
  const observer=new MutationObserver(refresh);observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-admission']});
  const resize=()=>{refresh();draw(true);};window.addEventListener('resize',resize,{passive:true});window.addEventListener('vanish-admission-scrub',refresh);refresh();
  return {ready,place(p){progress=clamp(p);draw();refresh();},update(c,i,m,p,h){current=[c,i,m,p,h];draw();refresh();},setEntryProgress(t){entry=clamp(t);refresh();},setExact(next){exact=!!next;draw(true);refresh();},refresh,

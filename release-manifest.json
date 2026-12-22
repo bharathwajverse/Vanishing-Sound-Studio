@@ -1,6 +1,6 @@
 {
   "version": "7.5.2-review",
-  "build_method": "Exact approved photo and original public camera; one active scene, Navy interface, hybrid cinematic title, organic cone-to-monitor Wave 1, actual PCM convergence and optional local-only spoken title on explicit music entry. Six original recordings preserved; no alternate model in production output. First visual-balance correction only; genuine medium Barlow and restrained overlays. Not production.; three-color lighter Navy/Glacier/Coral balance; cancellable bounded audio startup with compressed-track prefetch and cache. No music or mathematical changes.",
+  "build_method": "Exact approved photo and original public camera; one active scene, Navy interface, hybrid cinematic title, organic cone-to-monitor Wave 1, actual PCM convergence and optional local-only spoken title on explicit music entry. Six original recordings preserved; no alternate model in production output. First visual-balance correction only; genuine medium Barlow and restrained overlays. Not production.; three-color lighter Navy/Glacier/Coral balance; cancellable bounded audio startup with compressed-track prefetch and cache. No music or mathematical changes. Artwork gets priority before speculative audio; one bounded artwork retry on transient failure.",
   "media": [
     {
       "path": "tracks/01-perfect.mp3",
@@ -126,8 +126,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 48304,
-      "sha256": "99f891aafa59e196f55896c67e7c88216e87b940640bb9c0cf11228e0b4e543a"
+      "bytes": 48395,
+      "sha256": "f0f629abeb83fc028220d0eeea043beae4614d65944505702897ec7586d823c7"
     },
     {
       "path": "math-pair.js",
@@ -141,8 +141,8 @@
     },
     {
       "path": "press.bundle.js",
-      "bytes": 100955,
-      "sha256": "c47175058dfc734e0fb56a7c5b585b5c16a34cbdadab0900f48b3d5ab4547b26"
+      "bytes": 101072,
+      "sha256": "8d8fd3ae443ffdbc384b77418fd3510c243826a6351047a6069f8dd0a26f944b"
     },
     {
       "path": "proof-bridge.css",
@@ -161,8 +161,8 @@
     },
     {
       "path": "studio.js",
-      "bytes": 23148,
-      "sha256": "d99830f6a5b014fab332dbf2bbf5d23a2d6ae12bc1f1781f69b2ff12da917fa4"
+      "bytes": 23762,
+      "sha256": "ad48cfc7cbb98bc7b938f93b89527c4550e681fcdbd78b8341ec781b25e28e65"
     },
     {
       "path": "theme.css",

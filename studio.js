@@ -34,7 +34,7 @@ const CACHE_LIMIT=30*1024*1024;
 // Only real browsing sessions warm data. VM unit fixtures retain their
 // original explicit-fetch contract; another fixture exercises browser warming.
 const warmAllowed=typeof document.visibilityState==="string"&&!!timerSet;
-const compressed=new Map();let compressedBytes=0,warmJob=null,warmTimer=null,warmIdle=null,warmFailures=new Set();
+const compressed=new Map();let compressedBytes=0,warmJob=null,warmTimer=null,warmIdle=null,warmFailures=new Set(),photoObserver=null;
 function discard(track){const old=compressed.get(track.file);if(old){compressed.delete(track.file);compressedBytes-=old.byteLength;}}
 function cached(track){const b=compressed.get(track.file);if(!b)return null;compressed.delete(track.file);compressed.set(track.file,b);return b;}
 function retain(track,bytes){
@@ -96,6 +96,12 @@ function chooseWarm(){
 }
 function scheduleWarm(){
  if(!warmPermitted()||loading||warmJob||warmTimer!==null||warmIdle!==null)return;
+ // Critical approved artwork wins the initial connection. Start speculative audio only after the image settles.
+ const plate=document.querySelector?.(".approved-hero-plate");
+ if(plate&&plate.dataset.visible!=="true"&&plate.dataset.failed!=="true"){
+  if(!photoObserver&&typeof MutationObserver==="function"){photoObserver=new MutationObserver(()=>{if(plate.dataset.visible!=="true"&&plate.dataset.failed!=="true")return;photoObserver.disconnect();photoObserver=null;scheduleWarm();});photoObserver.observe(plate,{attributes:true,attributeFilter:["data-visible","data-failed"]});}
+  return;
+ }
  const run=()=>{
   warmIdle=null;if(!warmPermitted()||loading||warmJob)return;
   const track=chooseWarm();if(!track)return;
