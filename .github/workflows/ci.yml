@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Build production bundles
+        run: npm run build
+
+      - name: Stage dist/ runtime
+        run: node publish.cjs
+
+      - name: Run main regression suite
+        run: npm test
+
+      - name: Run legacy 3D test suite
+        run: npm run test:legacy-3d
+
+      - name: Run math, audio, and UI regression tests
+        run: |
+          node test-math-linearity.mjs
+          node test-proof-zero-format.mjs
+          node test-audio-buffer-preservation.cjs
+          node test-ui-polish-fixes.mjs
+
+      - name: Run headless browser E2E suite (if Chrome/Chromium available)
+        run: npm run test:e2e
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run independent NumPy mathematical verification
+        run: |
+          python assessment.py
+          node test.cjs fixtures.json
+          python assessment.py fixtures.json
+          python verify-math-pair.py
+          rm -f fixtures.json
