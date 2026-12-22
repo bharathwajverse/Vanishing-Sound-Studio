@@ -259,7 +259,8 @@ function requestPlay(){
    if(diagnostic.stage==="decode")discard(track);
    const messages={activate:"Audio activation failed. Click Play again to start sound.",fetch:"Could not reach the selected audio file.",retry:"Could not retry the selected recording.",download:"Could not download the selected audio file.",decode:"The audio arrived but this browser could not decode the selected MP3.",prepare:"The selected recording could not be prepared at 48 kHz.",play:"Audio decoded but playback could not start."};
    error=e.name==="AbortError"?"Loading cancelled.":e.recordingMessage||messages[diagnostic.stage]||"Could not play the selected recording.";
-   loading=wantsPlay=false;decoded=playable=clip=rawClip=preparedBuffer=monoBuffer=null;tell();redraw();
+   const preserveDecoded=e.name==="AbortError"||diagnostic.stage==="activate";
+   loading=wantsPlay=false;if(!preserveDecoded)decoded=playable=clip=rawClip=preparedBuffer=monoBuffer=null;tell();redraw();
   }finally{if(abort===controller)abort=null;}
  })();
 }
@@ -306,7 +307,7 @@ modeButtons.forEach((el,i)=>el.addEventListener("click",()=>select(category,i)))
 $("preset").addEventListener("change",()=>select($("preset").value,output));
 $("same-recording")?.addEventListener("click",toggleComparison);
 $("prepare-pair")?.addEventListener("click",()=>{if(comparison)changePreparation(!prepared);});
-$("volume").addEventListener("input",e=>{if(mainGain)mainGain.gain.setTargetAtTime(e.target.value/100,audio.currentTime,.016);});
+$("volume").addEventListener("input",e=>{if(mainGain&&audio&&audio.state!=="closed"){const v=Number(e.target.value);if(Number.isFinite(v))mainGain.gain.setTargetAtTime(Math.min(1,Math.max(0,v/100)),audio.currentTime,.016);}});
 function draw(){frame=0;const managed=window.VanishRoom?.update(clip,readIndex(),output,playing);if(!managed&&playing&&!motion.matches)frame=requestAnimationFrame(draw);}
 function redraw(){if(!frame)frame=requestAnimationFrame(draw);}
 motion.addEventListener("change",redraw);
