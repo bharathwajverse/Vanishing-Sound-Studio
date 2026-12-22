@@ -229,7 +229,7 @@ window.VanishRoom={openingAnchors:rect=>photoStage.openingAnchors?.(rect)||null,
 }};
 let fixedM=0;
 function sample(keepM=false){
- const l=+$('left').value,r=+$('right').value,m=Vanish.mix(l,r),fmt=v=>(Math.abs(v)<.00005?0:v).toFixed(3);
+ const l=+$('left').value,r=+$('right').value,m=Vanish.mix(l,r),fmt=v=>(Math.abs(v)<.0005?0:v).toFixed(3);
  for(const [id,v] of [['leftVal',l],['rightVal',r],['eqL',l],['eqR',r],['eqOut',m]])$(id).textContent=fmt(v);
  if(!keepM){fixedM=m;$('null-a').step='any';const a=(l-r)/2,limit=1-Math.abs(m);$('null-a').min=String(-limit);$('null-a').max=String(limit);$('null-a').value=String(a);$('aVal').textContent=fmt(a);} $('family-text').textContent='m = '+fmt(fixedM)+'; (m + a, m − a) has the same average.';
  const x=170+l*110,y=145-r*110,ox=170+m*110,oy=145-m*110;
@@ -244,7 +244,7 @@ $('capture-now').addEventListener('click',()=>{
  const k=playing?window.VanishAudio?.readIndex?.(reduce.matches)??index:index;
  capturePair(clip,k,presetKind,0,'exact');
 });
-$('null-a').addEventListener('input',()=>{manualExample();const a=+$('null-a').value;$('left').step='any';$('right').step='any';$('left').value=fixedM+a;$('right').value=fixedM-a;$('aVal').textContent=a.toFixed(3);sample(true);});
+$('null-a').addEventListener('input',()=>{manualExample();const a=+$('null-a').value,l=Math.max(-1,Math.min(1,fixedM+a)),r=Math.max(-1,Math.min(1,fixedM-a));$('left').step='any';$('right').step='any';$('left').value=l;$('right').value=r;$('aVal').textContent=(Math.abs(a)<.0005?0:a).toFixed(3);sample(true);});
 document.querySelectorAll('[data-l]').forEach(b=>b.addEventListener('click',()=>{manualExample();setProofValues(b.dataset.l,b.dataset.r);}));
 sample();onResize();finishOpening();
 let experienceInteraction=null;
