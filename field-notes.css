@@ -237,3 +237,48 @@ html[data-theme="mineral"] .journey:not([data-phase="0"]) .approved-hero-plate f
 @media(max-width:1199px){
  html[data-theme="mineral"] .journey .world .approved-hero-plate:not([data-entry="true"]):not(.real-model-plate)>svg{mask-image:none}
 }
+
+/* V7.5.2 owner-approved composition, rebalanced three-color system.
+   Navy gives depth; Glacier and Coral share the visual hierarchy. The
+   photography/physical geometry and all typography dimensions stay intact. */
+html[data-theme="mineral"]{
+ --ui-room:#26333D;--ui-shade:#23303A;--ui-metal:#93B0BE;--ui-muted:#E0EBF0;
+ --ui-ink:#F5F7FA;--ui-action:#A6DFFF;--ui-point:#FF7469;
+ --tri-room:radial-gradient(ellipse at 5% 18%,#a6dfff30,transparent 46%),radial-gradient(ellipse at 5% 86%,#ff746924,transparent 47%),linear-gradient(150deg,#2d3c46,#232e36 55%,#303638);
+}
+html[data-theme="mineral"] .journey .stage,
+html[data-theme="mineral"] .journey .world .approved-hero-plate{background:var(--tri-room)!important}
+html[data-theme="mineral"] .mast{
+ background:linear-gradient(100deg,#263940f2,#22313ce8 58%,#46383cf0)!important;
+ border-bottom:1px solid transparent!important;
+ border-image:linear-gradient(90deg,#A6DFFF 0%,#718DAA 45%,#FF7469 100%) 1;
+}
+html[data-theme="mineral"] .mast .mark span,
+html[data-theme="mineral"] .mast nav a[aria-current]{color:var(--ui-action)!important}
+html[data-theme="mineral"] .journey .chapter-copy h1::first-line{color:var(--ui-action)!important}
+html[data-theme="mineral"] .journey .chapter-copy .eyebrow::after{
+ background:linear-gradient(90deg,#A6DFFF 0 38%,#FF7469 38% 64%,#718DAA70 64%);
+}
+html[data-theme="mineral"] .journey #advance{background:#FF7469!important;border-color:#FF7469!important;color:#17232C!important}
+html[data-theme="mineral"] .journey #advance span{color:#17232C!important}
+html[data-theme="mineral"] .journey #advance:hover{background:#FF9B8E!important}
+html[data-theme="mineral"] .journey:not([data-phase="0"]) .console{
+ background:linear-gradient(105deg,#293c46e8 0%,#26323de8 53%,#3e3439dd 100%)!important;
+ border-top:1px solid transparent!important;border-image:linear-gradient(90deg,#A6DFFF 0 40%,#718DAA 40% 68%,#FF7469 68%) 1;
+}
+html[data-theme="mineral"] .journey .console .switch button[aria-pressed="true"],
+html[data-theme="mineral"] .journey #same-recording[aria-pressed="true"],
+html[data-theme="mineral"] .journey #prepare-pair[aria-pressed="true"]{background:#A6DFFF!important;color:#17232C!important;border-color:#A6DFFF!important}
+html[data-theme="mineral"] .journey .stage-index{border-top-color:#A6DFFF50!important}
+html[data-theme="mineral"] .journey .stage-key .left{background:#E4B997}
+html[data-theme="mineral"] .journey .stage-key .right{background:#A9D0FA}
+html[data-theme="mineral"] .journey .stage-key .output{background:#C4F5D8}
+@media(min-width:761px) and (min-height:541px){
+ html[data-theme="mineral"] .journey[data-phase="0"]:has(.approved-hero-plate:not(.real-model-plate)) .chapter-copy::before{
+  background:radial-gradient(ellipse at 55% 45%,#26333d9e 0%,#26333d44 51%,transparent 78%)
+ }
+}
+@media(max-width:760px) and (orientation:portrait) and (min-height:541px){
+ html[data-theme="mineral"] .journey .world .approved-hero-plate::after{background:linear-gradient(0deg,#26333D,#26333D88 43%,transparent)}
+ html[data-theme="mineral"] .journey .stage-index{background:#2A3741!important}
+}

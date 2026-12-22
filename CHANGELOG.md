@@ -1,3 +1,8 @@
+## V7.5.2 three-color and audio reliability
+
+- Owner-approved composition and same approved six recordings. Lighter slate-Navy, Glacier and Coral accents and layered surfaces; typography and artwork unchanged.
+- Bounded activation/download/decode, cancellation, compressed preload/cache and actual progress. Added stale-operation and data-saving regression. Cold-network latency remains possible.
+
 ## V7.5.1 visual-balance review candidate (not production)
 
 - Restores breathing room with genuine medium-weight Barlow title outlines, narrower title field, restrained Navy surfaces, softer desktop artwork boundary and Coral action. No change to camera timing, wave geometry, audio, math, or approved artwork. Entry/exit lag remains the next separate correction.
