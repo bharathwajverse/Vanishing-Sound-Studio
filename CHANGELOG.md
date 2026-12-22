@@ -1,3 +1,7 @@
+## V7.5.1 visual-balance review candidate (not production)
+
+- Restores breathing room with genuine medium-weight Barlow title outlines, narrower title field, restrained Navy surfaces, softer desktop artwork boundary and Coral action. No change to camera timing, wave geometry, audio, math, or approved artwork. Entry/exit lag remains the next separate correction.
+
 # V7.5.0 — approved photographic hybrid (2026-12-21)
 
 - Restores the exact public approved speaker and monitor and original camera geometry as the single production experience.

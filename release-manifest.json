@@ -1,6 +1,6 @@
 {
-  "version": "7.5.0",
-  "build_method": "Exact approved photo and original public camera; one active scene, Navy interface, hybrid cinematic title, organic cone-to-monitor Wave 1, actual PCM convergence and optional local-only spoken title on explicit music entry. Six original recordings preserved; no alternate model in production output.",
+  "version": "7.5.1-review",
+  "build_method": "Exact approved photo and original public camera; one active scene, Navy interface, hybrid cinematic title, organic cone-to-monitor Wave 1, actual PCM convergence and optional local-only spoken title on explicit music entry. Six original recordings preserved; no alternate model in production output. First visual-balance correction only; genuine medium Barlow and restrained overlays. Not production.",
   "media": [
     {
       "path": "tracks/01-perfect.mp3",
@@ -35,6 +35,11 @@
   ],
   "dist_files": [
     {
+      "path": "THIRD_PARTY_THREE_LICENSE.txt",
+      "bytes": 1081,
+      "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"
+    },
+    {
       "path": "admission.css",
       "bytes": 14133,
       "sha256": "37c233c0f1888467d54a73ce3875ffc7c2bf103a6f163027aa153e54accae112"
@@ -45,11 +50,6 @@
       "sha256": "4332ffb2399dde156b65ce2f61a2a608c41933ec099cbc4ee8aaae4f280cda6d"
     },
     {
-      "path": "assets/fonts/barlow-condensed-bold.ttf",
-      "bytes": 104316,
-      "sha256": "53550669f93c07de6221e051905462f862066459eb50148268b5628104a58a30"
-    },
-    {
       "path": "assets/fonts/OFL-Barlow.txt",
       "bytes": 4377,
       "sha256": "186d750eb496a4c17a76385f82be6aea2ac1cf2de074a811d63786cf374ea73f"
@@ -58,6 +58,16 @@
       "path": "assets/fonts/OFL-Space-Grotesk.txt",
       "bytes": 4402,
       "sha256": "c6dec685825f73b18c20926fddc65e8315642e12986f15db0699170940a09efc"
+    },
+    {
+      "path": "assets/fonts/barlow-condensed-bold.ttf",
+      "bytes": 104316,
+      "sha256": "53550669f93c07de6221e051905462f862066459eb50148268b5628104a58a30"
+    },
+    {
+      "path": "assets/fonts/barlow-condensed-medium.ttf",
+      "bytes": 103360,
+      "sha256": "262bd143292ce479ee0cd09a42b47ab173fca8e9c6eb5ed0b5c8a845bc371d17"
     },
     {
       "path": "assets/fonts/space-grotesk-bold.ttf",
@@ -96,8 +106,8 @@
     },
     {
       "path": "entry-refinement.css",
-      "bytes": 65167,
-      "sha256": "74fc7b7508e864ab3e5c9c0f14ceb8d0ace6661ccfb643d2db885b0c430d041b"
+      "bytes": 65943,
+      "sha256": "16c2689e867efba39ce9a58eefb944600108a910af39d7096e469bc55c5d6f47"
     },
     {
       "path": "experience-interaction.css",
@@ -111,8 +121,8 @@
     },
     {
       "path": "field-notes.css",
-      "bytes": 19088,
-      "sha256": "dc2e9c332e642c0155075b95fd14f1bdbe1a21dda2ceada46c10ad192505ef6f"
+      "bytes": 22382,
+      "sha256": "e7b7ab7c23897c995236a1b4cc237e1be6b0770dbe43cccc33e33b89ba41fad3"
     },
     {
       "path": "hero-plate.css",
@@ -136,8 +146,8 @@
     },
     {
       "path": "press.bundle.js",
-      "bytes": 104681,
-      "sha256": "39805ddfd7f44f12678c2e8d03f5aad1c38378513a294dab8ff775eaa4786403"
+      "bytes": 100955,
+      "sha256": "c47175058dfc734e0fb56a7c5b585b5c16a34cbdadab0900f48b3d5ab4547b26"
     },
     {
       "path": "proof-bridge.css",
@@ -163,11 +173,6 @@
       "path": "theme.css",
       "bytes": 13091,
       "sha256": "4e6cd41afb4f8520603a90baec474748823b513b11f8757f52447db0df33e72e"
-    },
-    {
-      "path": "THIRD_PARTY_THREE_LICENSE.txt",
-      "bytes": 1081,
-      "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"
     },
     {
       "path": "tracks/01-perfect.mp3",

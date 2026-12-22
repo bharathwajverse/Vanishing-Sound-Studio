@@ -29,3 +29,5 @@
 
 ## V7.4 original room plate
 assets/studio-rear-v74.jpg is an original AI-generated rear-room texture created for this project, cropped/processed to 1440×740. It contains no foreground speaker or waveform monitor. The approved original foreground geometry and physically based CC0 material maps remain in use. This is a 3D foreground in a photographic rear environment, not a fully measured 3D reconstruction. The exact approved photo remains available as fallback.
+
+- Visual-balance pass: added Barlow Condensed Medium (500), from the official Google Fonts OFL source at https://github.com/google/fonts/blob/main/ofl/barlowcondensed/BarlowCondensed-Medium.ttf; existing OFL-Barlow.txt applies. Medium vector outlines use the same animation anchors.
