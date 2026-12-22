@@ -46,14 +46,14 @@ const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vanish-e2e-'));
 const browser = spawn(BROWSER, [
   '--headless=new', `--remote-debugging-port=${debugPort}`, `--user-data-dir=${userDataDir}`,
   '--no-first-run', '--no-default-browser-check', '--disable-gpu-sandbox',
-  ...(process.platform === 'linux' ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
+  ...(process.platform === 'linux' ? ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'] : []),
   'about:blank'
 ], { stdio: 'ignore' });
 
-async function waitForJson(url, tries = 40) {
+async function waitForJson(url, tries = 120) {
   for (let i = 0; i < tries; i++) {
     try { const r = await fetch(url); if (r.ok) return await r.json(); } catch {}
-    await new Promise(r => setTimeout(r, 150));
+    await new Promise(r => setTimeout(r, 200));
   }
   throw new Error('Browser debugging endpoint failed to start');
 }
