@@ -1,3 +1,10 @@
+## V7.5.3 quality, mathematical verification, and CI hardening
+
+- Fixed proof explorer `-0.000` display edge cases in `sample()` and the `null-a` input handler, and clamped `fixedM ± a` to `[-1, 1]`.
+- Preserved already-decoded audio buffers in `studio.js` across `AbortError` cancellations and `activate` timeouts, and clamped volume gain to `[0, 1]` with closed-context guards.
+- Wired existing `signal.svg` as `<link rel="icon">` in `index.html` and staged it in `publish.cjs`, eliminating `/favicon.ico` 404 requests; aligned mobile portrait hero action buttons vertically in `field-notes.css`.
+- Added automated regression tests (`test-proof-zero-format.mjs`, `test-math-linearity.mjs`, `test-audio-buffer-preservation.cjs`, `test-ui-polish-fixes.mjs`, `test-e2e-browser.mjs`) and GitHub Actions CI, issue/PR templates, `CODEOWNERS`, and `CONTRIBUTING.md`.
+
 ## V7.5.2 three-color and audio reliability
 
 - Owner-approved composition and same approved six recordings. Lighter slate-Navy, Glacier and Coral accents and layered surfaces; typography and artwork unchanged.

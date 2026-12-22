@@ -126,7 +126,8 @@ html[data-theme] .journey button:focus-visible,html[data-theme] .journey select:
  html[data-theme] .journey:not([data-phase="0"]) .chapter-copy h1{font-size:clamp(28px,8.6vw,36px);line-height:.98;margin:0 0 5px}
  html[data-theme] .journey:not([data-phase="0"]) .chapter-copy>p:not(.eyebrow){font-size:13px;line-height:1.4;margin:0 0 8px}
  html[data-theme] .journey:not([data-phase="0"]) .chapter-copy .eyebrow{font-size:10px;margin:0 0 6px;padding:0 0 4px}
- html[data-theme] .journey #advance{min-height:44px;padding:0 8px 0 14px;gap:10px}
+ html[data-theme] .journey #advance{min-height:44px;padding:0 8px 0 14px;gap:10px;vertical-align:middle}
+ html[data-theme] .journey[data-phase="0"] #start-listen{vertical-align:middle;margin-top:0}
  html[data-theme] .journey #advance>span:last-child{width:28px;height:28px}
  html[data-theme] .journey .console{padding:8px 0}
  html[data-theme] .journey .stage-index{background:var(--ui-shade)!important;font-size:9px}
