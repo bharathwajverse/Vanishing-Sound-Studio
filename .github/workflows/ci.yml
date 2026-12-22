@@ -48,6 +48,8 @@ jobs:
           node test-ui-polish-fixes.mjs
 
       - name: Run headless browser E2E suite (if Chrome/Chromium available)
+        env:
+          NODE_OPTIONS: --experimental-websocket
         run: npm run test:e2e
 
       - name: Install Python dependencies

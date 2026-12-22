@@ -45,7 +45,9 @@ const debugPort = 9300 + Math.floor(Math.random() * 400);
 const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vanish-e2e-'));
 const browser = spawn(BROWSER, [
   '--headless=new', `--remote-debugging-port=${debugPort}`, `--user-data-dir=${userDataDir}`,
-  '--no-first-run', '--no-default-browser-check', '--disable-gpu-sandbox', 'about:blank'
+  '--no-first-run', '--no-default-browser-check', '--disable-gpu-sandbox',
+  ...(process.platform === 'linux' ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
+  'about:blank'
 ], { stdio: 'ignore' });
 
 async function waitForJson(url, tries = 40) {
