@@ -6,10 +6,16 @@ import path from 'node:path';
 
 const root = process.cwd();
 
-// 1. Validate vercel.json config
+// 1. Validate vercel.json config & security/cache headers
 const vercel = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'));
 assert.equal(vercel.outputDirectory, 'dist', 'vercel.json must output to dist');
 assert.equal(vercel.buildCommand, 'node publish.cjs', 'vercel.json must run node publish.cjs');
+assert.ok(Array.isArray(vercel.headers) && vercel.headers.length >= 2, 'vercel.json must define security and asset cache headers');
+const globalRule = vercel.headers.find((h) => h.source === '/(.*)');
+assert.ok(
+  globalRule?.headers?.some((h) => h.key.toLowerCase() === 'x-content-type-options' && h.value === 'nosniff'),
+  'vercel.json must include X-Content-Type-Options: nosniff'
+);
 
 // 2. Verify all 6 owner-supplied MP3 tracks remain byte-identical to release-manifest.json
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'release-manifest.json'), 'utf8'));
