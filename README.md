@@ -1,5 +1,7 @@
 # The Vanishing Sound — Control Room
 
+[![CI](https://github.com/bharathwajverse/Vanishing-Sound-Studio/actions/workflows/ci.yml/badge.svg)](https://github.com/bharathwajverse/Vanishing-Sound-Studio/actions/workflows/ci.yml)
+
 An interactive web-based audio experiment built for **Module 4: Linear Transformations and Rank–Nullity**.
 
 The app turns a core linear algebra theorem into something you can **hear, inspect, and manipulate** in the browser: stereo-to-mono downmixing averages left and right audio channels, projecting a 2D stereo signal `(L, R)` onto a 1D mono output `(L + R) / 2`—causing equal-and-opposite components to cancel out completely while shared signals survive.
@@ -204,8 +206,20 @@ node publish.cjs
 ### 2. Run automated tests
 
 ```bash
-# Main regression suite (also executes `node publish.cjs` to stage dist/)
+# Repository integrity check (vercel.json, 6/6 MP3 SHA-256 hashes, bundle sizes, JS syntax)
+npm run lint
+
+# Main regression suite (auto-stages dist/ via pretest hook: node publish.cjs)
 npm test
+
+# Targeted math, audio buffer resilience, and Open Graph / UI polish suites
+npm run test:math-audio-ui
+
+# Run lint + main + math/audio/UI + archived legacy 3D tests together
+npm run test:all
+
+# Headless Chrome/Edge browser E2E suite (auto-uses native Node 22+ WebSocket)
+npm run test:e2e
 
 # Archived legacy 3D scene/layout tests (not part of the active photo runtime)
 npm run test:legacy-3d
@@ -239,16 +253,7 @@ Historical verification logs are recorded in [TEST_RESULTS.txt](TEST_RESULTS.txt
 
 ## Deployment (Vercel)
 
-Static deployment is configured in [vercel.json](vercel.json):
-
-```json
-{
-  "framework": null,
-  "installCommand": "",
-  "buildCommand": "node publish.cjs",
-  "outputDirectory": "dist"
-}
-```
+Static deployment is configured in [vercel.json](vercel.json) (`buildCommand: "node publish.cjs"`, `outputDirectory: "dist"`, `installCommand: ""`), along with HTTP security headers (`X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`) and immutable 1-year cache headers for `/assets/fonts/*` and `/tracks/*`.
 
 - No npm install step is required during Vercel builds because the bundled assets are committed.
 - `.gitattributes` keeps runtime text files byte-identical across Windows, Git archives, and Vercel.

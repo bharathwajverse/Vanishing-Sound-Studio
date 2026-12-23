@@ -1,3 +1,10 @@
+## V7.5.4 CI hardening, lint/integrity checks, security headers, and SEO polish
+
+- Upgraded GitHub Actions workflow `.github/workflows/ci.yml` to Node.js 22 (dropping `--experimental-websocket`) with `FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true`.
+- Added `.editorconfig`, `scripts/check-repo.mjs` (`npm run lint` verifying `vercel.json`, `press.bundle.js` / `real-model.bundle.js` size caps, 6/6 `tracks/*.mp3` SHA-256 checksums, and `.mjs`/`.cjs` syntax), plus `pretest`, `stage`, `test:math-audio-ui`, and `test:all` scripts in `package.json`.
+- Added Open Graph and Twitter summary-card meta tags in `index.html`, HTTP security/immutable caching headers in `vercel.json`, and automated checks in `test-ui-polish-fixes.mjs`.
+- Updated `.gitignore` for Python/fixture temporaries and refreshed `README.md` with CI badge and unified test commands.
+
 ## V7.5.3 quality, mathematical verification, and CI hardening
 
 - Fixed proof explorer `-0.000` display edge cases in `sample()` and the `null-a` input handler, and clamped `fixedM ± a` to `[-1, 1]`.
